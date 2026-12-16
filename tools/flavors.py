@@ -10,11 +10,13 @@ teleports: tools/data/areatrigger_teleport_<name>.csv (which AreaTrigger enters 
 corpse: tools/data/map_corpse_<build>.csv fallback for instances without a trigger
         ('self' = the flavour's own Map.db2 Corpse_0/Corpse_1 columns)
 journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance source
+zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
+                coordinates; converted to world coordinates with UiMapAssignment.db2
 """
 
 FLAVORS = {
     'ClassicEra': dict(
-        build='1.15.9.70003', check='isClassicEra', label='Classic Era',
+        build='1.15.9.71313', check='isClassicEra', label='Classic Era',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -28,7 +30,7 @@ FLAVORS = {
         ],
     ),
     'TBC': dict(
-        build='2.5.6.70006', check='isTBC', label='Burning Crusade Classic (Anniversary)',
+        build='2.5.6.71321', check='isTBC', label='Burning Crusade Classic (Anniversary)',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -43,7 +45,7 @@ FLAVORS = {
         ],
     ),
     'Mists': dict(
-        build='5.5.4.70579', check='isMists', label='Mists of Pandaria Classic',
+        build='5.5.4.71317', check='isMists', label='Mists of Pandaria Classic',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),
@@ -65,23 +67,39 @@ FLAVORS = {
     ),
     'Forever': dict(
         # World of Warcraft: Forever (WOW_PROJECT_CAMELOT = 18): the 1-60 world on the mainline engine
-        build='1.60.1.70630', check='isForever', label='World of Warcraft: Forever',
+        build='1.60.1.71427', check='isForever', label='World of Warcraft: Forever',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
             (2991, 2665, 'Zephras Isle'),   # 2665 = the continent entry, 2521 the zone
         ],
         # Forever's own Map.db2 has the entrances (Corpse) of the original instances; the new
-        # 1.60 dungeons have no entrance in the client data yet
+        # 1.60 dungeons and raids have no entrance in the client data (no JournalInstanceEntrance,
+        # Corpse 0, no AreaTrigger), so they come from zone_entrances
         teleports='azerothcore', corpse='self',
         retired={13, 29, 44, 169, 598},   # test maps and the unused old Scarlet Monastery
         instance_fixes=[
             # Naxxramas floats above the Plaguelands; AreaTrigger 4055 is the attunement check
             (0, 533, -3730.290039, 3133.149902, 'AreaTrigger 4055 (Naxxramas entrance)'),
         ],
+        # (instance MapID, zone uiMapID, x, y on the zone map, source)
+        zone_entrances=[
+            (3065, 1455, 42, 55, 'almostgaming.com'),                    # The Hall of Thanes (Ironforge)
+            (2999, 1420, 63.3, 67.5, 'warcraftmaps.com'),                # Ruins of Lordaeron (Tirisfal Glades)
+            (2998, 1437, 47.9, 56.5, 'warcraftmaps.com'),                # Excavation Site: Wetlands
+            (2959, 1416, 8, 61.2, 'almostgaming.com, sewer entrance'),   # City of Dalaran (Alterac Mountains)
+            (2970, 1434, 21.4, 27.9, 'warcraftmaps.com'),                # The Drowned City (Stranglethorn Vale)
+            (3039, 2548, 37.5, 37.5, 'warcraftmaps.com'),                # Krol'dok Stronghold (Riverglades)
+            (2994, 1445, 75.5, 13.7, 'warcraftmaps.com'),                # Alcaz Prison (Dustwallow Marsh)
+            (2974, 1447, 38.7, 33.4, 'warcraftmaps.com'),                # Blackmaw Hold (Azshara)
+            (3001, 1449, 48.1, 6.1, 'warcraftmaps.com'),                 # The Shaper's Terrace (Un'Goro Crater)
+            (2981, 2482, 89.0, 32.0, 'wowhead.com'),                     # Hyjal Summit raid (Mount Hyjal)
+            (3052, 1452, 49.79, 47.16, 'icy-veins.com'),                 # Barrow Deeps raid (Winterspring door)
+            (3052, 2482, 68.87, 62.47, 'icy-veins.com'),                 # Barrow Deeps raid (Mount Hyjal door)
+        ],
     ),
     'Mainline': dict(
-        build='12.1.5.70575', check='isRetail', label='Retail (Midnight)',
+        build='12.1.7.71423', check='isRetail', label='Retail (Midnight)',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),

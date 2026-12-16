@@ -19,7 +19,7 @@ from flavors import FLAVORS
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(HERE, '.cache')
-DATE = 'Oct. 26, 2026'
+DATE = 'Dec. 16, 2026'
 OLD_COMMIT = 'bf9badf'   # last commit with the original (pre-5.5.4) Yatlas data
 
 
@@ -415,6 +415,22 @@ def generate(name, cfg, log=sys.stdout):
         sources.append(f'Map.db2 Corpse_0/Corpse_1 (entrance) of build {tag}')
     for cont, tmap, y, x, src in cfg.get('instance_fixes', []):
         entries[cont].append((tmap, y, x, src)); found.add(tmap)
+    # entrances known only as zone map coordinates (e.g. /way from guides): converted to world
+    # coordinates with the zone's UiMapAssignment, so they follow the build's map layout
+    zone_fixed = 0
+    for tmap, uid, zx, zy, src in cfg.get('zone_entrances', []):
+        if tmap not in Map or tmap in retired:
+            print(f'  zone entrance: instance {tmap} not in Map.db2, skipped', file=log); continue
+        a = next((a for a in by_ui.get(uid, []) if int(a['MapID']) in entries
+                  and not int(a['WMOGroupID'])), None)
+        if a is None:
+            print(f'  zone entrance: uiMap {uid} is not on a shown map, {tmap} skipped', file=log); continue
+        l, r, t, b = bounds(a)
+        y, x = l + zx / 100 * (r - l), t + zy / 100 * (b - t)
+        entries[int(a['MapID'])].append((tmap, y, x, f'{UiMap[uid]["Name_lang"]} {zx}, {zy}: {src}'))
+        found.add(tmap); zone_fixed += 1
+    if zone_fixed:
+        sources.append('zone map coordinates of the entrance (guides, see flavors.py) where the client has none')
 
     w2('-- Instances (entrances)\n')
     for i, s in enumerate(sources):
@@ -445,6 +461,7 @@ def generate(name, cfg, log=sys.stdout):
     for r in B.table('TaxiNodes'):
         cont, fl = int(r['ContinentID']), int(r['Flags'])
         if cont not in taxi or not (fl & 3) or (fl & 0x80): continue
+        if r['Name_lang'].startswith('zzOLD'): continue    # retired nodes left in the client data
         faction = 0 if (fl & 3) == 3 else (2 if fl & 1 else 1)
         # conditional: the node depends on a PlayerCondition (quest, phase, expansion unlock), so it is
         # only drawn when the client lists it. ConditionID gates using the node, VisibilityConditionID

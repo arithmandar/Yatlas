@@ -14,7 +14,7 @@ journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance sour
 
 FLAVORS = {
     'ClassicEra': dict(
-        build='1.15.9.70003', check='isClassicEra', label='Classic Era',
+        build='1.15.9.71313', check='isClassicEra', label='Classic Era',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -28,7 +28,7 @@ FLAVORS = {
         ],
     ),
     'TBC': dict(
-        build='2.5.6.70006', check='isTBC', label='Burning Crusade Classic (Anniversary)',
+        build='2.5.6.71321', check='isTBC', label='Burning Crusade Classic (Anniversary)',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -43,7 +43,7 @@ FLAVORS = {
         ],
     ),
     'Mists': dict(
-        build='5.5.4.70579', check='isMists', label='Mists of Pandaria Classic',
+        build='5.5.4.71317', check='isMists', label='Mists of Pandaria Classic',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),
@@ -65,7 +65,7 @@ FLAVORS = {
     ),
     'Forever': dict(
         # World of Warcraft: Forever (WOW_PROJECT_CAMELOT = 18): the 1-60 world on the mainline engine
-        build='1.60.1.70630', check='isForever', label='World of Warcraft: Forever',
+        build='1.60.1.71427', check='isForever', label='World of Warcraft: Forever',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -81,7 +81,7 @@ FLAVORS = {
         ],
     ),
     'Mainline': dict(
-        build='12.1.5.70575', check='isRetail', label='Retail (Midnight)',
+        build='12.1.7.71423', check='isRetail', label='Retail (Midnight)',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),

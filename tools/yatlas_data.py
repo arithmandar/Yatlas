@@ -19,7 +19,7 @@ from flavors import FLAVORS
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(HERE, '.cache')
-DATE = 'Oct. 26, 2026'
+DATE = 'Dec. 16, 2026'
 OLD_COMMIT = 'bf9badf'   # last commit with the original (pre-5.5.4) Yatlas data
 
 

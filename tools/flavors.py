@@ -10,6 +10,8 @@ teleports: tools/data/areatrigger_teleport_<name>.csv (which AreaTrigger enters 
 corpse: tools/data/map_corpse_<build>.csv fallback for instances without a trigger
         ('self' = the flavour's own Map.db2 Corpse_0/Corpse_1 columns)
 journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance source
+zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
+                coordinates; converted to world coordinates with UiMapAssignment.db2
 """
 
 FLAVORS = {
@@ -72,12 +74,28 @@ FLAVORS = {
             (2991, 2665, 'Zephras Isle'),   # 2665 = the continent entry, 2521 the zone
         ],
         # Forever's own Map.db2 has the entrances (Corpse) of the original instances; the new
-        # 1.60 dungeons have no entrance in the client data yet
+        # 1.60 dungeons and raids have no entrance in the client data (no JournalInstanceEntrance,
+        # Corpse 0, no AreaTrigger), so they come from zone_entrances
         teleports='azerothcore', corpse='self',
         retired={13, 29, 44, 169, 598},   # test maps and the unused old Scarlet Monastery
         instance_fixes=[
             # Naxxramas floats above the Plaguelands; AreaTrigger 4055 is the attunement check
             (0, 533, -3730.290039, 3133.149902, 'AreaTrigger 4055 (Naxxramas entrance)'),
+        ],
+        # (instance MapID, zone uiMapID, x, y on the zone map, source)
+        zone_entrances=[
+            (3065, 1455, 42, 55, 'almostgaming.com'),                    # The Hall of Thanes (Ironforge)
+            (2999, 1420, 63.3, 67.5, 'warcraftmaps.com'),                # Ruins of Lordaeron (Tirisfal Glades)
+            (2998, 1437, 47.9, 56.5, 'warcraftmaps.com'),                # Excavation Site: Wetlands
+            (2959, 1416, 8, 61.2, 'almostgaming.com, sewer entrance'),   # City of Dalaran (Alterac Mountains)
+            (2970, 1434, 21.4, 27.9, 'warcraftmaps.com'),                # The Drowned City (Stranglethorn Vale)
+            (3039, 2548, 37.5, 37.5, 'warcraftmaps.com'),                # Krol'dok Stronghold (Riverglades)
+            (2994, 1445, 75.5, 13.7, 'warcraftmaps.com'),                # Alcaz Prison (Dustwallow Marsh)
+            (2974, 1447, 38.7, 33.4, 'warcraftmaps.com'),                # Blackmaw Hold (Azshara)
+            (3001, 1449, 48.1, 6.1, 'warcraftmaps.com'),                 # The Shaper's Terrace (Un'Goro Crater)
+            (2981, 2482, 89.0, 32.0, 'wowhead.com'),                     # Hyjal Summit raid (Mount Hyjal)
+            (3052, 1452, 49.79, 47.16, 'icy-veins.com'),                 # Barrow Deeps raid (Winterspring door)
+            (3052, 2482, 68.87, 62.47, 'icy-veins.com'),                 # Barrow Deeps raid (Mount Hyjal door)
         ],
     ),
     'Mainline': dict(

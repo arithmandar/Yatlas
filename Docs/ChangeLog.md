@@ -1,5 +1,11 @@
 # Yatlas ChangeLog
 
+### v1.3.0 (Dec. 16, 2026)
+
+- WoW Forever: added the entrances of the nine new dungeons (The Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, The Shaper's Terrace) and the two new raids (Hyjal Summit, The Barrow Deeps, Winterspring and Mount Hyjal doors)
+- WoW Forever: removed three retired Riverglades flight paths (`zzOLD` nodes) from the data
+- Data generator: new `zone_entrances` option to place instance entrances from zone map coordinates
+
 ### v1.2.2 (Nov. 24, 2026)
 
 - Added an option to open the large view with the minimap button; the normal view remains the default

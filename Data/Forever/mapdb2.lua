@@ -41,6 +41,7 @@ Yatlas_ZoneIds = {
 -- Instances (entrances)
 -- Primary source: the client AreaTrigger.db2 row that teleports into the instance (trigger -> instance from areatrigger_teleport_azerothcore.csv)
 -- Fallback: Map.db2 Corpse_0/Corpse_1 (entrance) of build 1.60.1.71427
+-- Fallback: zone map coordinates of the entrance (guides, see flavors.py) where the client has none
 -- {name, worldY, worldX, instanceMapID, instanceType}; name is localized at load time via GetRealZoneText(mapID)
 -- instanceType from Map.db2 InstanceType: 1 = dungeon (party), 2 = raid
 Yatlas_instances = {
@@ -60,6 +61,12 @@ Yatlas_instances = {
 		{"Molten Core", -1035.869995, -7510.870117, 409, 2}, -- AreaTrigger 3528
 		{"Blackwing Lair", -1218.670044, -7663.410156, 469, 2}, -- Map.db2 1.60.1.71427 Corpse
 		{"Naxxramas", -3730.290039, 3133.149902, 533, 2}, -- AreaTrigger 4055 (Naxxramas entrance)
+		{"City of Dalaran", 559.333318, 357.600006, 2959, 1}, -- Alterac Mountains 8, 61.2: almostgaming.com, sewer entrance
+		{"The Drowned City", 855.245804, -12355.662318, 2970, 1}, -- Stranglethorn Vale 21.4, 27.9: warcraftmaps.com
+		{"Excavation Site: Wetlands", -2370.447906, -3705.197754, 2998, 1}, -- Wetlands 47.9, 56.5: warcraftmaps.com
+		{"Ruins of Lordaeron", 172.964579, 1804.062379, 2999, 1}, -- Tirisfal Glades 63.3, 67.5: warcraftmaps.com
+		{"Krol'dok Stronghold", -3710.416016, -7679.16626, 3039, 1}, -- Riverglades 37.5, 37.5: warcraftmaps.com
+		{"The Hall of Thanes", -1045.653895, -4859.423682, 3065, 1}, -- Ironforge 42, 55: almostgaming.com
 	},
 	["Kalimdor"] = {
 		{"Wailing Caverns", -2209.240479, -751.131226, 43, 1}, -- Map.db2 1.60.1.71427 Corpse
@@ -73,6 +80,12 @@ Yatlas_instances = {
 		{"Dire Maul", 1130, -3908.030029, 429, 1}, -- Map.db2 1.60.1.71427 Corpse
 		{"Ruins of Ahn'Qiraj", 1508.650024, -8424.94043, 509, 2}, -- AreaTrigger 4008
 		{"Ahn'Qiraj Temple", 2005.329956, -8230.400391, 531, 2}, -- AreaTrigger 4010
+		{"Blackmaw Hold", -5239.495531, 4212.329045, 2974, 1}, -- Azshara 38.7, 33.4: warcraftmaps.com
+		{"Hyjal Summit", -4013.813008, 5563.499453, 2981, 2}, -- Mount Hyjal 89.0, 32.0: wowhead.com
+		{"Alcaz Prison", -4938.749985, -2512.833219, 2994, 1}, -- Dustwallow Marsh 75.5, 13.7: warcraftmaps.com
+		{"The Shaper's Terrace", -1246.366599, -6117.133161, 3001, 1}, -- Un'Goro Crater 48.1, 6.1: warcraftmaps.com
+		{"The Barrow Deeps", -3314.714621, 4858.246011, 3052, 2}, -- Mount Hyjal 68.87, 62.47: icy-veins.com
+		{"The Barrow Deeps", -3851.756581, 6301.093046, 3052, 2}, -- Winterspring 49.79, 47.16: icy-veins.com
 	},
 };
 
@@ -114,8 +127,6 @@ Yatlas_taxinodes = {
 		{"Eastwall Tower, Eastern Plaguelands", -4742.850098, 2499.22998, 86, 0, 0},
 		{"Crown Guard Tower, Eastern Plaguelands", -3658.469971, 1857.560059, 87, 0, 0},
 		{"Rog'mar, Riverglades", -4782.959961, -7923.740234, 3203, 1, 0},
---		{"zzOLDBolder'ok, Riverglades", -1100.050049, -6554.930176, 3206, 1, 1},
---		{"zzOLDRiverglades, Farholde Keep", -515.47998, -711.47998, 3207, 2, 0},
 		{"Farholde Keep, Riverglades", -4830.470215, -9104.099609, 3276, 2, 0},
 	},
 	["Kalimdor"] = {
@@ -155,7 +166,6 @@ Yatlas_taxinodes = {
 		{"Marshal's Refuge, Un'Goro Crater", -1142.699951, -6113.819824, 79, 0, 0},
 		{"Ratchet, The Barrens", -3773.01001, -894.590027, 80, 0, 0},
 		{"Summit of Eternity, Mount Hyjal", -3306.699951, 5283.189941, 559, 0, 0},
---		{"zzOLDPowderfuse Port, Riverglades", -3773.01001, -894.590027, 3208, 0, 0},
 		{"Tainted Foothills, Mount Hyjal", -2836.350098, 4393.52002, 3242, 0, 0},
 	},
 };

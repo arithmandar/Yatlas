@@ -193,3 +193,63 @@ eventframe:SetScript("OnEvent", function(self, event, name)
         end
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- World Map Tracking Enhanced: a "Yatlas" entry in the menu of its world map button
+-- (https://www.curseforge.com/wow/addons/world-map-tracking-enhanced, v5.0+), like its own
+-- GatherMate2 / HandyNotes / PetTracker modules. WMTE builds the menu each time the button is
+-- clicked and its module list in the settings the first time they open, so registering after
+-- WMTE has loaded is enough. Yatlas.toc lists it as OptionalDeps, so it normally loads first.
+-- ---------------------------------------------------------------------------
+
+local wmte_registered = false
+
+local function registerwmte()
+    local WMTE = _G.WorldMapTrackingEnhanced
+    if(wmte_registered or type(WMTE) ~= "table" or type(WMTE.NewTrackingModule) ~= "function") then
+        return
+    end
+    wmte_registered = true
+
+    local module = WMTE:NewTrackingModule("Yatlas", {title = YATLAS_TITLE, order = 70})
+
+    function module:IsAvailable()
+        return true
+    end
+
+    function module:BuildMenu(description)
+        local check = description:CreateCheckbox(YATLAS_OPTIONS_WORLDMAPTERRAIN, Yatlas_WorldMapTerrainEnabled,
+            function()
+                Yatlas_SetWorldMapTerrainEnabled(not Yatlas_WorldMapTerrainEnabled())
+                return MenuResponse and MenuResponse.Refresh
+            end)
+        if(check and check.SetTooltip) then
+            check:SetTooltip(function(tooltip)
+                GameTooltip_SetTitle(tooltip, YATLAS_OPTIONS_WORLDMAPTERRAIN)
+                GameTooltip_AddNormalLine(tooltip, YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP)
+            end)
+        end
+    end
+
+    -- WMTE adds a "Yatlas Config" link for modules with OpenConfig
+    function module:OpenConfig()
+        if(WMTE.CloseWorldMap) then
+            WMTE:CloseWorldMap()
+        end
+        if(not YatlasOptionsFrame:IsShown()) then
+            YatlasOptions_Toggle()
+        end
+    end
+end
+
+registerwmte()
+if(not wmte_registered) then
+    local wmteframe = CreateFrame("Frame")
+    wmteframe:RegisterEvent("ADDON_LOADED")
+    wmteframe:SetScript("OnEvent", function(self, event, name)
+        if(name == "WorldMapTrackingEnhanced") then
+            registerwmte()
+            self:UnregisterAllEvents()
+        end
+    end)
+end

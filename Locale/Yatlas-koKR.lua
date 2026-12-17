@@ -22,6 +22,7 @@ YATLAS_OPTIONS_ENABLEBUTTON = "미니맵 버튼 표시";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "미니맵 클릭 시 큰 지도 열기";
 YATLAS_OPTIONS_TRACKONSHOW = "열 때 내 위치로 이동";
 YATLAS_OPTIONS_WORLDMAPTERRAIN = "세계 지도에 미니맵 지형 표시";
+YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP = "지역 지도에만 적용됩니다. 세계 및 대륙 지도, 던전, 여러 층으로 된 지도는 블리자드 지도를 그대로 표시합니다.";
 YATLAS_OPTIONS_ALPHA = "투명도";
 YATLAS_OPTIONS_ICONSIZE = "아이콘 크기";
 YATLAS_OPTIONS_ENABLECOORD = "커서 좌표 표시";

@@ -19,6 +19,7 @@
 ## DefaultState: Enabled
 ## LoadOnDemand: 0
 ## SavedVariables: YatlasOptions
+## OptionalDeps: WorldMapTrackingEnhanced
 ## Category: Map
 ## Category-deDE: Karte
 ## Category-esES: Mapa

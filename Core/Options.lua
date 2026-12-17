@@ -108,6 +108,10 @@ function YatlasOptionsHandlers.OnShow()
     YatlasOptionsButtonEnable:SetChecked(YatlasButton_IsShown())
     YatlasOptionsButtonSlider:SetValue(YatlasButton_GetPosition())
     YatlasOptionsButtonLargeView:SetChecked(YatlasOptions.MinimapLargeView)
+    if(YATLAS_WORLDMAP_TERRAIN) then
+        -- may have been changed from the World Map Tracking Enhanced menu
+        YatlasOptionsWorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+    end
 end
 
 function YatlasOptionsHandlers.ButtonEnableOnEvent(self)

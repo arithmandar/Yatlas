@@ -22,6 +22,7 @@ YATLAS_OPTIONS_ENABLEBUTTON = "Minikarten-Button anzeigen";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Minikarten-Klick öffnet große Ansicht";
 YATLAS_OPTIONS_TRACKONSHOW = "Beim Öffnen zum Spieler springen";
 YATLAS_OPTIONS_WORLDMAPTERRAIN = "Minikarten-Gelände auf der Weltkarte anzeigen";
+YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP = "Nur Zonenkarten. Welt- und Kontinentkarten, Dungeons und Karten mit mehreren Ebenen behalten die Blizzard-Karte.";
 YATLAS_OPTIONS_ALPHA = "Transparenz";
 YATLAS_OPTIONS_ICONSIZE = "Symbolgröße";
 YATLAS_OPTIONS_ENABLECOORD = "Cursor-Koordinaten anzeigen";

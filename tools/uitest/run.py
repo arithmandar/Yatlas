@@ -75,6 +75,13 @@ def run(label, pid, build, toc, actions=True):
             local getinfo, getgroup = C_Map.GetMapInfo, C_Map.GetMapGroupID;
             C_Map.GetMapInfo = function(id) local i = getinfo(id); if id == 1430 then i.mapType = 4 end; return i; end
             C_Map.GetMapGroupID = function(id) if id == 1431 then return 77 end; return getgroup(id); end
+            -- World Map Tracking Enhanced 5.x: NewTrackingModule and the Blizzard Menu API description
+            WorldMapTrackingEnhanced = {modules = {}, closed = 0};
+            function WorldMapTrackingEnhanced:NewTrackingModule(name, info)
+                local m = {name = name, title = info.title, order = info.order}; self.modules[name] = m; return m;
+            end
+            function WorldMapTrackingEnhanced:CloseWorldMap() self.closed = self.closed + 1; end
+            MenuResponse = {Refresh = 2};
             C_Map.GetWorldPosFromMapPos = function(m, pos)
                 return 0, CreateVector2D(-8400 - 1800 * pos.y, 1000 - 2700 * pos.x);
             end
@@ -176,6 +183,14 @@ def run(label, pid, build, toc, actions=True):
                                   'WorldMapFrame:SetMapID(1429); YatlasOptionsWorldMapTerrain:SetChecked(false); YatlasOptionsWorldMapTerrain:_run("OnClick"); '
                                   'assert(not o:IsShown() and YatlasOptions.WorldMapTerrain == false, "option did not turn it off"); '
                                   'YatlasOptionsWorldMapTerrain:SetChecked(true); YatlasOptionsWorldMapTerrain:_run("OnClick"); assert(o:IsShown(), "option did not turn it on"); '
+                                  'local m = WorldMapTrackingEnhanced.modules.Yatlas; assert(m and m:IsAvailable() and m.title == YATLAS_TITLE, "no WMTE module"); '
+                                  'local d = {}; function d:CreateCheckbox(text, get, set) self.text, self.get, self.set = text, get, set; '
+                                  '  return {SetTooltip = function(b, fn) d.tip = fn end} end; m:BuildMenu(d, 1429); '
+                                  'assert(d.text == YATLAS_OPTIONS_WORLDMAPTERRAIN and d.get() == true and d.tip, "WMTE checkbox"); '
+                                  'assert(d.set() == MenuResponse.Refresh and d.get() == false and not o:IsShown(), "WMTE menu did not turn it off"); '
+                                  'YatlasOptionsFrame:Hide(); m:OpenConfig(); assert(YatlasOptionsFrame:IsShown() and WorldMapTrackingEnhanced.closed == 1, "WMTE config link"); '
+                                  'assert(not YatlasOptionsWorldMapTerrain:GetChecked(), "options dialog not synced"); YatlasOptionsFrame:Hide(); '
+                                  'WorldMapFrame:Show(); d.set(); assert(d.get() == true and o:IsShown(), "WMTE menu did not turn it on"); '
                                   'WorldMapFrame:Hide() '
                                   'else assert(YatlasWorldMapTerrain == nil and YatlasOptionsWorldMapTerrain == nil, "world map terrain outside Forever") end'),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked

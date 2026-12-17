@@ -22,6 +22,7 @@ YATLAS_OPTIONS_ENABLEBUTTON = "Показывать кнопку у миника
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Кнопка миникарты открывает большую карту";
 YATLAS_OPTIONS_TRACKONSHOW = "Переходить к игроку при открытии";
 YATLAS_OPTIONS_WORLDMAPTERRAIN = "Показывать рельеф миникарты на карте мира";
+YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP = "Только карты зон. Карты мира и континентов, подземелья и многоуровневые карты остаются картами Blizzard.";
 YATLAS_OPTIONS_ALPHA = "Прозрачность";
 YATLAS_OPTIONS_ICONSIZE = "Размер значков";
 YATLAS_OPTIONS_ENABLECOORD = "Показывать координаты курсора";

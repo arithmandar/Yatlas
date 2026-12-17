@@ -22,6 +22,7 @@ YATLAS_OPTIONS_ENABLEBUTTON = "Afficher le bouton de la minicarte";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Clic sur la minicarte : grande vue";
 YATLAS_OPTIONS_TRACKONSHOW = "Centrer sur le joueur à l’ouverture";
 YATLAS_OPTIONS_WORLDMAPTERRAIN = "Afficher le terrain de la minicarte sur la carte du monde";
+YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP = "Cartes de zone uniquement. Les cartes du monde et des continents, les donjons et les cartes à plusieurs niveaux gardent la carte de Blizzard.";
 YATLAS_OPTIONS_ALPHA = "Transparence";
 YATLAS_OPTIONS_ICONSIZE = "Taille des icônes";
 YATLAS_OPTIONS_ENABLECOORD = "Afficher les coordonnées du curseur";

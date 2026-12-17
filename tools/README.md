@@ -15,6 +15,7 @@ python3 yatlas_data.py Mists Mainline  # only these
 | `data/areatrigger_teleport_mists.csv` | AreaTrigger → instance map for MoP (MistCore 5.0.5 + SkyFire 5.4.8 server data) |
 | `data/areatrigger_teleport_azerothcore.csv` | AreaTrigger → instance map for Classic Era / TBC (AzerothCore `areatrigger_teleport`) |
 | `data/map_corpse_*.csv` | `Map.db2` Corpse_0/1 (instance entrance) of old clients (7.3.5.26972 and 1.13.0.28211); used where no AreaTrigger is known |
+| `worldmap_sea_colors.py` | Measures the sea colour of each continent from the minimap tiles next to open sea, for `SEA_COLORS` in `Modules/worldmap.lua` (needs Pillow; reference only) |
 | `compare_dandymap.py` | Optional cross-check of the tile lists against DandyMap's terrain data (reference only) |
 
 The generator also reads the original Yatlas data with `git show bf9badf:mapdb2.lua`

@@ -1,6 +1,6 @@
 # Yatlas ChangeLog
 
-### v2.1.0 (not released yet)
+### v2.1.0 (Dec. 17, 2026)
 
 - World map: the towns and capitals of the Yatlas map are shown over the minimap terrain on zone maps, as house icons with the name in a tooltip (default) or as names with a black outline, or not at all. Option "Towns on the world map" in the options dialog and in the World Map Tracking Enhanced menu
 - World map: open sea without minimap tiles is filled with the sea colour of the tiles around it, instead of showing the hand drawn sea of the Blizzard map. Outland, Argus, the Khaz Algar underground and Retail's Eastern Kingdoms keep the Blizzard art there (their tiles have no single sea colour)

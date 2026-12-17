@@ -1,6 +1,6 @@
 # Yatlas ChangeLog
 
-### Unreleased
+### v2.0.0 (Dec. 17, 2026)
 
 - World map: the Blizzard world map can show the minimap terrain on zone maps, drawn over the hand drawn art whether the area is explored or not (option "Show minimap terrain on the world map", on by default). World and continent maps, dungeons and multi-floor maps keep the Blizzard art
 - World Map Tracking Enhanced: when it is installed, Yatlas adds its own entry to its world map button menu to toggle the minimap terrain, with a link to the Yatlas options

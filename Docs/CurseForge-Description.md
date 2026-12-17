@@ -56,7 +56,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
   - Delve entrances (Retail), including today's bountiful delves
   - Skyriding race start points (Retail)
 - **Tooltips** when you hover over a point.
-- **Minimap terrain on the world map** (all supported clients):
+- **Minimap terrain on the world map** (new in v2.0.0, all supported clients):
   - On zone maps, the minimap terrain is drawn over the illustrated map art, whether you have explored the area or not. Quest areas, flight paths and other map icons stay on top.
   - World and continent maps, dungeons and multi-floor maps keep the original art.
   - **Yatlas world map button:** left-click turns the terrain on or off, right-click opens the Yatlas options. The button lines up with the other world map buttons (Krowi_WorldMapButtons) and can be hidden in the options.

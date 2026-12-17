@@ -67,7 +67,7 @@ You can turn each type of point on or off from the options menu. Landmarks have 
 
 ### Minimap terrain on the world map
 
-On every supported client, Yatlas can draw the minimap terrain on the game's world map:
+From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on the game's world map:
 
 - On zone maps, the minimap tiles cover the illustrated art, whether you have explored the area or not. Quest areas, flight paths and the other map icons stay on top.
 - World and continent maps, dungeons and multi-floor maps keep the original art. So does open sea, where the game has no minimap tiles.

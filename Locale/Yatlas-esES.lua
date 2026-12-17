@@ -21,6 +21,7 @@ YATLAS_OPTIONS_BUTTONPOS_TIP = "%d grados";
 YATLAS_OPTIONS_ENABLEBUTTON = "Mostrar botón del minimapa";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Clic en minimapa abre la vista grande";
 YATLAS_OPTIONS_TRACKONSHOW = "Centrar en el jugador al abrir";
+YATLAS_OPTIONS_WORLDMAPTERRAIN = "Mostrar el terreno del minimapa en el mapa del mundo";
 YATLAS_OPTIONS_ALPHA = "Transparencia";
 YATLAS_OPTIONS_ICONSIZE = "Tamaño de los iconos";
 YATLAS_OPTIONS_ENABLECOORD = "Mostrar coordenadas del cursor";

@@ -50,6 +50,8 @@ YATLAS_CLIENT.flavor = (YATLAS_CLIENT.isRetail and "Mainline")
     or (YATLAS_CLIENT.isMists and "Mists")
     or (YATLAS_CLIENT.isForever and "Forever")
     or nil
+-- minimap terrain on the Blizzard world map zone maps (Modules\worldmap.lua), WoW Forever first
+YATLAS_WORLDMAP_TERRAIN = YATLAS_CLIENT.isForever
 
 -- ---------------------------------------------------------------------------
 -- Texture paths

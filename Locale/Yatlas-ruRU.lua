@@ -21,6 +21,7 @@ YATLAS_OPTIONS_BUTTONPOS_TIP = "%d°";
 YATLAS_OPTIONS_ENABLEBUTTON = "Показывать кнопку у миникарты";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Кнопка миникарты открывает большую карту";
 YATLAS_OPTIONS_TRACKONSHOW = "Переходить к игроку при открытии";
+YATLAS_OPTIONS_WORLDMAPTERRAIN = "Показывать рельеф миникарты на карте мира";
 YATLAS_OPTIONS_ALPHA = "Прозрачность";
 YATLAS_OPTIONS_ICONSIZE = "Размер значков";
 YATLAS_OPTIONS_ENABLECOORD = "Показывать координаты курсора";

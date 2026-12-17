@@ -21,6 +21,7 @@ YATLAS_OPTIONS_BUTTONPOS_TIP = "%d degrés";
 YATLAS_OPTIONS_ENABLEBUTTON = "Afficher le bouton de la minicarte";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Clic sur la minicarte : grande vue";
 YATLAS_OPTIONS_TRACKONSHOW = "Centrer sur le joueur à l’ouverture";
+YATLAS_OPTIONS_WORLDMAPTERRAIN = "Afficher le terrain de la minicarte sur la carte du monde";
 YATLAS_OPTIONS_ALPHA = "Transparence";
 YATLAS_OPTIONS_ICONSIZE = "Taille des icônes";
 YATLAS_OPTIONS_ENABLECOORD = "Afficher les coordonnées du curseur";

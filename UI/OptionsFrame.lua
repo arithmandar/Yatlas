@@ -1,8 +1,11 @@
 -- The options dialog (YatlasOptionsFrame). Replaces UI\OptionsFrame.xml.
 
 local function createOptionsFrame()
+    -- one more check box row when the client supports the world map terrain
+    local extra = YATLAS_WORLDMAP_TERRAIN and 26 or 0
+
     local f = Yatlas_CreateFrame{
-        name = "YatlasOptionsFrame", parent = UIParent, size = {420, 436}, anchor = {"CENTER"},
+        name = "YatlasOptionsFrame", parent = UIParent, size = {420, 436 + extra}, anchor = {"CENTER"},
         strata = "DIALOG", toplevel = true, movable = true, mouse = true,
         backdrop = YATLAS_BACKDROP_DIALOG, hidden = true,
     }
@@ -46,8 +49,17 @@ local function createOptionsFrame()
         onClick = YatlasOptionsHandlers.TrackOnShowOnClick,
     }
 
+    if(YATLAS_WORLDMAP_TERRAIN) then
+        Yatlas_CreateCheckBox{
+            name = "YatlasOptionsWorldMapTerrain", parent = f, anchor = {"TOPLEFT", nil, nil, 24, -142},
+            label = "YATLAS_OPTIONS_WORLDMAPTERRAIN",
+            onEvent = YatlasOptionsHandlers.WorldMapTerrainOnEvent,
+            onClick = YatlasOptionsHandlers.WorldMapTerrainOnClick,
+        }
+    end
+
     local box = Yatlas_CreateOptionBox("YatlasOptionsFrameFrame", f, {
-        {"TOPLEFT", nil, nil, 24, -166}, {"TOPRIGHT", nil, nil, -24, -166},
+        {"TOPLEFT", nil, nil, 24, -166 - extra}, {"TOPRIGHT", nil, nil, -24, -166 - extra},
     }, 226)
 
     Yatlas_CreateFrame{

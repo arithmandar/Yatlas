@@ -151,6 +151,17 @@ function YatlasOptionsHandlers.TrackOnShowOnClick(self)
     end
 end
 
+-- Modules\worldmap.lua (only created when YATLAS_WORLDMAP_TERRAIN)
+function YatlasOptionsHandlers.WorldMapTerrainOnEvent(self)
+    self:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+end
+
+function YatlasOptionsHandlers.WorldMapTerrainOnClick(self)
+    if(Yatlas_SetWorldMapTerrainEnabled) then
+        Yatlas_SetWorldMapTerrainEnabled(self:GetChecked())
+    end
+end
+
 function YatlasOptionsHandlers.FrameSelectOnEvent(self, event)
     if(event == "VARIABLES_LOADED") then
         UIDropDownMenu_Initialize(self, YatlasOptionsFrameSelect_Initialize)

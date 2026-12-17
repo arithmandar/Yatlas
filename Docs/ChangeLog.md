@@ -1,5 +1,9 @@
 # Yatlas ChangeLog
 
+### Unreleased
+
+- WoW Forever: the Blizzard world map can show the minimap terrain on zone maps, drawn over the hand drawn art whether the area is explored or not (option "Show minimap terrain on the world map", on by default). World and continent maps, dungeons and multi-floor maps keep the Blizzard art
+
 ### v1.3.0 (Dec. 16, 2026)
 
 - WoW Forever: added the entrances of the nine new dungeons (The Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, The Shaper's Terrace) and the two new raids (Hyjal Summit, The Barrow Deeps, Winterspring and Mount Hyjal doors)

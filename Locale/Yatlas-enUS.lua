@@ -24,6 +24,7 @@ YATLAS_OPTIONS_BUTTONPOS_TIP = "%d degrees";
 YATLAS_OPTIONS_ENABLEBUTTON = "Enable Minimap Button";
 YATLAS_OPTIONS_BUTTONLARGEVIEW = "Minimap click opens large view";
 YATLAS_OPTIONS_TRACKONSHOW = "Zoom to Player on Show";
+YATLAS_OPTIONS_WORLDMAPTERRAIN = "Show minimap terrain on the world map";
 YATLAS_OPTIONS_ALPHA = "Transparency";
 YATLAS_OPTIONS_ICONSIZE = "Icon Size";
 YATLAS_OPTIONS_ENABLECOORD = "Enable Cursor Coordinates";

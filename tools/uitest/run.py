@@ -56,6 +56,29 @@ def run(label, pid, build, toc, actions=True):
     if pid != 1:
         # Classic clients do not have these mainline-only APIs
         L.execute('C_AreaPoiInfo.GetDelvesForMap = nil; C_AreaPoiInfo.GetDragonridingRacesForMap = nil;')
+    if pid == 18:
+        # world map canvas for Modules/worldmap.lua: zone 1429 spans world x -8400..-10200 (top..bottom),
+        # y 1000..-1700 (left..right) = tiles 30.1..35.2 x 47.75..51.1 (6 x 5 tiles, cropped); dungeon 1430 and the
+        # multi-floor map 1431 are not covered
+        L.execute('''
+            local canvas = MOCK.new("Frame", nil, WorldMapFrame); canvas._w, canvas._h = 1002, 668;
+            WorldMapFrame._mapID = 1429;
+            function WorldMapFrame:GetCanvas() return canvas; end
+            function WorldMapFrame:GetMapID() return self._mapID; end
+            function WorldMapFrame:SetMapID(id) self._mapID = id; self:OnMapChanged(); end
+            function WorldMapFrame:OnMapChanged() end
+            function WorldMapFrame:OnCanvasSizeChanged() end
+            local levels = {PIN_FRAME_LEVEL_MAP_EXPLORATION = {startLevel = 2002, range = 1}};
+            local manager = {GetFrameLevelStart = function(s, t) return (levels[t] or {startLevel = 2000}).startLevel; end,
+                             GetFrameLevelRange = function(s, t) return (levels[t] or {range = 1}).range; end};
+            function WorldMapFrame:GetPinFrameLevelsManager() return manager; end
+            local getinfo, getgroup = C_Map.GetMapInfo, C_Map.GetMapGroupID;
+            C_Map.GetMapInfo = function(id) local i = getinfo(id); if id == 1430 then i.mapType = 4 end; return i; end
+            C_Map.GetMapGroupID = function(id) if id == 1431 then return 77 end; return getgroup(id); end
+            C_Map.GetWorldPosFromMapPos = function(m, pos)
+                return 0, CreateVector2D(-8400 - 1800 * pos.y, 1000 - 2700 * pos.x);
+            end
+        ''')
     L.execute('MOCK.trackGlobals()')
     loader = L.eval('''function(src, name)
         local f, e = loadstring(src, "@"..name)
@@ -141,6 +164,20 @@ def run(label, pid, build, toc, actions=True):
                                'YatlasOptionsButtonSlider:SetValue(45); assert(YatlasOptions.Minimap.minimapPos == 45, "slider did not move the button"); '
                                'YatlasButton_SetShown(false); assert(YatlasOptions.Minimap.hide, "hide not saved"); YatlasButton_SetShown(true)'),
             ('zone change', 'MOCK.fire("ZONE_CHANGED_NEW_AREA"); MOCK.tick(2)'),
+            # Forever: minimap tiles on the Blizzard world map, zone maps only, cropped to the map edges
+            ('world map terrain', 'if YATLAS_WORLDMAP_TERRAIN then '
+                                  'local o = YatlasWorldMapTerrain; assert(o, "no world map overlay"); '
+                                  'WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
+                                  'assert(o:IsShown() and o._level == 2003, "overlay hidden or wrong level"); '
+                                  'local n, w, h = 0, 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; w = w + r._w; h = h + r._h end end; '
+                                  'assert(n == 30 and math.abs(w - 1002 * 5) < 0.01 and math.abs(h - 668 * 6) < 0.01, "tiles "..n.." width "..w.." height "..h); '
+                                  'WorldMapFrame:SetMapID(1430); assert(not o:IsShown(), "dungeon map covered"); '
+                                  'WorldMapFrame:SetMapID(1431); assert(not o:IsShown(), "multi-floor map covered"); '
+                                  'WorldMapFrame:SetMapID(1429); YatlasOptionsWorldMapTerrain:SetChecked(false); YatlasOptionsWorldMapTerrain:_run("OnClick"); '
+                                  'assert(not o:IsShown() and YatlasOptions.WorldMapTerrain == false, "option did not turn it off"); '
+                                  'YatlasOptionsWorldMapTerrain:SetChecked(true); YatlasOptionsWorldMapTerrain:_run("OnClick"); assert(o:IsShown(), "option did not turn it on"); '
+                                  'WorldMapFrame:Hide() '
+                                  'else assert(YatlasWorldMapTerrain == nil and YatlasOptionsWorldMapTerrain == nil, "world map terrain outside Forever") end'),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked
             ('timers flushed', 'local t = MOCK.timers or {}; MOCK.timers = {}; for _,fn in ipairs(t) do fn() end'),
             ('coalesce', 'YatlasFrame:Show(); MOCK.fire("AREA_POIS_UPDATED"); MOCK.fire("AREA_POIS_UPDATED"); '

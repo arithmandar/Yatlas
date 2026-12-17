@@ -52,6 +52,8 @@ YATLAS_CLIENT.flavor = (YATLAS_CLIENT.isRetail and "Mainline")
     or nil
 -- minimap terrain on the Blizzard world map zone maps (Modules\worldmap.lua), every client with data
 YATLAS_WORLDMAP_TERRAIN = YATLAS_CLIENT.flavor ~= nil
+-- towns on the world map zone maps over the minimap terrain (Modules\worldmap.lua), trial on Forever
+YATLAS_WORLDMAP_TOWNS = YATLAS_WORLDMAP_TERRAIN and YATLAS_CLIENT.isForever or false
 
 -- ---------------------------------------------------------------------------
 -- Texture paths

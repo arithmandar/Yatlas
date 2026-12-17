@@ -88,6 +88,7 @@ function W:SetText(t) self._text = t; end
 function W:GetText() return self._text; end
 function W:SetFormattedText(f, ...) self._text = string.format(f, ...); end
 function W:GetStringWidth() return self._text and #tostring(self._text) * 6 or 0; end
+function W:GetStringHeight() return self._text and 12 or 0; end
 function W:SetTexture(t) self._texture = t; return true; end
 function W:GetTexture() return self._texture; end
 function W:SetAtlas(a) self._atlas = a; end

@@ -113,6 +113,9 @@ function YatlasOptionsHandlers.OnShow()
         YatlasOptionsWorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
         YatlasOptionsWorldMapButton:SetChecked(YatlasOptions.WorldMapButton ~= false)
     end
+    if(YATLAS_WORLDMAP_TOWNS and Yatlas_WorldMapTownsMode) then
+        YatlasOptionsHandlers.WorldMapTownsSync()
+    end
 end
 
 function YatlasOptionsHandlers.ButtonEnableOnEvent(self)
@@ -174,6 +177,50 @@ end
 function YatlasOptionsHandlers.WorldMapButtonOnClick(self)
     if(Yatlas_SetWorldMapButtonEnabled) then
         Yatlas_SetWorldMapButtonEnabled(self:GetChecked())
+    end
+end
+
+-- world map towns: names (default), icons or off (Modules\worldmap.lua, YATLAS_WORLDMAP_TOWNS)
+local TOWN_MODES = {
+    {"label", "YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL"},
+    {"icon",  "YATLAS_OPTIONS_WORLDMAPTOWNS_ICON"},
+    {"none",  "YATLAS_OPTIONS_WORLDMAPTOWNS_NONE"},
+}
+
+local function townmodetext(mode)
+    for _, v in ipairs(TOWN_MODES) do
+        if(v[1] == mode) then
+            return _G[v[2]]
+        end
+    end
+end
+
+local function townmode_onclick(self)
+    if(Yatlas_SetWorldMapTownsMode) then
+        Yatlas_SetWorldMapTownsMode(self.value)
+    end
+    YatlasOptionsHandlers.WorldMapTownsSync()
+end
+
+function YatlasOptionsHandlers.WorldMapTownsInitialize()
+    local current = Yatlas_WorldMapTownsMode and Yatlas_WorldMapTownsMode()
+    for _, v in ipairs(TOWN_MODES) do
+        UIDropDownMenu_AddButton({
+            text = _G[v[2]], value = v[1], func = townmode_onclick, checked = (v[1] == current),
+        })
+    end
+end
+
+function YatlasOptionsHandlers.WorldMapTownsSync()
+    local mode = Yatlas_WorldMapTownsMode and Yatlas_WorldMapTownsMode() or "label"
+    UIDropDownMenu_SetText(YatlasOptionsWorldMapTowns, townmodetext(mode))
+end
+
+function YatlasOptionsHandlers.WorldMapTownsOnEvent(self, event)
+    if(event == "VARIABLES_LOADED") then
+        UIDropDownMenu_Initialize(self, YatlasOptionsHandlers.WorldMapTownsInitialize)
+        UIDropDownMenu_SetWidth(self, 120)
+        YatlasOptionsHandlers.WorldMapTownsSync()
     end
 end
 

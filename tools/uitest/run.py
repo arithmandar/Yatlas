@@ -217,6 +217,23 @@ def run(label, pid, build, toc, actions=True):
                                   'YatlasOptionsFrame:Hide(); '
                                   'WorldMapFrame:Hide() '
                                   'else assert(YatlasWorldMapTerrain == nil and YatlasOptionsWorldMapTerrain == nil, "world map terrain outside Forever") end'),
+            # towns on the world map zone maps (trial on Forever): names (default), icons or off
+            ('world map towns', 'if YATLAS_WORLDMAP_TOWNS then '
+                                'local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY(); '
+                                'local dir = Yatlas_MapIDToDirectory(0); Yatlas_towns2[dir] = Yatlas_towns2[dir] or {}; '
+                                'table.insert(Yatlas_towns2[dir], {"TestTown", wy, wx, 0}); '
+                                'WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); local t = YatlasWorldMapTowns; '
+                                'local function find() for _,c in ipairs(t and t._children or {}) do if c._shown and c.name == "TestTown" then return c end end end; '
+                                'assert(Yatlas_WorldMapTownsMode() == "label" and t and t:IsShown(), "towns hidden"); local p = find(); '
+                                'assert(p and p.Label._text == "TestTown" and p.Label._shown and not p.Icon._shown, "no town label"); '
+                                'Yatlas_SetWorldMapTownsMode("icon"); p = find(); assert(p and p.Icon._shown and not p.Label._shown, "no town icon"); '
+                                'p:_run("OnEnter"); p:_run("OnLeave"); '
+                                'Yatlas_SetWorldMapTownsMode("none"); assert(not t:IsShown(), "towns not hidden"); '
+                                'Yatlas_SetWorldMapTownsMode("label"); YatlasOptions.WorldMapTerrain = false; Yatlas_WorldMapTerrainRefresh(); '
+                                'assert(not t:IsShown(), "towns without terrain"); YatlasOptions.WorldMapTerrain = nil; Yatlas_WorldMapTerrainRefresh(); assert(t:IsShown(), "towns back"); '
+                                'YatlasOptionsFrame:Show(); assert(YatlasOptionsWorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL, "drop-down text"); YatlasOptionsFrame:Hide(); '
+                                'table.remove(Yatlas_towns2[dir]); WorldMapFrame:Hide() '
+                                'else assert(YatlasWorldMapTowns == nil and YatlasOptionsWorldMapTowns == nil, "world map towns outside Forever") end'),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked
             ('timers flushed', 'local t = MOCK.timers or {}; MOCK.timers = {}; for _,fn in ipairs(t) do fn() end'),
             ('coalesce', 'YatlasFrame:Show(); MOCK.fire("AREA_POIS_UPDATED"); MOCK.fire("AREA_POIS_UPDATED"); '

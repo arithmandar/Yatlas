@@ -5,17 +5,22 @@
 if (GetLocale() == "zhCN") then
 
 YATLAS_HELP_TEXT = {
-    "Yatlas 以小地图地形呈现整个世界的地图。\n\n在地图上按住鼠标拖动即可移动，滚动鼠标滚轮可缩放。可从上方菜单切换地图或跳到指定区域，也可以跳到自己的位置。\n\n将鼠标移到标记上可显示提示。使用“显示标记”菜单可选择要显示哪些标记。"
+    "Yatlas 以小地图地形呈现整个世界的地图。\n\n"..
+	"在地图上按住鼠标拖动即可移动，滚动鼠标滚轮可缩放。"..
+	"可从上方菜单切换地图或跳到指定区域，也可以跳到自己的位置。\n\n"..
+	"将鼠标移到标记上可显示提示。使用“显示标记”菜单可选择要显示哪些标记。"
 }
 
 YATLAS_TAB_DATA = "显示数据"
 YATLAS_TAB_OPTIONS = "设置"
+
 YATLAS_BUTTON_TOOLTIP1 = "Yatlas"
 YATLAS_BUTTON_TOOLTIP2 = "- 点击打开 Yatlas"
 YATLAS_BUTTON_TOOLTIP3 = "- 拖动可移动小地图按钮"
 YATLAS_BUTTON_TOOLTIP4 = "- 右键点击打开设置"
 YATLAS_PLAYERJUMP = "玩家位置"
 YATLAS_OPTIONSBUTTON = "设置"
+
 YATLAS_OPTIONS_TITLE = "Yatlas 设置"
 YATLAS_OPTIONS_BUTTONPOS = "小地图按钮位置"
 YATLAS_OPTIONS_BUTTONPOS_TIP = "%d 度"
@@ -26,9 +31,14 @@ YATLAS_OPTIONS_WORLDMAPTERRAIN = "在世界地图上显示小地图地形"
 YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP = "仅限区域地图。世界与大陆地图、地下城及多楼层地图维持暴雪原本的地图。"
 YATLAS_OPTIONS_WORLDMAPBUTTON = "在世界地图上显示 Yatlas 按钮"
 YATLAS_WORLDMAPBUTTON_TOOLTIP_LEFT = "- 点击切换小地图地形"
+YATLAS_OPTIONS_WORLDMAPTOWNS = "世界地图上的城镇："
+YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL = "名称"
+YATLAS_OPTIONS_WORLDMAPTOWNS_ICON = "图标"
+YATLAS_OPTIONS_WORLDMAPTOWNS_NONE = "不显示"
 YATLAS_OPTIONS_ALPHA = "透明度"
 YATLAS_OPTIONS_ICONSIZE = "图标大小"
 YATLAS_OPTIONS_ENABLECOORD = "显示鼠标坐标"
+
 YATLAS_POINTS_SHOWPOINTS_TITLE = "显示标记"
 YATLAS_POINTS_LANDMARKS = "地标"
 YATLAS_POINTS_LM_INSTANCES = "副本"
@@ -46,11 +56,10 @@ YATLAS_POINTS_GATHERER_TREASURE = "财宝"
 YATLAS_POINTS_GATHERER_ORES = "矿石"
 YATLAS_POINTS_GATHERER_HERBS = "草药"
 YATLAS_POINTS_CTMAPMOD = "CTMapMod"
-YATLAS_UNKNOWN_ZONE = "未知"
-YATLAS_BIGDRAGMESSAGE = "按住鼠标拖动地图以移动视角。"
-BINDING_NAME_YATLAS_TOGGLE = "切换 Yatlas 窗口"
-BINDING_NAME_YATLAS_BIG_TOGGLE = "切换大型 Yatlas 窗口"
 
+YATLAS_UNKNOWN_ZONE = "未知"
+
+YATLAS_BIGDRAGMESSAGE = "按住鼠标拖动地图以移动视角。"
 YATLAS_SWITCH_TO_BIG = "切换到大型视图"
 YATLAS_SWITCH_TO_NORMAL = "切换到普通视图"
 YATLAS_TOOLTIP_LOCKED_TITLE = "窗口已锁定"
@@ -63,4 +72,12 @@ YATLAS_TOOLTIP_ZOOM = "显示缩放控制。也可以用鼠标滚轮缩放。"
 YATLAS_TOOLTIP_PLAYERJUMP = "点击将地图移到你的角色位置。\nShift-点击可在移动时持续跟随角色。"
 YATLAS_TOOLTIP_PLAYERJUMP_FOLLOWING = "正在跟随你的角色。点击即可停止。"
 YATLAS_TOOLTIP_OPTIONS = "透明度、图标大小、要显示的标记，以及小地图按钮。"
+
+YATLAS_ZOOMIN =     "+"
+YATLAS_ZOOMOUT =     "-"
+
+BINDING_NAME_YATLAS_TOGGLE = "切换 Yatlas 窗口"
+BINDING_NAME_YATLAS_BIG_TOGGLE = "切换大型 Yatlas 窗口"
+BINDING_HEADER_YATLAS = YATLAS_TITLE
 end
+

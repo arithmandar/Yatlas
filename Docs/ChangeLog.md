@@ -6,6 +6,7 @@
 - World Map Tracking Enhanced: when it is installed, Yatlas adds its own entry to its world map button menu to toggle the minimap terrain, with a link to the Yatlas options
 - World map: new Yatlas button on the world map (Krowi_WorldMapButtons, new embedded library): left-click toggles the minimap terrain, right-click opens the options. Option "Show the Yatlas button on the world map", on by default
 - The world map terrain, the button and the World Map Tracking Enhanced entry are available on every client: Classic Era, Burning Crusade Classic (Anniversary), Mists of Pandaria Classic, WoW Forever and Retail
+- World map (WoW Forever, trial): the towns and capitals of the Yatlas map are shown over the minimap terrain on zone maps, as names (default) or as house icons with the name in a tooltip, or not at all. Option "Towns on the world map" in the options dialog and in the World Map Tracking Enhanced menu
 
 ### v1.3.0 (Dec. 16, 2026)
 

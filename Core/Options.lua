@@ -180,10 +180,10 @@ function YatlasOptionsHandlers.WorldMapButtonOnClick(self)
     end
 end
 
--- world map towns: names (default), icons or off (Modules\worldmap.lua, YATLAS_WORLDMAP_TOWNS)
+-- world map towns: icons (default), names or off (Modules\worldmap.lua, YATLAS_WORLDMAP_TOWNS)
 local TOWN_MODES = {
-    {"label", "YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL"},
     {"icon",  "YATLAS_OPTIONS_WORLDMAPTOWNS_ICON"},
+    {"label", "YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL"},
     {"none",  "YATLAS_OPTIONS_WORLDMAPTOWNS_NONE"},
 }
 
@@ -212,7 +212,7 @@ function YatlasOptionsHandlers.WorldMapTownsInitialize()
 end
 
 function YatlasOptionsHandlers.WorldMapTownsSync()
-    local mode = Yatlas_WorldMapTownsMode and Yatlas_WorldMapTownsMode() or "label"
+    local mode = Yatlas_WorldMapTownsMode and Yatlas_WorldMapTownsMode() or "icon"
     UIDropDownMenu_SetText(YatlasOptionsWorldMapTowns, townmodetext(mode))
 end
 

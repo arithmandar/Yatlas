@@ -227,13 +227,13 @@ end)
 -- The minimap terrain covers the names printed on the hand drawn map art, so the towns Yatlas
 -- shows in its own map frame (Yatlas_cities: capitals and towns of AreaPOI.db2, Yatlas_towns2:
 -- the hand picked list) are put back on the zone map, only where the terrain is drawn:
---   "label" (default) the town name as text
---   "icon"  the house icon of the Yatlas map frame, the name in a tooltip
+--   "icon" (default) the house icon of the Yatlas map frame, the name in a tooltip
+--   "label" the town name as text
 --   "none"  nothing
 -- Towns the world map already shows as an area POI are skipped. The towns use plain frames on
 -- the canvas, above the terrain and the map highlight, below the dungeon entrances, flight
 -- paths and every other pin. They do not take mouse clicks, so the map can still be dragged.
--- Option: YatlasOptions.WorldMapTowns (nil = "label").
+-- Option: YatlasOptions.WorldMapTowns (nil = "icon").
 -- ---------------------------------------------------------------------------
 
 local TOWN_LEVEL = "PIN_FRAME_LEVEL_DIG_SITE"
@@ -247,10 +247,10 @@ function Yatlas_WorldMapTownsMode()
         return "none"
     end
     local mode = YatlasOptions and YatlasOptions.WorldMapTowns
-    if(mode == "icon" or mode == "none") then
+    if(mode == "label" or mode == "none") then
         return mode
     end
-    return "label"
+    return "icon"
 end
 
 function Yatlas_SetWorldMapTownsMode(mode)
@@ -387,6 +387,14 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
             pin.Icon:Hide()
             pin.Label:SetFontObject(capital and fontobject("GameFontNormalOutline", "GameFontNormal")
                                     or fontobject("GameFontHighlightSmallOutline", "GameFontHighlightSmall"))
+            -- black outline and shadow on every label: the *Outline font objects are missing on
+            -- some clients (GameFontHighlightSmallOutline on Forever), the plain ones have none
+            local file, size = pin.Label:GetFont()
+            if(file and size) then
+                pin.Label:SetFont(file, size, "OUTLINE")
+            end
+            pin.Label:SetShadowColor(0, 0, 0, 1)
+            pin.Label:SetShadowOffset(1, -1)
             pin.Label:SetText(name)
             pin.Label:Show()
             pin:SetSize(math.max(pin.Label:GetStringWidth(), 1), math.max(pin.Label:GetStringHeight(), 1))
@@ -592,8 +600,8 @@ local function registerwmte()
             if(description.CreateTitle) then
                 description:CreateTitle(YATLAS_OPTIONS_WORLDMAPTOWNS)
             end
-            for _, v in ipairs({{"label", YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL},
-                                {"icon", YATLAS_OPTIONS_WORLDMAPTOWNS_ICON},
+            for _, v in ipairs({{"icon", YATLAS_OPTIONS_WORLDMAPTOWNS_ICON},
+                                {"label", YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL},
                                 {"none", YATLAS_OPTIONS_WORLDMAPTOWNS_NONE}}) do
                 description:CreateRadio(v[2],
                     function(mode) return Yatlas_WorldMapTownsMode() == mode end,

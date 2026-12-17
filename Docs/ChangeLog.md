@@ -2,7 +2,7 @@
 
 ### v2.1.0 (not released yet)
 
-- World map (WoW Forever, trial): the towns and capitals of the Yatlas map are shown over the minimap terrain on zone maps, as names (default) or as house icons with the name in a tooltip, or not at all. Option "Towns on the world map" in the options dialog and in the World Map Tracking Enhanced menu
+- World map (WoW Forever, trial): the towns and capitals of the Yatlas map are shown over the minimap terrain on zone maps, as house icons with the name in a tooltip (default) or as names with a black outline, or not at all. Option "Towns on the world map" in the options dialog and in the World Map Tracking Enhanced menu
 
 ### v2.0.0 (Dec. 17, 2026)
 

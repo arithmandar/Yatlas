@@ -166,7 +166,10 @@ function W:SetOrientation(o) end
 function W:SetThumbTexture(t) end
 function W:SetShadowOffset() end
 function W:SetShadowColor() end
-function W:SetFont() return true; end
+function W:SetFont(file, size, flags) self._fontflags = flags; return true; end
+function W:GetFont() return "Fonts\\FRIZQT__.TTF", 12, ""; end
+function W:SetShadowColor() end
+function W:SetShadowOffset() end
 function W:SetDrawLayer(l) self._layer = l; end
 function W:SetBlendMode(m) self._blend = m; end
 function W:SetRotation(r) self._rot = r; end

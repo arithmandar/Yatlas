@@ -2,9 +2,10 @@
 
 ### Unreleased
 
-- WoW Forever: the Blizzard world map can show the minimap terrain on zone maps, drawn over the hand drawn art whether the area is explored or not (option "Show minimap terrain on the world map", on by default). World and continent maps, dungeons and multi-floor maps keep the Blizzard art
+- World map: the Blizzard world map can show the minimap terrain on zone maps, drawn over the hand drawn art whether the area is explored or not (option "Show minimap terrain on the world map", on by default). World and continent maps, dungeons and multi-floor maps keep the Blizzard art
 - World Map Tracking Enhanced: when it is installed, Yatlas adds its own entry to its world map button menu to toggle the minimap terrain, with a link to the Yatlas options
-- WoW Forever: new Yatlas button on the world map (Krowi_WorldMapButtons, new embedded library): left-click toggles the minimap terrain, right-click opens the options. Option "Show the Yatlas button on the world map", on by default
+- World map: new Yatlas button on the world map (Krowi_WorldMapButtons, new embedded library): left-click toggles the minimap terrain, right-click opens the options. Option "Show the Yatlas button on the world map", on by default
+- The world map terrain, the button and the World Map Tracking Enhanced entry are available on every client: Classic Era, Burning Crusade Classic (Anniversary), Mists of Pandaria Classic, WoW Forever and Retail
 
 ### v1.3.0 (Dec. 16, 2026)
 

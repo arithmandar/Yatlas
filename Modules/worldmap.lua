@@ -1,4 +1,5 @@
--- Minimap terrain on the Blizzard world map (WoW Forever only for now).
+-- Minimap terrain on the Blizzard world map (every client Yatlas has map data for: Classic Era,
+-- TBC Anniversary, Mists Classic, WoW Forever and Retail, all use the MapCanvas world map).
 --
 -- The minimap tiles of the zone shown in WorldMapFrame are drawn over the hand drawn map art,
 -- whether the area is explored or not. Only zone maps (Enum.UIMapType.Zone) that are not part of
@@ -116,7 +117,9 @@ local function refresh()
 
     local manager = map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
     if(manager and manager.GetFrameLevelStart) then
-        local level = manager:GetFrameLevelStart(LEVEL_BELOW) + (manager:GetFrameLevelRange(LEVEL_BELOW) or 1)
+        -- GetFrameLevelRange is mainline only (Retail, Forever), the level has a range of 1 everywhere
+        local range = manager.GetFrameLevelRange and manager:GetFrameLevelRange(LEVEL_BELOW) or 1
+        local level = manager:GetFrameLevelStart(LEVEL_BELOW) + range
         overlay:SetFrameLevel(level)
     end
 
@@ -289,7 +292,11 @@ function createbutton()
     Mixin(b, ButtonMixin)
     mapbutton = b
     b:SetSize(32, 32)
-    b:SetFrameStrata("HIGH")
+    -- same strata as the Blizzard map buttons; on Classic Era / TBC (no map overlay frames) the
+    -- library parents the button to the scroll container with the TOOLTIP strata instead
+    if(not KButtons.HasNoOverlay) then
+        b:SetFrameStrata("HIGH")
+    end
 
     b.Background = b:CreateTexture(nil, "BACKGROUND")
     b.Background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")

@@ -9,7 +9,7 @@ MOCK = os.path.join(HERE, 'mock.lua')
 # globals that may be nil: optional third-party addons, Blizzard strings the mock does not define,
 # tile textures created on demand and the probes of the point framework
 IGNORE = re.compile(r'^(GatherMate|Gatherer_\w+|Magellan_\w+|MapNotes_\w+|myAddOns\w*|MYADDONS_\w+|SetupFullscreenScale|'
-                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|YATLAS_NO_DATA|YA_PD_ResetList|'
+                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|WorldMapTrackingOptionsButtonMixin|YATLAS_NO_DATA|YA_PD_ResetList|'
                     r'Yatlas_MapList|LibStub|GetMinimapShape|AddonCompartmentFrame|nil|\w+MapTexture\d+|\w+Point\d+|BigYatlasFrameLockButton) @')
 FLAVORS = [  # (label, WOW_PROJECT_ID, build, toc, extra project constants)
     ('ClassicEra', 2, '1.15.9', 11509),
@@ -56,40 +56,45 @@ def run(label, pid, build, toc, actions=True):
     if pid != 1:
         # Classic clients do not have these mainline-only APIs
         L.execute('C_AreaPoiInfo.GetDelvesForMap = nil; C_AreaPoiInfo.GetDragonridingRacesForMap = nil;')
-    if pid == 18:
-        # world map canvas for Modules/worldmap.lua: zone 1429 spans world x -8400..-10200 (top..bottom),
-        # y 1000..-1700 (left..right) = tiles 30.1..35.2 x 47.75..51.1 (6 x 5 tiles, cropped); dungeon 1430 and the
-        # multi-floor map 1431 are not covered
-        L.execute('''
-            local canvas = MOCK.new("Frame", nil, WorldMapFrame); canvas._w, canvas._h = 1002, 668;
-            WorldMapFrame._mapID = 1429;
-            function WorldMapFrame:GetCanvas() return canvas; end
-            local container = MOCK.new("Frame", nil, WorldMapFrame);
-            function WorldMapFrame:GetCanvasContainer() return container; end
-            WorldMapFrame.overlayFrames = {};
+    # world map canvas (every client) for Modules/worldmap.lua: zone 1429 spans world x -8400..-10200 (top..bottom),
+    # y 1000..-1700 (left..right) = tiles 30.1..35.2 x 47.75..51.1 (6 x 5 tiles, cropped); dungeon 1430 and the
+    # multi-floor map 1431 are not covered
+    L.execute('''
+        local canvas = MOCK.new("Frame", nil, WorldMapFrame); canvas._w, canvas._h = 1002, 668;
+        WorldMapFrame._mapID = 1429;
+        function WorldMapFrame:GetCanvas() return canvas; end
+        local container = MOCK.new("Frame", nil, WorldMapFrame);
+        function WorldMapFrame:GetCanvasContainer() return container; end
+        WorldMapFrame.overlayFrames = {};
+        WorldMapFrame.ScrollContainer = container;   -- Classic Era / TBC: Krowi_WorldMapButtons parent
+        if WOW_PROJECT_ID == 18 then
             WorldMapTrackingPinButtonMixin = {};   -- Krowi_WorldMapButtons tells Forever from Classic Era by it
-            function WorldMapFrame:GetMapID() return self._mapID; end
-            function WorldMapFrame:SetMapID(id) self._mapID = id; self:OnMapChanged(); end
-            function WorldMapFrame:OnMapChanged() end
-            function WorldMapFrame:OnCanvasSizeChanged() end
-            local levels = {PIN_FRAME_LEVEL_MAP_EXPLORATION = {startLevel = 2002, range = 1}};
-            local manager = {GetFrameLevelStart = function(s, t) return (levels[t] or {startLevel = 2000}).startLevel; end,
-                             GetFrameLevelRange = function(s, t) return (levels[t] or {range = 1}).range; end};
-            function WorldMapFrame:GetPinFrameLevelsManager() return manager; end
-            local getinfo, getgroup = C_Map.GetMapInfo, C_Map.GetMapGroupID;
-            C_Map.GetMapInfo = function(id) local i = getinfo(id); if id == 1430 then i.mapType = 4 end; return i; end
-            C_Map.GetMapGroupID = function(id) if id == 1431 then return 77 end; return getgroup(id); end
-            -- World Map Tracking Enhanced 5.x: NewTrackingModule and the Blizzard Menu API description
-            WorldMapTrackingEnhanced = {modules = {}, closed = 0};
-            function WorldMapTrackingEnhanced:NewTrackingModule(name, info)
-                local m = {name = name, title = info.title, order = info.order}; self.modules[name] = m; return m;
-            end
-            function WorldMapTrackingEnhanced:CloseWorldMap() self.closed = self.closed + 1; end
-            MenuResponse = {Refresh = 2};
-            C_Map.GetWorldPosFromMapPos = function(m, pos)
-                return 0, CreateVector2D(-8400 - 1800 * pos.y, 1000 - 2700 * pos.x);
-            end
-        ''')
+        end
+        function WorldMapFrame:GetMapID() return self._mapID; end
+        function WorldMapFrame:SetMapID(id) self._mapID = id; self:OnMapChanged(); end
+        function WorldMapFrame:OnMapChanged() end
+        function WorldMapFrame:OnCanvasSizeChanged() end
+        local levels = {PIN_FRAME_LEVEL_MAP_EXPLORATION = {startLevel = 2002, range = 1}};
+        local manager = {GetFrameLevelStart = function(s, t) return (levels[t] or {startLevel = 2000}).startLevel; end,
+                         GetFrameLevelRange = function(s, t) return (levels[t] or {range = 1}).range; end};
+        function WorldMapFrame:GetPinFrameLevelsManager() return manager; end
+        if WOW_PROJECT_ID ~= 1 and WOW_PROJECT_ID ~= 18 then
+            manager.GetFrameLevelRange = nil;   -- not in the Classic MapCanvas
+        end
+        local getinfo, getgroup = C_Map.GetMapInfo, C_Map.GetMapGroupID;
+        C_Map.GetMapInfo = function(id) local i = getinfo(id); if id == 1430 then i.mapType = 4 end; return i; end
+        C_Map.GetMapGroupID = function(id) if id == 1431 then return 77 end; return getgroup(id); end
+        -- World Map Tracking Enhanced 5.x: NewTrackingModule and the Blizzard Menu API description
+        WorldMapTrackingEnhanced = {modules = {}, closed = 0};
+        function WorldMapTrackingEnhanced:NewTrackingModule(name, info)
+            local m = {name = name, title = info.title, order = info.order}; self.modules[name] = m; return m;
+        end
+        function WorldMapTrackingEnhanced:CloseWorldMap() self.closed = self.closed + 1; end
+        MenuResponse = {Refresh = 2};
+        C_Map.GetWorldPosFromMapPos = function(m, pos)
+            return 0, CreateVector2D(-8400 - 1800 * pos.y, 1000 - 2700 * pos.x);
+        end
+    ''')
     L.execute('MOCK.trackGlobals()')
     loader = L.eval('''function(src, name)
         local f, e = loadstring(src, "@"..name)
@@ -175,7 +180,7 @@ def run(label, pid, build, toc, actions=True):
                                'YatlasOptionsButtonSlider:SetValue(45); assert(YatlasOptions.Minimap.minimapPos == 45, "slider did not move the button"); '
                                'YatlasButton_SetShown(false); assert(YatlasOptions.Minimap.hide, "hide not saved"); YatlasButton_SetShown(true)'),
             ('zone change', 'MOCK.fire("ZONE_CHANGED_NEW_AREA"); MOCK.tick(2)'),
-            # Forever: minimap tiles on the Blizzard world map, zone maps only, cropped to the map edges
+            # minimap tiles on the Blizzard world map (every client), zone maps only, cropped to the map edges
             ('world map terrain', 'if YATLAS_WORLDMAP_TERRAIN then '
                                   'local o = YatlasWorldMapTerrain; assert(o, "no world map overlay"); '
                                   'WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
@@ -198,6 +203,7 @@ def run(label, pid, build, toc, actions=True):
                                   # world map button (Krowi_WorldMapButtons): left-click toggles, right-click opens the options
                                   'local K = LibStub("Krowi_WorldMapButtons-1.4"); local b = K.Buttons and K.Buttons[1]; '
                                   'assert(b and b.Refresh and b:IsShown() and b.Icon._texture == YATLAS_ICON_PATH.."Yatlas", "no world map button"); '
+                                  'assert(b:GetFrameStrata() == (K.HasNoOverlay and "TOOLTIP" or "HIGH") and (K.HasNoOverlay == (WOW_PROJECT_ID == 2 or WOW_PROJECT_ID == 5)), "button strata "..b:GetFrameStrata()); '
                                   'b:_run("OnEnter"); b:_run("OnClick", "LeftButton"); assert(not Yatlas_WorldMapTerrainEnabled() and not o:IsShown() and b.Icon._desat, "button did not turn it off"); '
                                   'b:_run("OnClick", "LeftButton"); assert(Yatlas_WorldMapTerrainEnabled() and o:IsShown() and not b.Icon._desat, "button did not turn it on"); '
                                   'b:_run("OnLeave"); b:_run("OnMouseDown"); b:_run("OnMouseUp"); '

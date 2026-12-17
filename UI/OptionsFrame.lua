@@ -3,7 +3,7 @@
 local function createOptionsFrame()
     -- two more check box rows (terrain, world map button) when the client supports the world map terrain
     local extra = YATLAS_WORLDMAP_TERRAIN and 52 or 0
-    -- and the world map towns drop-down (trial on Forever)
+    -- and the world map towns drop-down
     if(YATLAS_WORLDMAP_TOWNS) then
         extra = extra + 34
     end

@@ -225,7 +225,7 @@ def run(label, pid, build, toc, actions=True):
                                    'assert(saved, "no tile at "..key); Yatlas_mapdb1[dir][key] = nil; '
                                    'local o = YatlasWorldMapTerrain; WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
                                    'local n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
-                                   'if YATLAS_WORLDMAP_SEAFILL then assert(n == 30 and fill == 1, "sea fill "..n.." "..fill) else assert(n == 29 and fill == 0, "no sea fill "..n.." "..fill) end; '
+                                   'if Yatlas_WorldMapSeaColor(dir) then assert(n == 30 and fill == 1, "sea fill "..n.." "..fill) else assert(n == 29 and fill == 0, "no sea fill "..n.." "..fill) end; '
                                    'Yatlas_mapdb1[dir][key] = saved; WorldMapFrame:SetMapID(1415); WorldMapFrame:SetMapID(1429); '
                                    'n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
                                    'assert(n == 30, "tiles back "..n); WorldMapFrame:Hide() end'),

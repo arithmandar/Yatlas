@@ -22,11 +22,53 @@ if not YATLAS_WORLDMAP_TERRAIN then
 end
 
 local TILE = YATLAS_MINI2BIG_X
--- open sea: the minimap tiles have no file where the WDT has no ADT. The sea of the tiles next to
--- these holes is a flat, almost black deep water (RGB about 5, 6, 7 on the Forever tiles, the
--- edges facing the holes vary by less than one step), so a plain colour fills them without seams
--- instead of letting the hand drawn sea of the Blizzard map show through
-local SEA_R, SEA_G, SEA_B = 5 / 255, 6 / 255, 7 / 255
+-- Open sea: the minimap tiles have no file where the WDT has no ADT. The tiles next to these
+-- holes end in a flat sea colour of their continent, so a plain colour fills the holes without
+-- seams instead of letting the hand drawn sea of the Blizzard map show through.
+-- The colours (RGB 0-255) are the median of the 4 pixel strips facing the holes, measured on up
+-- to 8 tiles per continent of each client (wago.tools, Dec. 2026). Continents without one flat
+-- colour (80% of the strips within 6 steps of the median) are left out and keep the Blizzard
+-- art: Outland (half void, half sea), Argus, 2601 (Khaz Algar underground) and Retail's
+-- Eastern Kingdoms (two sea colours, the Cataclysm and the newer zones).
+local SEA_COLORS = {
+    ["Azeroth"]             = {5, 6, 6},
+    ["Kalimdor"]            = {5, 6, 6},
+    ["Northrend"]           = {29, 58, 90},
+    ["Deephome"]            = {109, 112, 109},  -- Deepholm: the rock around the map
+    ["TolBarad"]            = {0, 0, 13},
+    ["HawaiiMainLand"]      = {5, 20, 24},      -- Pandaria
+    ["MoguIslandDailyArea"] = {2, 2, 2},        -- Isle of Thunder
+    ["DarkmoonFaire"]       = {29, 57, 90},
+    ["Draenor"]             = {8, 26, 61},
+    ["Troll Raid"]          = {0, 29, 40},
+    ["Zandalar"]            = {0, 29, 40},
+    ["KulTiras"]            = {0, 29, 40},
+    ["Nazjatar"]            = {0, 29, 40},
+    ["AbandonedMines"]      = {0, 29, 40},
+    ["2222"]                = {0, 0, 0},
+    ["2374"]                = {109, 112, 109},  -- Zereth Mortis
+    ["2444"]                = {0, 29, 40},
+    ["2454"]                = {0, 0, 0},
+    ["2548"]                = {0, 29, 40},
+    ["2552"]                = {16, 42, 69},
+    ["2570"]                = {32, 53, 77},
+    ["2694"]                = {0, 0, 0},
+    ["2706"]                = {0, 0, 0},
+    ["2738"]                = {0, 0, 0},
+    ["2771"]                = {0, 0, 0},
+    ["2991"]                = {0, 0, 0},        -- Forever: Zephras Isle
+}
+if(YATLAS_CLIENT.isRetail) then
+    SEA_COLORS["Azeroth"] = nil
+end
+
+-- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill
+function Yatlas_WorldMapSeaColor(dir)
+    local c = YATLAS_WORLDMAP_SEAFILL and SEA_COLORS[dir]
+    if(c) then
+        return c[1] / 255, c[2] / 255, c[3] / 255
+    end
+end
 local LEVEL_BELOW = "PIN_FRAME_LEVEL_MAP_EXPLORATION"
 
 local overlay           -- the frame on the canvas
@@ -131,6 +173,7 @@ local function refresh()
     end
 
     local tiles = Yatlas_mapdb1[dir]
+    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(dir)
     local tw, th = width / (col1 - col0), height / (row1 - row0)
     local i = 1
 
@@ -140,10 +183,10 @@ local function refresh()
         for row = math.floor(row0), math.ceil(row1) - 1 do
             local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
             local tile = tiles[format("%.2dx%.2d", col, row)]
-            if(x1 > x0 and y1 > y0 and (tile or YATLAS_WORLDMAP_SEAFILL)) then
+            if(x1 > x0 and y1 > y0 and (tile or seaR)) then
                 local tex = gettexture(i)
                 if(tile == nil) then
-                    tex:SetColorTexture(SEA_R, SEA_G, SEA_B, 1)
+                    tex:SetColorTexture(seaR, seaG, seaB, 1)
                 elseif(type(tile) == "number") then
                     tex:SetTexture(tile, "CLAMP", "CLAMP")
                 else
@@ -233,7 +276,7 @@ eventframe:SetScript("OnEvent", function(self, event, name)
 end)
 
 -- ---------------------------------------------------------------------------
--- Towns on the world map (YATLAS_WORLDMAP_TOWNS, trial on WoW Forever)
+-- Towns on the world map (YATLAS_WORLDMAP_TOWNS, every client with the world map terrain)
 --
 -- The minimap terrain covers the names printed on the hand drawn map art, so the towns Yatlas
 -- shows in its own map frame (Yatlas_cities: capitals and towns of AreaPOI.db2, Yatlas_towns2:

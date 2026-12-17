@@ -136,6 +136,7 @@ function W:SetVertexColor(...) self._vc = {...}; end
 function W:GetVertexColor() return 1, 1, 1, 1; end
 function W:SetTextColor(...) self._tc = {...}; end
 function W:SetDesaturated(d) self._desat = d; end
+function W:SetColorTexture(r, g, b, a) self._color = {r, g, b, a}; end
 -- animations (LibDBIcon fades its button): groups and animations accept any setter
 local A = {};
 A.__index = function(t, k) return rawget(A, k) or function() end; end

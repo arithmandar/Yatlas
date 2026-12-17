@@ -9,7 +9,7 @@ MOCK = os.path.join(HERE, 'mock.lua')
 # globals that may be nil: optional third-party addons, Blizzard strings the mock does not define,
 # tile textures created on demand and the probes of the point framework
 IGNORE = re.compile(r'^(GatherMate|Gatherer_\w+|Magellan_\w+|MapNotes_\w+|myAddOns\w*|MYADDONS_\w+|SetupFullscreenScale|'
-                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|YATLAS_NO_DATA|YA_PD_ResetList|'
+                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|YATLAS_NO_DATA|YA_PD_ResetList|'
                     r'Yatlas_MapList|LibStub|GetMinimapShape|AddonCompartmentFrame|nil|\w+MapTexture\d+|\w+Point\d+|BigYatlasFrameLockButton) @')
 FLAVORS = [  # (label, WOW_PROJECT_ID, build, toc, extra project constants)
     ('ClassicEra', 2, '1.15.9', 11509),
@@ -64,6 +64,10 @@ def run(label, pid, build, toc, actions=True):
             local canvas = MOCK.new("Frame", nil, WorldMapFrame); canvas._w, canvas._h = 1002, 668;
             WorldMapFrame._mapID = 1429;
             function WorldMapFrame:GetCanvas() return canvas; end
+            local container = MOCK.new("Frame", nil, WorldMapFrame);
+            function WorldMapFrame:GetCanvasContainer() return container; end
+            WorldMapFrame.overlayFrames = {};
+            WorldMapTrackingPinButtonMixin = {};   -- Krowi_WorldMapButtons tells Forever from Classic Era by it
             function WorldMapFrame:GetMapID() return self._mapID; end
             function WorldMapFrame:SetMapID(id) self._mapID = id; self:OnMapChanged(); end
             function WorldMapFrame:OnMapChanged() end
@@ -191,6 +195,20 @@ def run(label, pid, build, toc, actions=True):
                                   'YatlasOptionsFrame:Hide(); m:OpenConfig(); assert(YatlasOptionsFrame:IsShown() and WorldMapTrackingEnhanced.closed == 1, "WMTE config link"); '
                                   'assert(not YatlasOptionsWorldMapTerrain:GetChecked(), "options dialog not synced"); YatlasOptionsFrame:Hide(); '
                                   'WorldMapFrame:Show(); d.set(); assert(d.get() == true and o:IsShown(), "WMTE menu did not turn it on"); '
+                                  # world map button (Krowi_WorldMapButtons): left-click toggles, right-click opens the options
+                                  'local K = LibStub("Krowi_WorldMapButtons-1.4"); local b = K.Buttons and K.Buttons[1]; '
+                                  'assert(b and b.Refresh and b:IsShown() and b.Icon._texture == YATLAS_ICON_PATH.."Yatlas", "no world map button"); '
+                                  'b:_run("OnEnter"); b:_run("OnClick", "LeftButton"); assert(not Yatlas_WorldMapTerrainEnabled() and not o:IsShown() and b.Icon._desat, "button did not turn it off"); '
+                                  'b:_run("OnClick", "LeftButton"); assert(Yatlas_WorldMapTerrainEnabled() and o:IsShown() and not b.Icon._desat, "button did not turn it on"); '
+                                  'b:_run("OnLeave"); b:_run("OnMouseDown"); b:_run("OnMouseUp"); '
+                                  'WorldMapFrame:SetMapID(1430); b:Refresh(); assert(b.Icon._alpha < 1, "button not dimmed on uncovered map"); b:_run("OnEnter"); b:_run("OnLeave"); '
+                                  'WorldMapFrame:SetMapID(1429); b:Refresh(); assert(b.Icon._alpha == 1, "button dimmed on zone map"); '
+                                  'YatlasOptionsWorldMapButton:SetChecked(false); YatlasOptionsWorldMapButton:_run("OnClick"); '
+                                  'assert(not b:IsShown() and YatlasOptions.WorldMapButton == false, "option did not hide the button"); '
+                                  'YatlasOptionsWorldMapButton:SetChecked(true); YatlasOptionsWorldMapButton:_run("OnClick"); assert(b:IsShown(), "option did not show the button"); '
+                                  'YatlasOptionsFrame:Hide(); WorldMapFrame:Show(); b:_run("OnClick", "RightButton"); '
+                                  'assert(YatlasOptionsFrame:IsShown() and not WorldMapFrame:IsShown() and YatlasOptionsWorldMapButton:GetChecked(), "right click did not open the options"); '
+                                  'YatlasOptionsFrame:Hide(); '
                                   'WorldMapFrame:Hide() '
                                   'else assert(YatlasWorldMapTerrain == nil and YatlasOptionsWorldMapTerrain == nil, "world map terrain outside Forever") end'),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked

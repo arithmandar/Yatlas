@@ -13,6 +13,8 @@
 -- the Blizzard tables are only read, to keep the world map free of taint.
 --
 -- Option: YatlasOptions.WorldMapTerrain (nil = on), "Show minimap terrain on the world map".
+-- Also adds a world map button (Krowi_WorldMapButtons) and an entry in the World Map Tracking
+-- Enhanced menu to toggle it, see below.
 
 if not YATLAS_WORLDMAP_TERRAIN then
     return
@@ -24,6 +26,7 @@ local LEVEL_BELOW = "PIN_FRAME_LEVEL_MAP_EXPLORATION"
 local overlay           -- the frame on the canvas
 local textures = {}     -- tile textures, created on demand
 local hooked = false
+local createbutton      -- the world map button, below
 
 function Yatlas_WorldMapTerrainEnabled()
     return YatlasOptions == nil or YatlasOptions.WorldMapTerrain ~= false
@@ -158,6 +161,9 @@ end
 function Yatlas_SetWorldMapTerrainEnabled(on)
     YatlasOptions.WorldMapTerrain = on and true or false
     Yatlas_WorldMapTerrainRefresh()
+    if(Yatlas_WorldMapButtonRefresh) then
+        Yatlas_WorldMapButtonRefresh()
+    end
 end
 
 local function setup()
@@ -179,6 +185,8 @@ local function setup()
         hooksecurefunc(WorldMapFrame, "OnCanvasSizeChanged", refresh)
     end
     WorldMapFrame:HookScript("OnShow", refresh)
+
+    createbutton()
 end
 
 local eventframe = CreateFrame("Frame")
@@ -193,6 +201,138 @@ eventframe:SetScript("OnEvent", function(self, event, name)
         end
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- World map button (Krowi_WorldMapButtons-1.4, Libs\Krowi_WorldMapButtons): left-click toggles
+-- the minimap terrain, right-click opens the Yatlas options. Built in Lua (no XML template),
+-- looks like the Blizzard tracking buttons, with the icon of Yatlas.toc (## IconTexture).
+-- Option: YatlasOptions.WorldMapButton (nil = on), "Show the Yatlas button on the world map".
+-- ---------------------------------------------------------------------------
+
+local ICON = YATLAS_ICON_PATH.."Yatlas"
+local mapbutton
+
+function Yatlas_WorldMapButtonEnabled()
+    return YatlasOptions == nil or YatlasOptions.WorldMapButton ~= false
+end
+
+local ButtonMixin = {}
+
+-- Krowi_WorldMapButtons calls Refresh after every map change, then lays the row out again
+function ButtonMixin:Refresh()
+    self:SetShown(Yatlas_WorldMapButtonEnabled())
+    local on = Yatlas_WorldMapTerrainEnabled()
+    self.Icon:SetDesaturated(not on)
+    -- dimmed on maps that keep the Blizzard art
+    self.Icon:SetAlpha((on and maprect(WorldMapFrame:GetMapID())) and 1 or 0.6)
+end
+
+function ButtonMixin:OnClick(button)
+    if(button == "RightButton") then
+        HideUIPanel(WorldMapFrame)
+        if(not YatlasOptionsFrame:IsShown()) then
+            YatlasOptions_Toggle()
+        end
+        return
+    end
+    Yatlas_PlaySound("IG_MAINMENU_OPTION_CHECKBOX_ON")
+    Yatlas_SetWorldMapTerrainEnabled(not Yatlas_WorldMapTerrainEnabled())
+    if(GameTooltip:IsOwned(self)) then
+        self:OnEnter()
+    end
+end
+
+function ButtonMixin:OnEnter()
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(YATLAS_TITLE)
+    if(Yatlas_WorldMapTerrainEnabled()) then
+        GameTooltip:AddLine(YATLAS_OPTIONS_WORLDMAPTERRAIN, 0.1, 1, 0.1)
+    else
+        GameTooltip:AddLine(YATLAS_OPTIONS_WORLDMAPTERRAIN, 0.5, 0.5, 0.5)
+    end
+    if(not maprect(WorldMapFrame:GetMapID())) then
+        GameTooltip:AddLine(YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP, 1, 0.82, 0, true)
+    end
+    GameTooltip:AddLine(YATLAS_WORLDMAPBUTTON_TOOLTIP_LEFT, 1, 1, 1)
+    GameTooltip:AddLine(YATLAS_BUTTON_TOOLTIP4, 1, 1, 1)
+    GameTooltip:Show()
+end
+
+function ButtonMixin:OnLeave()
+    GameTooltip:Hide()
+end
+
+function ButtonMixin:OnMouseDown()
+    self.Icon:SetPoint("TOPLEFT", 8, -8)
+    self.IconOverlay:Show()
+end
+
+function ButtonMixin:OnMouseUp()
+    self.Icon:SetPoint("TOPLEFT", 6, -6)
+    self.IconOverlay:Hide()
+end
+
+local function layoutbuttons()
+    local KButtons = LibStub and LibStub("Krowi_WorldMapButtons-1.4", true)
+    if(KButtons and KButtons.SetPoints) then
+        KButtons.SetPoints()
+    end
+end
+
+function createbutton()
+    local KButtons = LibStub and LibStub("Krowi_WorldMapButtons-1.4", true)
+    if(mapbutton or KButtons == nil or WorldMapFrame.GetCanvasContainer == nil) then
+        return
+    end
+
+    local b = KButtons:Add(nil, "Button")
+    Mixin(b, ButtonMixin)
+    mapbutton = b
+    b:SetSize(32, 32)
+    b:SetFrameStrata("HIGH")
+
+    b.Background = b:CreateTexture(nil, "BACKGROUND")
+    b.Background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    b.Background:SetSize(25, 25)
+    b.Background:SetPoint("TOPLEFT", 2, -4)
+
+    b.Icon = b:CreateTexture(nil, "ARTWORK")
+    b.Icon:SetTexture(ICON)
+    b.Icon:SetSize(20, 20)
+    b.Icon:SetPoint("TOPLEFT", 6, -6)
+
+    b.IconOverlay = b:CreateTexture(nil, "OVERLAY")
+    b.IconOverlay:SetAllPoints(b.Icon)
+    b.IconOverlay:SetColorTexture(0, 0, 0, 0.5)
+    b.IconOverlay:Hide()
+
+    b.Border = b:CreateTexture(nil, "OVERLAY", nil, 1)
+    b.Border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    b.Border:SetSize(54, 54)
+    b.Border:SetPoint("TOPLEFT")
+
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    for _, script in ipairs({"OnClick", "OnEnter", "OnLeave", "OnMouseDown", "OnMouseUp"}) do
+        b:SetScript(script, b[script])
+    end
+
+    b:Refresh()
+    layoutbuttons()
+end
+
+-- the button follows both options (shown / hidden, terrain on / off)
+function Yatlas_WorldMapButtonRefresh()
+    if(mapbutton) then
+        mapbutton:Refresh()
+        layoutbuttons()
+    end
+end
+
+function Yatlas_SetWorldMapButtonEnabled(on)
+    YatlasOptions.WorldMapButton = on and true or false
+    Yatlas_WorldMapButtonRefresh()
+end
 
 -- ---------------------------------------------------------------------------
 -- World Map Tracking Enhanced: a "Yatlas" entry in the menu of its world map button

@@ -111,6 +111,7 @@ function YatlasOptionsHandlers.OnShow()
     if(YATLAS_WORLDMAP_TERRAIN) then
         -- may have been changed from the World Map Tracking Enhanced menu
         YatlasOptionsWorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+        YatlasOptionsWorldMapButton:SetChecked(YatlasOptions.WorldMapButton ~= false)
     end
 end
 
@@ -163,6 +164,16 @@ end
 function YatlasOptionsHandlers.WorldMapTerrainOnClick(self)
     if(Yatlas_SetWorldMapTerrainEnabled) then
         Yatlas_SetWorldMapTerrainEnabled(self:GetChecked())
+    end
+end
+
+function YatlasOptionsHandlers.WorldMapButtonOnEvent(self)
+    self:SetChecked(YatlasOptions.WorldMapButton ~= false)
+end
+
+function YatlasOptionsHandlers.WorldMapButtonOnClick(self)
+    if(Yatlas_SetWorldMapButtonEnabled) then
+        Yatlas_SetWorldMapButtonEnabled(self:GetChecked())
     end
 end
 

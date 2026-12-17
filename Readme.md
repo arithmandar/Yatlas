@@ -4,6 +4,8 @@ Yet another atlas: a World of Warcraft addon that shows the whole world at minim
 
 Yatlas builds its maps from the game's minimap terrain tiles, not from the illustrated world map. The result is a seamless top-down view of each continent that you can zoom, with the same terrain, roads and coastlines you see on your minimap.
 
+Yatlas can also draw that terrain on the game's own world map, over the illustrated art of zone maps.
+
 ## Supported clients
 
 | Client | Status |
@@ -12,7 +14,7 @@ Yatlas builds its maps from the game's minimap terrain tiles, not from the illus
 | **Mists of Pandaria Classic (5.5.4)** | Supported from v0.9.4 |
 | **Anniversary / Burning Crusade (2.5.6)** | Supported from v1.0.0 |
 | **Classic Era (1.15.9)** | Supported from v1.0.0 (Season of Discovery maps are not included) |
-| **World of Warcraft: Forever (1.60.1)** | Coming in v1.1.0 (the new 1.60 dungeons are not on the map yet) |
+| **World of Warcraft: Forever (1.60.1)** | Supported from v1.1.0 (the new 1.60 dungeon and raid entrances from v1.3.0) |
 | Other clients (Wrath, Cataclysm Classic) | Not supported |
 
 One download works in all supported clients: Yatlas detects the game version and loads only the map data for that client.
@@ -63,6 +65,17 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 
 You can turn each type of point on or off from the options menu. Landmarks have a submenu with separate switches for instances, capitals, towns, travel (boats, zeppelins and portals, Retail) and other landmarks.
 
+### Minimap terrain on the world map
+
+On every supported client, Yatlas can draw the minimap terrain on the game's world map:
+
+- On zone maps, the minimap tiles cover the illustrated art, whether you have explored the area or not. Quest areas, flight paths and the other map icons stay on top.
+- World and continent maps, dungeons and multi-floor maps keep the original art. So does open sea, where the game has no minimap tiles.
+- The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
+- If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch and a link to the Yatlas options.
+
+The options dialog has two switches for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map**. Both are on by default.
+
 ### Known limitations
 
 - Graveyards are not shown. The client files no longer contain graveyard locations, so this feature stays off until a reliable source is found.
@@ -81,14 +94,14 @@ You can turn each type of point on or off from the options menu. Landmarks have 
 |---|---|
 | `Yatlas.toc` | Addon metadata and load order |
 | `Bindings.xml` | Key bindings (must stay in the addon root folder) |
-| `Libs/` | `Libs.xml` loads LibStub, CallbackHandler-1.0, LibDataBroker-1.1 and LibDBIcon-1.0; the libraries themselves are fetched by the packager (`.pkgmeta` externals) |
+| `Libs/` | `Libs.xml` loads LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0 and Krowi_WorldMapButtons; the libraries themselves are fetched by the packager (`.pkgmeta` externals) |
 | `Core/` | `Compat.lua` (wrappers for the modern API), `Constants.lua` (client detection `YATLAS_CLIENT`, addon metadata, texture paths, backdrops), `Options.lua` (option defaults, migrations and dialog handlers), `Core.lua` (slash commands and frame switching), `MapFrame.lua` (map drawing and frame logic), `Points.lua` (point framework) |
 | `UI/` | Frames built in Lua: `Templates.lua` (frame/button/slider factories, hover tooltip), `Yatlas.lua` (normal and large frames), `OptionsFrame.lua` (options dialog layout), `Button.lua` (minimap button through LibDBIcon-1.0) |
-| `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) |
+| `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) and `worldmap.lua` (minimap terrain on the world map, the world map button and the World Map Tracking Enhanced entry) |
 | `Data/` | `Data.xml` loads `Common.lua` (shared data), one generated `mapdb.lua` + `mapdb2.lua` per client in `ClassicEra/`, `Forever/`, `TBC/`, `Mists/`, `Mainline/` (minimap tiles, map areas, instances, towns, flight paths; each file returns at once on other clients) and `Localize.lua` |
 | `Locale/` | UI strings: enUS (default), deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW |
 | `Images/` | Addon textures and icons (BLP) |
-| `tools/` | Python scripts that regenerate the map data (not included in releases) |
+| `tools/` | Python scripts that regenerate the map data, and the load test in `tools/uitest/` (not included in releases) |
 | `Docs/` | Changelog, data sources and the CurseForge description |
 
 ## Map data

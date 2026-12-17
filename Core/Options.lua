@@ -108,6 +108,11 @@ function YatlasOptionsHandlers.OnShow()
     YatlasOptionsButtonEnable:SetChecked(YatlasButton_IsShown())
     YatlasOptionsButtonSlider:SetValue(YatlasButton_GetPosition())
     YatlasOptionsButtonLargeView:SetChecked(YatlasOptions.MinimapLargeView)
+    if(YATLAS_WORLDMAP_TERRAIN) then
+        -- may have been changed from the World Map Tracking Enhanced menu
+        YatlasOptionsWorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+        YatlasOptionsWorldMapButton:SetChecked(YatlasOptions.WorldMapButton ~= false)
+    end
 end
 
 function YatlasOptionsHandlers.ButtonEnableOnEvent(self)
@@ -148,6 +153,27 @@ end
 function YatlasOptionsHandlers.TrackOnShowOnClick(self)
     for _,v in pairs(YatlasOptions.Frames) do
         v.trackonshow = self:GetChecked() and "player" or nil
+    end
+end
+
+-- Modules\worldmap.lua (only created when YATLAS_WORLDMAP_TERRAIN)
+function YatlasOptionsHandlers.WorldMapTerrainOnEvent(self)
+    self:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+end
+
+function YatlasOptionsHandlers.WorldMapTerrainOnClick(self)
+    if(Yatlas_SetWorldMapTerrainEnabled) then
+        Yatlas_SetWorldMapTerrainEnabled(self:GetChecked())
+    end
+end
+
+function YatlasOptionsHandlers.WorldMapButtonOnEvent(self)
+    self:SetChecked(YatlasOptions.WorldMapButton ~= false)
+end
+
+function YatlasOptionsHandlers.WorldMapButtonOnClick(self)
+    if(Yatlas_SetWorldMapButtonEnabled) then
+        Yatlas_SetWorldMapButtonEnabled(self:GetChecked())
     end
 end
 

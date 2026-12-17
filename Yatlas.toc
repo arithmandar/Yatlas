@@ -1,4 +1,4 @@
-## Interface: 11509, 16001, 20506, 50504, 120105, 120107
+## Interface: 11509, 16001, 20506, 50504, 120107
 ## Title: Yatlas
 ## Version: @project-version@
 ## Notes: Yet another atlas - browse the whole world on minimap terrain, with instance entrances, towns, flight paths and group members.
@@ -19,6 +19,7 @@
 ## DefaultState: Enabled
 ## LoadOnDemand: 0
 ## SavedVariables: YatlasOptions
+## OptionalDeps: WorldMapTrackingEnhanced
 ## Category: Map
 ## Category-deDE: Karte
 ## Category-esES: Mapa

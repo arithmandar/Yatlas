@@ -52,6 +52,11 @@ YATLAS_CLIENT.flavor = (YATLAS_CLIENT.isRetail and "Mainline")
     or nil
 -- minimap terrain on the Blizzard world map zone maps (Modules\worldmap.lua), every client with data
 YATLAS_WORLDMAP_TERRAIN = YATLAS_CLIENT.flavor ~= nil
+-- towns on the world map zone maps over the minimap terrain (Modules\worldmap.lua), every client
+YATLAS_WORLDMAP_TOWNS = YATLAS_WORLDMAP_TERRAIN
+-- missing minimap tiles (open sea) filled with the sea colour of the tiles, every client
+-- (per continent, see SEA_COLORS in Modules\worldmap.lua)
+YATLAS_WORLDMAP_SEAFILL = YATLAS_WORLDMAP_TERRAIN
 
 -- ---------------------------------------------------------------------------
 -- Texture paths

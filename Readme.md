@@ -70,11 +70,13 @@ You can turn each type of point on or off from the options menu. Landmarks have 
 From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on the game's world map:
 
 - On zone maps, the minimap tiles cover the illustrated art, whether you have explored the area or not. Quest areas, flight paths and the other map icons stay on top.
-- World and continent maps, dungeons and multi-floor maps keep the original art. So does open sea, where the game has no minimap tiles.
+- World and continent maps, dungeons and multi-floor maps keep the original art.
+- **Towns** (from v2.1.0): the towns and capitals of the Yatlas map are shown on top of the terrain, as house icons with the name in a tooltip (default), as names with a black outline, or not at all.
+- **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. Outland, Argus, the Khaz Algar underground and Retail's Eastern Kingdoms keep the original art in open sea, because their tiles do not share one sea colour.
 - The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
-- If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch and a link to the Yatlas options.
+- If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, and a link to the Yatlas options.
 
-The options dialog has two switches for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map**. Both are on by default.
+The options dialog has three settings for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map** (both on by default), and **Towns on the world map** (Icons, Names or Off; Icons by default).
 
 ### Known limitations
 
@@ -97,7 +99,7 @@ The options dialog has two switches for this: **Show minimap terrain on the worl
 | `Libs/` | `Libs.xml` loads LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0 and Krowi_WorldMapButtons; the libraries themselves are fetched by the packager (`.pkgmeta` externals) |
 | `Core/` | `Compat.lua` (wrappers for the modern API), `Constants.lua` (client detection `YATLAS_CLIENT`, addon metadata, texture paths, backdrops), `Options.lua` (option defaults, migrations and dialog handlers), `Core.lua` (slash commands and frame switching), `MapFrame.lua` (map drawing and frame logic), `Points.lua` (point framework) |
 | `UI/` | Frames built in Lua: `Templates.lua` (frame/button/slider factories, hover tooltip), `Yatlas.lua` (normal and large frames), `OptionsFrame.lua` (options dialog layout), `Button.lua` (minimap button through LibDBIcon-1.0) |
-| `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) and `worldmap.lua` (minimap terrain on the world map, the world map button and the World Map Tracking Enhanced entry) |
+| `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) and `worldmap.lua` (minimap terrain, towns and sea fill on the world map, the world map button and the World Map Tracking Enhanced entry) |
 | `Data/` | `Data.xml` loads `Common.lua` (shared data), one generated `mapdb.lua` + `mapdb2.lua` per client in `ClassicEra/`, `Forever/`, `TBC/`, `Mists/`, `Mainline/` (minimap tiles, map areas, instances, towns, flight paths; each file returns at once on other clients) and `Localize.lua` |
 | `Locale/` | UI strings: enUS (default), deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW |
 | `Images/` | Addon textures and icons (BLP) |

@@ -22,12 +22,60 @@ if not YATLAS_WORLDMAP_TERRAIN then
 end
 
 local TILE = YATLAS_MINI2BIG_X
+-- Open sea: the minimap tiles have no file where the WDT has no ADT. The tiles next to these
+-- holes end in a flat sea colour of their continent, so a plain colour fills the holes without
+-- seams instead of letting the hand drawn sea of the Blizzard map show through.
+-- The colours (RGB 0-255) are the median of the 4 pixel strips facing the holes, measured on up
+-- to 8 tiles per continent of each client (wago.tools, Dec. 2026). Continents without one flat
+-- colour (80% of the strips within 6 steps of the median) are left out and keep the Blizzard
+-- art: Outland (half void, half sea), Argus, 2601 (Khaz Algar underground) and Retail's
+-- Eastern Kingdoms (two sea colours, the Cataclysm and the newer zones).
+local SEA_COLORS = {
+    ["Azeroth"]             = {5, 6, 6},
+    ["Kalimdor"]            = {5, 6, 6},
+    ["Northrend"]           = {29, 58, 90},
+    ["Deephome"]            = {109, 112, 109},  -- Deepholm: the rock around the map
+    ["TolBarad"]            = {0, 0, 13},
+    ["HawaiiMainLand"]      = {5, 20, 24},      -- Pandaria
+    ["MoguIslandDailyArea"] = {2, 2, 2},        -- Isle of Thunder
+    ["DarkmoonFaire"]       = {29, 57, 90},
+    ["Draenor"]             = {8, 26, 61},
+    ["Troll Raid"]          = {0, 29, 40},
+    ["Zandalar"]            = {0, 29, 40},
+    ["KulTiras"]            = {0, 29, 40},
+    ["Nazjatar"]            = {0, 29, 40},
+    ["AbandonedMines"]      = {0, 29, 40},
+    ["2222"]                = {0, 0, 0},
+    ["2374"]                = {109, 112, 109},  -- Zereth Mortis
+    ["2444"]                = {0, 29, 40},
+    ["2454"]                = {0, 0, 0},
+    ["2548"]                = {0, 29, 40},
+    ["2552"]                = {16, 42, 69},
+    ["2570"]                = {32, 53, 77},
+    ["2694"]                = {0, 0, 0},
+    ["2706"]                = {0, 0, 0},
+    ["2738"]                = {0, 0, 0},
+    ["2771"]                = {0, 0, 0},
+    ["2991"]                = {0, 0, 0},        -- Forever: Zephras Isle
+}
+if(YATLAS_CLIENT.isRetail) then
+    SEA_COLORS["Azeroth"] = nil
+end
+
+-- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill
+function Yatlas_WorldMapSeaColor(dir)
+    local c = YATLAS_WORLDMAP_SEAFILL and SEA_COLORS[dir]
+    if(c) then
+        return c[1] / 255, c[2] / 255, c[3] / 255
+    end
+end
 local LEVEL_BELOW = "PIN_FRAME_LEVEL_MAP_EXPLORATION"
 
 local overlay           -- the frame on the canvas
 local textures = {}     -- tile textures, created on demand
 local hooked = false
 local createbutton      -- the world map button, below
+local refreshtowns      -- the towns, below
 
 function Yatlas_WorldMapTerrainEnabled()
     return YatlasOptions == nil or YatlasOptions.WorldMapTerrain ~= false
@@ -112,6 +160,7 @@ local function refresh()
 
     if(dir == nil or not (width and width > 0 and height and height > 0)) then
         overlay:Hide()
+        refreshtowns()
         return
     end
 
@@ -124,6 +173,7 @@ local function refresh()
     end
 
     local tiles = Yatlas_mapdb1[dir]
+    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(dir)
     local tw, th = width / (col1 - col0), height / (row1 - row0)
     local i = 1
 
@@ -133,26 +183,38 @@ local function refresh()
         for row = math.floor(row0), math.ceil(row1) - 1 do
             local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
             local tile = tiles[format("%.2dx%.2d", col, row)]
-            if(tile and x1 > x0 and y1 > y0) then
+            if(x1 > x0 and y1 > y0 and (tile or seaR)) then
                 local tex = gettexture(i)
-                if(type(tile) == "number") then
+                if(tile == nil) then
+                    tex:SetColorTexture(seaR, seaG, seaB, 1)
+                elseif(type(tile) == "number") then
                     tex:SetTexture(tile, "CLAMP", "CLAMP")
                 else
                     tex:SetTexture(YATLAS_MINIMAP_PATH..dir.."\\"..tile[1])
                 end
-                tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
+                if(tile) then
+                    tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
+                else
+                    tex:SetTexCoord(0, 1, 0, 1)
+                end
                 tex:ClearAllPoints()
                 tex:SetPoint("TOPLEFT", overlay, "TOPLEFT", (x0 - col0) * tw, -(y0 - row0) * th)
                 tex:SetSize((x1 - x0) * tw, (y1 - y0) * th)
                 tex:Show()
                 i = i + 1
             end
-            -- no tile (open sea): the Blizzard art shows through
+            -- no tile (open sea) and no sea fill: the Blizzard art shows through
         end
     end
 
     hidefrom(i)
     overlay:SetShown(i > 1)
+
+    if(i > 1) then
+        refreshtowns(map:GetMapID(), dir, col0, row0, col1, row1, width, height)
+    else
+        refreshtowns()
+    end
 end
 
 function Yatlas_WorldMapTerrainRefresh()
@@ -188,6 +250,14 @@ local function setup()
         hooksecurefunc(WorldMapFrame, "OnCanvasSizeChanged", refresh)
     end
     WorldMapFrame:HookScript("OnShow", refresh)
+    -- the towns keep their size when the map is zoomed
+    if(WorldMapFrame.OnCanvasScaleChanged) then
+        hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", function()
+            if(Yatlas_WorldMapTownsRescale) then
+                Yatlas_WorldMapTownsRescale()
+            end
+        end)
+    end
 
     createbutton()
 end
@@ -204,6 +274,208 @@ eventframe:SetScript("OnEvent", function(self, event, name)
         end
     end
 end)
+
+-- ---------------------------------------------------------------------------
+-- Towns on the world map (YATLAS_WORLDMAP_TOWNS, every client with the world map terrain)
+--
+-- The minimap terrain covers the names printed on the hand drawn map art, so the towns Yatlas
+-- shows in its own map frame (Yatlas_cities: capitals and towns of AreaPOI.db2, Yatlas_towns2:
+-- the hand picked list) are put back on the zone map, only where the terrain is drawn:
+--   "icon" (default) the house icon of the Yatlas map frame, the name in a tooltip
+--   "label" the town name as text
+--   "none"  nothing
+-- Towns the world map already shows as an area POI are skipped. The towns use plain frames on
+-- the canvas, above the terrain and the map highlight, below the dungeon entrances, flight
+-- paths and every other pin. They do not take mouse clicks, so the map can still be dragged.
+-- Option: YatlasOptions.WorldMapTowns (nil = "icon").
+-- ---------------------------------------------------------------------------
+
+local TOWN_LEVEL = "PIN_FRAME_LEVEL_DIG_SITE"
+local townframe
+local townpins = {}
+local TOWN_ATLAS, CITY_ATLAS = "poi-town", "poi-majorcity"
+local TOWN_ICON, CITY_ICON = 14, 18
+
+function Yatlas_WorldMapTownsMode()
+    if(not YATLAS_WORLDMAP_TOWNS) then
+        return "none"
+    end
+    local mode = YatlasOptions and YatlasOptions.WorldMapTowns
+    if(mode == "label" or mode == "none") then
+        return mode
+    end
+    return "icon"
+end
+
+function Yatlas_SetWorldMapTownsMode(mode)
+    YatlasOptions.WorldMapTowns = mode
+    Yatlas_WorldMapTerrainRefresh()
+end
+
+local function townscale()
+    local scale = WorldMapFrame.GetCanvasScale and WorldMapFrame:GetCanvasScale()
+    return (scale and scale > 0) and (1 / scale) or 1
+end
+
+local function fontobject(name, fallback)
+    return rawget(_G, name) or rawget(_G, fallback) or GameFontHighlightSmall
+end
+
+local function town_onenter(self)
+    if(self.name) then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(self.name, 1, 1, 1)
+        GameTooltip:Show()
+    end
+end
+
+local function town_onleave(self)
+    if(GameTooltip:IsOwned(self)) then
+        GameTooltip:Hide()
+    end
+end
+
+local function gettownpin(i)
+    local pin = townpins[i]
+    if(pin == nil) then
+        pin = CreateFrame("Frame", nil, townframe)
+        pin.Icon = pin:CreateTexture(nil, "ARTWORK")
+        pin.Icon:SetAllPoints(pin)
+        pin.Label = pin:CreateFontString(nil, "OVERLAY")
+        pin.Label:SetPoint("CENTER")
+        pin:SetScript("OnEnter", town_onenter)
+        pin:SetScript("OnLeave", town_onleave)
+        townpins[i] = pin
+    end
+    return pin
+end
+
+local function placetown(pin, scale)
+    local width, height = townframe:GetWidth(), townframe:GetHeight()
+    pin:SetScale(scale)
+    pin:ClearAllPoints()
+    pin:SetPoint("CENTER", townframe, "TOPLEFT", width * pin.nx / scale, -height * pin.ny / scale)
+end
+
+function Yatlas_WorldMapTownsRescale()
+    if(townframe == nil or not townframe:IsShown()) then
+        return
+    end
+    local scale = townscale()
+    for _, pin in ipairs(townpins) do
+        if(pin:IsShown()) then
+            placetown(pin, scale)
+        end
+    end
+end
+
+-- AreaPOI IDs the world map shows on this map
+local function shownpois(uimap)
+    local list = {}
+    if(C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIForMap) then
+        for _, poi in ipairs(C_AreaPoiInfo.GetAreaPOIForMap(uimap) or {}) do
+            list[poi] = true
+        end
+    end
+    return list
+end
+
+function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
+    local mode = Yatlas_WorldMapTownsMode()
+    if(uimap == nil or mode == "none") then
+        if(townframe) then
+            townframe:Hide()
+        end
+        return
+    end
+
+    if(townframe == nil) then
+        townframe = CreateFrame("Frame", "YatlasWorldMapTowns", WorldMapFrame:GetCanvas())
+        townframe:SetAllPoints(WorldMapFrame:GetCanvas())
+        townframe:EnableMouse(false)
+    end
+
+    local manager = WorldMapFrame.GetPinFrameLevelsManager and WorldMapFrame:GetPinFrameLevelsManager()
+    if(manager and manager.GetFrameLevelStart) then
+        townframe:SetFrameLevel(manager:GetFrameLevelStart(TOWN_LEVEL))
+    else
+        townframe:SetFrameLevel(overlay:GetFrameLevel() + 1)
+    end
+
+    local scale = townscale()
+    local skip = shownpois(uimap)
+    local i = 1
+
+    local function add(name, worldy, worldx, capital)
+        local col, row = Yatlas_Big2Mini_Coord(worldy, worldx)
+        local nx, ny = (col - col0) / (col1 - col0), (row - row0) / (row1 - row0)
+        if(name == nil or nx < 0 or nx > 1 or ny < 0 or ny > 1) then
+            return
+        end
+
+        local pin = gettownpin(i)
+        i = i + 1
+        pin.name, pin.nx, pin.ny = name, nx, ny
+
+        if(mode == "icon") then
+            local atlas = capital and CITY_ATLAS or TOWN_ATLAS
+            local size = capital and CITY_ICON or TOWN_ICON
+            pin.Label:Hide()
+            pin.Icon:Show()
+            if(Yatlas_AtlasExists(atlas)) then
+                Yatlas_SetAtlas(pin.Icon, atlas)
+                size = size * Yatlas_AtlasScale(atlas)
+                pin.Icon:SetVertexColor(1, 1, 1, 1)
+            else
+                pin.Icon:SetTexture(YATLAS_ICON_PATH..(capital and "Icon-Star" or "Icon-Circle"))
+                pin.Icon:SetTexCoord(0, 1, 0, 1)
+                pin.Icon:SetVertexColor(0.3, 0.8, 1, 1)
+            end
+            pin:SetSize(size, size)
+            -- tooltip on hover, clicks go through to the map
+            pin:EnableMouse(true)
+            if(pin.SetMouseClickEnabled) then
+                pin:SetMouseClickEnabled(false)
+            end
+        else
+            pin.Icon:Hide()
+            pin.Label:SetFontObject(capital and fontobject("GameFontNormalOutline", "GameFontNormal")
+                                    or fontobject("GameFontHighlightSmallOutline", "GameFontHighlightSmall"))
+            -- black outline and shadow on every label: the *Outline font objects are missing on
+            -- some clients (GameFontHighlightSmallOutline on Forever), the plain ones have none
+            local file, size = pin.Label:GetFont()
+            if(file and size) then
+                pin.Label:SetFont(file, size, "OUTLINE")
+            end
+            pin.Label:SetShadowColor(0, 0, 0, 1)
+            pin.Label:SetShadowOffset(1, -1)
+            pin.Label:SetText(name)
+            pin.Label:Show()
+            pin:SetSize(math.max(pin.Label:GetStringWidth(), 1), math.max(pin.Label:GetStringHeight(), 1))
+            pin:EnableMouse(false)
+        end
+
+        placetown(pin, scale)
+        pin:Show()
+    end
+
+    for _, v in ipairs(Yatlas_cities and Yatlas_cities[dir] or {}) do
+        -- {name, worldY, worldX, AreaPOI ID, kind (2 = capital), ...}
+        if(not skip[v[4]]) then
+            add(v[1], v[2], v[3], v[5] == 2)
+        end
+    end
+    for _, v in ipairs(Yatlas_towns2 and Yatlas_towns2[dir] or {}) do
+        -- {name, worldY, worldX, AreaTableID}
+        add(v[1], v[2], v[3], false)
+    end
+
+    while(townpins[i]) do
+        townpins[i]:Hide()
+        i = i + 1
+    end
+    townframe:Show()
+end
 
 -- ---------------------------------------------------------------------------
 -- World map button (Krowi_WorldMapButtons-1.4, Libs\Krowi_WorldMapButtons): left-click toggles
@@ -375,6 +647,23 @@ local function registerwmte()
                 GameTooltip_SetTitle(tooltip, YATLAS_OPTIONS_WORLDMAPTERRAIN)
                 GameTooltip_AddNormalLine(tooltip, YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP)
             end)
+        end
+
+        -- towns: names / icons / off
+        if(YATLAS_WORLDMAP_TOWNS and description.CreateRadio) then
+            if(description.CreateTitle) then
+                description:CreateTitle(YATLAS_OPTIONS_WORLDMAPTOWNS)
+            end
+            for _, v in ipairs({{"icon", YATLAS_OPTIONS_WORLDMAPTOWNS_ICON},
+                                {"label", YATLAS_OPTIONS_WORLDMAPTOWNS_LABEL},
+                                {"none", YATLAS_OPTIONS_WORLDMAPTOWNS_NONE}}) do
+                description:CreateRadio(v[2],
+                    function(mode) return Yatlas_WorldMapTownsMode() == mode end,
+                    function(mode)
+                        Yatlas_SetWorldMapTownsMode(mode)
+                        return MenuResponse and MenuResponse.Refresh
+                    end, v[1])
+            end
         end
     end
 

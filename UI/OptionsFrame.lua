@@ -3,6 +3,10 @@
 local function createOptionsFrame()
     -- two more check box rows (terrain, world map button) when the client supports the world map terrain
     local extra = YATLAS_WORLDMAP_TERRAIN and 52 or 0
+    -- and the world map towns drop-down
+    if(YATLAS_WORLDMAP_TOWNS) then
+        extra = extra + 34
+    end
 
     local f = Yatlas_CreateFrame{
         name = "YatlasOptionsFrame", parent = UIParent, size = {420, 436 + extra}, anchor = {"CENTER"},
@@ -61,6 +65,20 @@ local function createOptionsFrame()
             label = "YATLAS_OPTIONS_WORLDMAPBUTTON",
             onEvent = YatlasOptionsHandlers.WorldMapButtonOnEvent,
             onClick = YatlasOptionsHandlers.WorldMapButtonOnClick,
+        }
+    end
+
+    if(YATLAS_WORLDMAP_TOWNS) then
+        local label = Yatlas_CreateText(f, {
+            name = "YatlasOptionsWorldMapTownsLabel", font = "GameFontHighlight",
+            text = "YATLAS_OPTIONS_WORLDMAPTOWNS", anchor = {"TOPLEFT", nil, nil, 30, -205},
+        })
+        Yatlas_CreateFrame{
+            type = "Button", name = "YatlasOptionsWorldMapTowns", parent = f, template = "UIDropDownMenuTemplate",
+            anchor = {"LEFT", label, "RIGHT", -8, -2}, events = {"VARIABLES_LOADED"},
+            scripts = {
+                OnEvent = YatlasOptionsHandlers.WorldMapTownsOnEvent,
+            },
         }
     end
 

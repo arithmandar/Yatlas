@@ -59,9 +59,11 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Minimap terrain on the world map** (new in v2.0.0, all supported clients):
   - On zone maps, the minimap terrain is drawn over the illustrated map art, whether you have explored the area or not. Quest areas, flight paths and other map icons stay on top.
   - World and continent maps, dungeons and multi-floor maps keep the original art.
+  - **Towns** (new in v2.1.0): the towns and capitals of the Yatlas map appear on top of the terrain, as house icons with the name in a tooltip (default), as outlined names, or not at all.
+  - **Open sea** (new in v2.1.0): where the game has no minimap tiles, Yatlas fills the gaps with the sea colour of the surrounding tiles, so coastlines no longer end in illustrated sea.
   - **Yatlas world map button:** left-click turns the terrain on or off, right-click opens the Yatlas options. The button lines up with the other world map buttons (Krowi_WorldMapButtons) and can be hidden in the options.
-  - **World Map Tracking Enhanced:** if it is installed, its world map menu gets a Yatlas entry to turn the terrain on or off, with a link to the Yatlas options.
-- **Options:** transparency, icon size, which point types to show (landmarks split into instances, capitals, towns, travel and other), the minimap button and its position, the minimap terrain on the world map, and the world map button.
+  - **World Map Tracking Enhanced:** if it is installed, its world map menu gets a Yatlas entry to turn the terrain on or off and to choose how towns are shown, with a link to the Yatlas options.
+- **Options:** transparency, icon size, which point types to show (landmarks split into instances, capitals, towns, travel and other), the minimap button and its position, the minimap terrain on the world map, how towns are shown on it, and the world map button.
 
 ## Key bindings
 
@@ -74,7 +76,7 @@ Under **Key Bindings → AddOns → Yatlas**:
 
 - **Graveyards are not shown.** Graveyard locations are no longer in the client data, so this feature is turned off until a reliable source is found.
 - **No support for Gatherer, MapNotes or CT_MapMod.** Those integrations were written for addons that are no longer maintained, and they are not loaded.
-- The world map terrain covers zone maps only. In open sea, where the game has no minimap tiles, the illustrated map shows through.
+- The world map terrain covers zone maps only. In Outland, Argus, the Khaz Algar underground and Retail's Eastern Kingdoms, open sea still shows the illustrated map, because their tiles do not share one sea colour.
 - Inside dungeons and raids, positions are not available, so the map does not track you there.
 
 ## Feedback and source

@@ -89,7 +89,7 @@ function W:GetText() return self._text; end
 function W:SetFormattedText(f, ...) self._text = string.format(f, ...); end
 function W:GetStringWidth() return self._text and #tostring(self._text) * 6 or 0; end
 function W:GetStringHeight() return self._text and 12 or 0; end
-function W:SetTexture(t) self._texture = t; return true; end
+function W:SetTexture(t) self._texture = t; self._color = nil; return true; end
 function W:GetTexture() return self._texture; end
 function W:SetAtlas(a) self._atlas = a; end
 function W:SetNormalTexture(t) self._normal = t; end
@@ -137,7 +137,7 @@ function W:SetVertexColor(...) self._vc = {...}; end
 function W:GetVertexColor() return 1, 1, 1, 1; end
 function W:SetTextColor(...) self._tc = {...}; end
 function W:SetDesaturated(d) self._desat = d; end
-function W:SetColorTexture(r, g, b, a) self._color = {r, g, b, a}; end
+function W:SetColorTexture(r, g, b, a) self._color = {r, g, b, a}; self._texture = nil; end
 -- animations (LibDBIcon fades its button): groups and animations accept any setter
 local A = {};
 A.__index = function(t, k) return rawget(A, k) or function() end; end

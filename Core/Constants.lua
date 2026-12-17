@@ -54,6 +54,8 @@ YATLAS_CLIENT.flavor = (YATLAS_CLIENT.isRetail and "Mainline")
 YATLAS_WORLDMAP_TERRAIN = YATLAS_CLIENT.flavor ~= nil
 -- towns on the world map zone maps over the minimap terrain (Modules\worldmap.lua), trial on Forever
 YATLAS_WORLDMAP_TOWNS = YATLAS_WORLDMAP_TERRAIN and YATLAS_CLIENT.isForever or false
+-- missing minimap tiles (open sea) filled with the deep water colour of the tiles, trial on Forever
+YATLAS_WORLDMAP_SEAFILL = YATLAS_WORLDMAP_TERRAIN and YATLAS_CLIENT.isForever or false
 
 -- ---------------------------------------------------------------------------
 -- Texture paths

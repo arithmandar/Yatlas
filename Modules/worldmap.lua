@@ -22,6 +22,11 @@ if not YATLAS_WORLDMAP_TERRAIN then
 end
 
 local TILE = YATLAS_MINI2BIG_X
+-- open sea: the minimap tiles have no file where the WDT has no ADT. The sea of the tiles next to
+-- these holes is a flat, almost black deep water (RGB about 5, 6, 7 on the Forever tiles, the
+-- edges facing the holes vary by less than one step), so a plain colour fills them without seams
+-- instead of letting the hand drawn sea of the Blizzard map show through
+local SEA_R, SEA_G, SEA_B = 5 / 255, 6 / 255, 7 / 255
 local LEVEL_BELOW = "PIN_FRAME_LEVEL_MAP_EXPLORATION"
 
 local overlay           -- the frame on the canvas
@@ -135,21 +140,27 @@ local function refresh()
         for row = math.floor(row0), math.ceil(row1) - 1 do
             local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
             local tile = tiles[format("%.2dx%.2d", col, row)]
-            if(tile and x1 > x0 and y1 > y0) then
+            if(x1 > x0 and y1 > y0 and (tile or YATLAS_WORLDMAP_SEAFILL)) then
                 local tex = gettexture(i)
-                if(type(tile) == "number") then
+                if(tile == nil) then
+                    tex:SetColorTexture(SEA_R, SEA_G, SEA_B, 1)
+                elseif(type(tile) == "number") then
                     tex:SetTexture(tile, "CLAMP", "CLAMP")
                 else
                     tex:SetTexture(YATLAS_MINIMAP_PATH..dir.."\\"..tile[1])
                 end
-                tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
+                if(tile) then
+                    tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
+                else
+                    tex:SetTexCoord(0, 1, 0, 1)
+                end
                 tex:ClearAllPoints()
                 tex:SetPoint("TOPLEFT", overlay, "TOPLEFT", (x0 - col0) * tw, -(y0 - row0) * th)
                 tex:SetSize((x1 - x0) * tw, (y1 - y0) * th)
                 tex:Show()
                 i = i + 1
             end
-            -- no tile (open sea): the Blizzard art shows through
+            -- no tile (open sea) and no sea fill: the Blizzard art shows through
         end
     end
 

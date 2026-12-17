@@ -217,6 +217,18 @@ def run(label, pid, build, toc, actions=True):
                                   'YatlasOptionsFrame:Hide(); '
                                   'WorldMapFrame:Hide() '
                                   'else assert(YatlasWorldMapTerrain == nil and YatlasOptionsWorldMapTerrain == nil, "world map terrain outside Forever") end'),
+            # open sea: a missing tile inside the map is filled with the deep water colour (Forever), or left to the Blizzard art
+            ('world map sea fill', 'if YATLAS_WORLDMAP_TERRAIN then '
+                                   'local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY(); '
+                                   'local col, row = Yatlas_Big2Mini_Coord(wy, wx); local dir = Yatlas_MapIDToDirectory(0); '
+                                   'local key = format("%.2dx%.2d", math.floor(col), math.floor(row)); local saved = Yatlas_mapdb1[dir][key]; '
+                                   'assert(saved, "no tile at "..key); Yatlas_mapdb1[dir][key] = nil; '
+                                   'local o = YatlasWorldMapTerrain; WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
+                                   'local n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
+                                   'if YATLAS_WORLDMAP_SEAFILL then assert(n == 30 and fill == 1, "sea fill "..n.." "..fill) else assert(n == 29 and fill == 0, "no sea fill "..n.." "..fill) end; '
+                                   'Yatlas_mapdb1[dir][key] = saved; WorldMapFrame:SetMapID(1415); WorldMapFrame:SetMapID(1429); '
+                                   'n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
+                                   'assert(n == 30, "tiles back "..n); WorldMapFrame:Hide() end'),
             # towns on the world map zone maps (trial on Forever): names (default), icons or off
             ('world map towns', 'if YATLAS_WORLDMAP_TOWNS then '
                                 'local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY(); '

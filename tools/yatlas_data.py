@@ -118,7 +118,7 @@ TOWN_RENAMED = {
 }
 
 
-def towns_block(Area, mapids, log, cities=()):
+def towns_block(Area, mapids, log, cities=(), extra=None, Dir=None):
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -160,7 +160,16 @@ def towns_block(Area, mapids, log, cities=()):
         print('  towns without AreaTable match (dropped):', missing, file=log)
     if dup:
         print('  towns also in Yatlas_cities (dropped):', dup, file=log)
-    return '\n'.join(out).rstrip() + '\n'
+    text = '\n'.join(out).rstrip() + '\n'
+    if extra:
+        add = []
+        for cont in sorted(extra, key=lambda c: list(mapids).index(c) if isinstance(mapids, list) else c):
+            add.append(f'\t[{luastr(Dir[cont])}] = {{ -- flight masters (TaxiNodes.db2)')
+            for name, y, x, aid in extra[cont]:
+                add.append(f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {aid}}},')
+            add.append('\t},')
+        text = re.sub(r'\n\}\s*;?\s*$', '\n' + '\n'.join(add) + '\n}\n', text)
+    return text
 
 
 # ---------------------------------------------------------------- towns and capitals (AreaPOI.db2)
@@ -220,7 +229,90 @@ def cities_block(POI, Area, Dir, mapids, build, log):
     out.append('};\n\n')
     print(f'  towns {n[0]}, capitals {n[1]} (AreaPOI)', file=log)
     pos = [(c, v[1], v[2]) for c, l in lists.items() for v in l]
-    return ''.join(out), pos
+    return out, pos, {v[5] for l in lists.values() for v in l if v[5]}
+
+
+# ---------------------------------------------------------------- towns of the newer continents (TaxiNodes.db2)
+# AreaPOI.db2 has no town markers after Wrath of the Lich King, and the original Yatlas list stops
+# at Northrend. On the continents that get no town from either source, every flight master named
+# after a subzone of its continent (TaxiNodes "Town, Zone") becomes a town at the flight master.
+# A subzone (or its parent) with AreaTable Flags_0 0x100 (capital: linked trade / city channel) makes
+# the node a capital instead, named after that area; class halls and garrisons have the flag too and
+# are skipped (TAXI_TOWN_HALLS).
+AREA_CAPITAL = 0x100
+TAXI_TOWN_HALLS = {
+    'Garrison', 'The Sheltered Den', 'The Dreamgrove', 'Trueshot Lodge', 'Acherus: The Ebon Hold',
+    'The Hall of Shadows', 'Hunter Order Hall', 'Illidari Redoubt',
+}
+# capital subzones that name a district: use the city itself
+TAXI_CAPITAL_AREA = {8717: 8568, 9598: 8670}   # Boralus Harbor -> Boralus, The Great Seal -> Dazar'alor
+# names that are roads, landmarks or ruins rather than settlements
+TAXI_TOWN_SKIP = re.compile(r'(Road|Canyon|Pier|Breach|Ruins|Spine|Strand)$')
+
+
+def area_zone(Area, aid):
+    r, seen = Area.get(aid), set()
+    while r is not None and int(r['ParentAreaID']) and int(r['ID']) not in seen:
+        seen.add(int(r['ID'])); r = Area.get(int(r['ParentAreaID'])) or r
+        if int(r['ID']) in seen: break
+    return int(r['ID']) if r is not None else 0
+
+
+def taxi_towns(Taxi, Area, Map, mapids, zones, near, log, skip=()):
+    """zones: zones (top AreaTable IDs) that already have towns; their flight masters are not used"""
+    def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
+    idx = {}
+    for r in Area.values():
+        idx.setdefault((int(r['ContinentID']), norm(r['AreaName_lang'])), []).append(r)
+    instances = {norm(r['MapName_lang']) for r in Map.values() if int(r['InstanceType'] or 0) in (1, 2)}
+
+    def chain(r):
+        out = []
+        while r is not None and r not in out:
+            out.append(r); r = Area.get(int(r['ParentAreaID']))
+        return out
+
+    towns, caps, seen, skipped = {}, {}, set(), []
+    for r in sorted(Taxi, key=lambda r: int(r['ID'])):
+        cont, fl = int(r['ContinentID']), int(r['Flags'])
+        if cont not in mapids or not (fl & 3) or (fl & 0x80):
+            continue
+        if r['Name_lang'].startswith('zzOLD'): continue
+        parts = [p.strip() for p in r['Name_lang'].split(',')]
+        first = re.sub(r'\s*\((Alliance|Horde|Neutral)\)$', '', parts[0]).strip()
+        cands = idx.get((cont, norm(first)), [])
+        if len(parts) > 1 and len(cands) > 1:
+            cands = [a for a in cands if any(norm(p['AreaName_lang']) == norm(parts[1]) for p in chain(a))] or cands
+        if not cands:
+            continue
+        a = cands[0]
+        zone = area_zone(Area, int(a['ID']))
+        if zone in zones or first in skip:
+            continue
+        if re.search(r'\(.+\)$', Area[zone]['AreaName_lang']):
+            continue        # legacy copy of a zone, e.g. "Eversong Woods (Burning Crusade)"
+        y, x = float(r['Pos_1']), float(r['Pos_0'])
+        cap = [c for c in chain(a) if int(c['Flags_0']) & AREA_CAPITAL]
+        if cap and cap[-1]['AreaName_lang'] in TAXI_TOWN_HALLS:
+            continue
+        if cap:
+            c = cap[-1]; aid = TAXI_CAPITAL_AREA.get(int(c['ID']), int(c['ID'])); c = Area[aid]
+            if aid in seen: continue
+            seen.add(aid)
+            caps.setdefault(cont, []).append((c['AreaName_lang'], y, x, aid))
+            continue
+        if int(a['ParentAreaID']) == 0 or norm(first) in instances or TAXI_TOWN_SKIP.search(first):
+            skipped.append(first); continue
+        aid = int(a['ID'])
+        if aid in seen: continue
+        if any(c == cont and math.hypot(cy - y, cx - x) < 80 for c, cy, cx in near):
+            continue
+        seen.add(aid)
+        towns.setdefault(cont, []).append((first, y, x, aid))
+    print(f'  towns {sum(map(len, towns.values()))}, capitals {sum(map(len, caps.values()))} (TaxiNodes)', file=log)
+    if skipped:
+        print('  flight masters not used as towns:', sorted(set(skipped)), file=log)
+    return towns, caps
 
 
 # ---------------------------------------------------------------- one flavour
@@ -485,11 +577,25 @@ def generate(name, cfg, log=sys.stdout):
     # ------------------------------------------------ towns
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
-    cities_lua, cities_pos = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
-    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos))
+    cities_out, cities_pos, city_aids = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
+    old = towns_block(Area, WORLD_IDS, open(os.devnull, 'w'), cities_pos)
+    aids = city_aids | {int(a) for a in re.findall(r'\{"[^"]+",\s*-?[\d.]+,\s*-?[\d.]+, (\d+)\}', old)}
+    zones = {area_zone(Area, a) for a in aids if a in Area}
+    t_towns, t_caps = taxi_towns(B.table('TaxiNodes'), Area, Map, set(WORLD_IDS), zones, cities_pos, log,
+                                cfg.get('town_skip', ()))
+    w2('-- Zones without towns in that list or in AreaPOI.db2: flight masters named after a subzone\n')
+    w2(towns_block(Area, WORLD_IDS, log, cities_pos, t_towns, Dir))
 
     # ------------------------------------------------ towns and capitals
-    w2(cities_lua)
+    if t_caps:
+        tail = cities_out.pop()          # '};\n\n'
+        for cont in [c for c in WORLD_IDS if c in t_caps]:
+            cities_out.append(f'\t[{luastr(Dir[cont])}] = {{ -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)\n')
+            for cname, y, x, aid in t_caps[cont]:
+                cities_out.append(f"\t\t{{{luastr(cname)}, {num(y)}, {num(x)}, 0, 2, {aid}, 6}},\n")
+            cities_out.append('\t},\n')
+        cities_out.append(tail)
+    w2(''.join(cities_out))
 
     # ------------------------------------------------ write
     head = (f'-- Yatlas map database for {cfg["label"]} ({BUILD})\n'

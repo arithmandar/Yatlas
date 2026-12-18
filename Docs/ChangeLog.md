@@ -1,5 +1,10 @@
 # Yatlas ChangeLog
 
+### v2.1.1 (not released yet)
+
+- Towns on the newer continents: Pandaria, Draenor, the Broken Isles, Argus, Zandalar, Kul Tiras, Nazjatar, the Shadowlands, the Dragon Isles, Khaz Algar and the Midnight zones had no towns, because the client has no town markers there. Yatlas now takes them from the flight masters named after a subzone, with capitals such as Boralus, Dazar'alor, Oribos, Valdrakken and Dornogal. Zones that already had towns keep their list. Shown on the Yatlas map (Landmarks → Towns / Capitals) and on the world map
+- Mists of Pandaria Classic: towns in Pandaria, Shrine of Seven Stars and Shrine of Two Moons. Anniversary and WoW Forever: towns in the zones that had none
+
 ### v2.1.0 (Dec. 17, 2026)
 
 - World map: the towns and capitals of the Yatlas map are shown over the minimap terrain on zone maps, as house icons with the name in a tooltip (default) or as names with a black outline, or not at all. Option "Towns on the world map" in the options dialog and in the World Map Tracking Enhanced menu

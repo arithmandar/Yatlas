@@ -564,6 +564,7 @@ Yatlas_taxinodes = {
 
 -- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client
 -- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo
+-- Zones without towns in that list or in AreaPOI.db2: flight masters named after a subzone
 Yatlas_towns2 = {
 	["Kalimdor"] = {
 		-- Ashenvale --
@@ -739,6 +740,75 @@ Yatlas_towns2 = {
 		{"Dun Algaz",			   -2369, -4198, 836},
 		{"Grim Batol",			  -3429, -4006, 1037},		
 	},
+	["Azeroth"] = { -- flight masters (TaxiNodes.db2)
+		{"Smuggler's Scar", 3481.120117, -4588.049805, 5057},
+		{"Silver Tide Hollow", 4285.080078, -6105.609863, 5005},
+		{"Tranquil Wash", 4308.279785, -6616.399902, 4969},
+		{"Darkbreak Cove", 5943.819824, -6902.25, 4976},
+		{"Legion's Rest", 4199.850098, -6805.629883, 4970},
+		{"Tenebrous Cavern", 6075.25, -6507.990234, 4975},
+		{"Voldrin's Hold", 3925.850098, -7209.709961, 5248},
+		{"Stygian Bounty", 4244.709961, -6878.52002, 5249},
+		{"Forsaken Forward Command", 1638.599976, -910.221008, 5434},
+	},
+	["Expansion01"] = { -- flight masters (TaxiNodes.db2)
+		{"Shattered Sun Staging Area", -6908.370117, 13012.700195, 4085},
+		{"Azure Watch", -12520.5, -4130.080078, 3576},
+		{"Fairbreeze Village", -6654.120117, 8745.780273, 3462},
+		{"Falconwing Square", -6767.089844, 9501.929688, 3665},
+	},
+	["Northrend"] = { -- flight masters (TaxiNodes.db2)
+		{"Windrunner's Overlook", -519.960022, 5035.649902, 4559},
+		{"Sunreaver's Command", -693.22998, 5590.490234, 4558},
+	},
+	["HawaiiMainLand"] = { -- flight masters (TaxiNodes.db2)
+		{"Grookin Hill", -487.703003, 1418.569946, 5950},
+		{"Dawn's Blossom", -1832.130005, 1503.709961, 5930},
+		{"Paw'Don Village", -1762.77002, -307.200012, 6516},
+		{"The Arboretum", -2530.27002, 1600.660034, 5931},
+		{"Jade Temple Grounds", -2358.959961, 773.247009, 5974},
+		{"Sri-La Village", -2418.320068, 2550.76001, 6077},
+		{"Emperor's Omen", -2099.429932, 2400.75, 5962},
+		{"Tian Monastery", -1590.890015, 2505.899902, 5855},
+		{"Pearlfin Village", -2594.610107, -186.097, 5935},
+		{"Honeydew Village", -509.18399, 2927.159912, 6521},
+		{"Pang's Stead", -637.814026, 543.914978, 5936},
+		{"Halfhill", 464.55899, -221.326004, 5980},
+		{"Zhu's Watch", -647.965027, -375.68399, 6000},
+		{"Thunder Cleft", 171.403, -878.276001, 6007},
+		{"The Incursion", -227.746994, -1125.310059, 6009},
+		{"Stoneplow", 1886.699951, -436.540009, 5968},
+		{"Dawnchaser Retreat", 1590.339966, -1685.680054, 6013},
+		{"Sentinel Basecamp", 1770.380005, -1156.609985, 6016},
+		{"Cradle of Chi-Ji", 1483.630005, -2082.300049, 6155},
+		{"Marista", 491.583008, -2504.090088, 6146},
+		{"Binan Village", 303.958008, 1690.109985, 6059},
+		{"Temple of the White Tiger", 690.677002, 3504.040039, 6174},
+		{"Eastwind Rest", 931.56897, 2250.590088, 6094},
+		{"Westwind Rest", 1463.829956, 2103.350098, 6095},
+		{"Zouchin Village", 932.117981, 4362.959961, 6169},
+		{"One Keg", 1224.280029, 3124.52002, 6085},
+		{"Kota Basecamp", 2163.310059, 2716.429932, 6157},
+		{"Shado-Pan Fallback", 2088.580078, 1880.589966, 6128},
+		{"Winter's Blossom", 2677.76001, 3151.850098, 6383},
+		{"Tavern in the Mists", -203.669998, 784.898987, 6364},
+		{"Grassy Cline", -100.467003, 460.540009, 5948},
+		{"Longying Outpost", 2994.389893, 2363.22998, 6166},
+		{"Gao-Ran Battlefront", 2804.48999, 1440.719971, 6187},
+		{"Rensai's Watchpost", 3963.699951, 1531.72998, 6193},
+		{"Shado-Pan Garrison", 4204.22998, 1803.319946, 6197},
+		{"Klaxxi'vess", 3152.25, 172.662994, 6315},
+		{"Soggy's Gamble", 3136.189941, -1086.209961, 6368},
+		{"The Sunset Brewgarden", 3451.860107, 982.677002, 6334},
+		{"Serpent's Overlook", -1558.560059, 465.855988, 6080},
+		{"The Briny Muck", 3859.790039, -570.405029, 6391},
+		{"Lion's Landing", -1193.699951, -1193.560059, 6596},
+		{"Domination Point", 2492.02002, -1752.189941, 6566},
+		{"Beeble's Wreck", 1255.550049, 5753.759766, 6701},
+		{"Bozzle's Wreck", 1080.569946, 5799.640137, 6702},
+		{"Tushui Landing", -4639.120117, -901.369995, 6833},
+		{"Huojin Landing", -4608.560059, -404.950012, 6834},
+	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2
 -- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}
@@ -875,6 +945,10 @@ Yatlas_cities = {
 		{"Frosthold", -231.675995, 6680.319824, 2321, 1, 4428, 5},
 		{"Grom'arsh Crash-Site", -749.89801, 7857.189941, 2322, 1, 4429, 5},
 		{"Crusaders' Pinnacle", 441.830994, 6410.240234, 2323, 1, 4580, 5},
+	},
+	["HawaiiMainLand"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+		{"Shrine of Seven Stars", 334.351013, 896.453003, 0, 2, 6142, 6},
+		{"Shrine of Two Moons", 894.166992, 1580.160034, 0, 2, 6141, 6},
 	},
 };
 

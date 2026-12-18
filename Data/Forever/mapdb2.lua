@@ -172,6 +172,7 @@ Yatlas_taxinodes = {
 
 -- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client
 -- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo
+-- Zones without towns in that list or in AreaPOI.db2: flight masters named after a subzone
 Yatlas_towns2 = {
 	["Kalimdor"] = {
 		-- Ashenvale --
@@ -352,6 +353,14 @@ Yatlas_towns2 = {
 		{"Dun Modr",				-2327, -2610, 205},
 		{"Dun Algaz",			   -2369, -4198, 836},
 		{"Grim Batol",			  -3429, -4006, 1037},		
+	},
+	["Azeroth"] = { -- flight masters (TaxiNodes.db2)
+		{"Rog'mar", -4782.959961, -7923.740234, 16743},
+		{"Farholde Keep", -4830.470215, -9104.099609, 16724},
+	},
+	["Kalimdor"] = { -- flight masters (TaxiNodes.db2)
+		{"Summit of Eternity", -3306.699951, 5283.189941, 16849},
+		{"Tainted Foothills", -2836.350098, 4393.52002, 16853},
 	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2

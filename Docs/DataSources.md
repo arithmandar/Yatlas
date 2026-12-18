@@ -76,6 +76,23 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 | MoP Classic | 115 | 10 |
 | 正式版 | 62 | 6 |
 
+### 新大陸的城鎮（飛行點，v2.1.1 新增）
+
+`AreaPOI` 在巫妖王之怒之後就沒有城鎮標記，原版的 `Yatlas_towns2` 也只收錄到北裂境，因此潘達利亞之後的大陸（以及東部王國的奎爾薩拉斯、祖阿曼等新區域）原本沒有任何城鎮。伺服器端的旅店資料（TrinityCore `areatrigger_tavern`）同樣只到巫妖王之怒，客戶端的 `AreaTrigger.db2` 在新大陸也幾乎沒有資料，所以改用 [`TaxiNodes`](https://wago.tools/db2/TaxiNodes?build=12.1.7.71423)：
+
+- 只處理還沒有任何城鎮的區域（區域 = `AreaTable` 最上層的父項）。已有 `Yatlas_towns2` 或 `Yatlas_cities` 城鎮的區域維持不變。
+- 飛行點名稱的第一段（「Town, Zone」的 Town，去掉 Alliance／Horde 標註）要對得到同一大陸的 `AreaTable` 子區域，城鎮位置就是飛行管理員的位置，AreaTable ID 用來在遊戲中換成在地化名稱。
+- 該子區域或其父項帶有 `AreaTable.Flags_0` 0x100（主城）時，改列為主城（寫入 `Yatlas_cities`，AreaPOI ID 為 0），名稱用最上層的主城區域。Boralus Harbor 與 The Great Seal 改用 Boralus 與 Dazar'alor；職業大廳與要塞也有這個旗標，不收錄。
+- 不收錄：副本名稱、舊版區域的複本（名稱結尾有括號，例如「Eversong Woods (Burning Crusade)」）、名稱結尾是 Road、Canyon、Pier、Breach、Ruins、Spine、Strand 的地點，以及 `flavors.py` 的 `town_skip`（正式版的 Darnassus）。
+
+| 用戶端 | 城鎮 | 主城 |
+|---|---|---|
+| Classic Era | 0 | 0 |
+| Anniversary | 3 | 0 |
+| MoP Classic | 61 | 2 |
+| WoW Forever | 4 | 0 |
+| 正式版 | 389 | 14 |
+
 其他仍由 API 回傳、沒有 atlas 的 POI，改用遊戲世界地圖相同的 `Interface\Minimap\POIIcons` 與 `C_Minimap.GetPOITextureCoords(textureIndex)` 繪製，不再套用舊的圓圈和星星。
 
 ### API 檢視（四個用戶端）

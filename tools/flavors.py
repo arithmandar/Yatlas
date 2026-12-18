@@ -10,6 +10,7 @@ teleports: tools/data/areatrigger_teleport_<name>.csv (which AreaTrigger enters 
 corpse: tools/data/map_corpse_<build>.csv fallback for instances without a trigger
         ('self' = the flavour's own Map.db2 Corpse_0/Corpse_1 columns)
 journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance source
+town_skip: flight master names not used as towns (see taxi_towns in yatlas_data.py)
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -100,6 +101,7 @@ FLAVORS = {
     ),
     'Mainline': dict(
         build='12.1.7.71423', check='isRetail', label='Retail (Midnight)',
+        town_skip={'Darnassus'},   # burned in Battle for Azeroth, only Rut'theran Village is left
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),

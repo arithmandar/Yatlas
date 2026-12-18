@@ -157,6 +157,7 @@ Yatlas_taxinodes = {
 
 -- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client
 -- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo
+-- Zones without towns in that list or in AreaPOI.db2: flight masters named after a subzone
 Yatlas_towns2 = {
 	["Kalimdor"] = {
 		-- Ashenvale --

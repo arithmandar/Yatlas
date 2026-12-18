@@ -162,13 +162,20 @@ def towns_block(Area, mapids, log, cities=(), extra=None, Dir=None):
         print('  towns also in Yatlas_cities (dropped):', dup, file=log)
     text = '\n'.join(out).rstrip() + '\n'
     if extra:
+        # merge into the continent's section when the list has one (a second [key] in the same
+        # Lua table constructor would replace the first), else add a section before the end
         add = []
-        for cont in sorted(extra, key=lambda c: list(mapids).index(c) if isinstance(mapids, list) else c):
-            add.append(f'\t[{luastr(Dir[cont])}] = {{ -- flight masters (TaxiNodes.db2)')
-            for name, y, x, aid in extra[cont]:
-                add.append(f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {aid}}},')
-            add.append('\t},')
-        text = re.sub(r'\n\}\s*;?\s*$', '\n' + '\n'.join(add) + '\n}\n', text)
+        for cont in [c for c in mapids if c in extra]:
+            rows = [f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {aid}}},' for name, y, x, aid in extra[cont]]
+            head = f'\t[{luastr(Dir[cont])}] = {{'
+            a = text.find('\n' + head)
+            if a >= 0:
+                b = text.index('\n\t}', a + 1)
+                text = text[:b] + '\n\t\t-- flight masters (TaxiNodes.db2)\n' + '\n'.join(rows) + text[b:]
+            else:
+                add += [head + ' -- flight masters (TaxiNodes.db2)'] + rows + ['\t},']
+        if add:
+            text = re.sub(r'\n\}\s*;?\s*$', '\n' + '\n'.join(add) + '\n}\n', text)
     return text
 
 
@@ -181,6 +188,20 @@ def towns_block(Area, mapids, log, cities=(), extra=None, Dir=None):
 #   6, or the faction capital icons 46-49 (Retail). Other icons with these flags are events
 #   (e.g. the Darkmoon Faire, icon 181) and are skipped.
 POI_TOWN_ICON = {'1': 4, '2': 4}            # by major build version; default 5
+
+def cities_lua(lists, Dir, order):
+    out = ['-- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2\n',
+           '-- and capitals at their flight master (TaxiNodes.db2, AreaTable capital flag, AreaPOI ID 0)\n',
+           '-- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}\n',
+           'Yatlas_cities = {\n']
+    for cont in [c for c in order if c in lists]:
+        out.append(f'\t[{luastr(Dir[cont])}] = {{\n')
+        for name, y, x, pid, kind, aid, icon in lists[cont]:
+            out.append(f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {pid}, {kind}, {aid}, {icon}}},\n')
+        out.append('\t},\n')
+    out.append('};\n\n')
+    return ''.join(out)
+
 
 def cities_block(POI, Area, Dir, mapids, build, log):
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
@@ -218,18 +239,9 @@ def cities_block(POI, Area, Dir, mapids, build, log):
         aid = c[0] if c else 0
         lists.setdefault(cont, []).append((name, float(r['Pos_1']), float(r['Pos_0']), int(r['ID']), kind, aid, icon))
         n[kind - 1] += 1
-    out = ['-- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2\n',
-           '-- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}\n',
-           'Yatlas_cities = {\n']
-    for cont in sorted(lists):
-        out.append(f'\t[{luastr(Dir[cont])}] = {{\n')
-        for name, y, x, pid, kind, aid, icon in lists[cont]:
-            out.append(f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {pid}, {kind}, {aid}, {icon}}},\n')
-        out.append('\t},\n')
-    out.append('};\n\n')
     print(f'  towns {n[0]}, capitals {n[1]} (AreaPOI)', file=log)
     pos = [(c, v[1], v[2]) for c, l in lists.items() for v in l]
-    return out, pos, {v[5] for l in lists.values() for v in l if v[5]}
+    return lists, pos, {v[5] for l in lists.values() for v in l if v[5]}
 
 
 # ---------------------------------------------------------------- towns of the newer continents (TaxiNodes.db2)
@@ -577,7 +589,7 @@ def generate(name, cfg, log=sys.stdout):
     # ------------------------------------------------ towns
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
-    cities_out, cities_pos, city_aids = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
+    city_lists, cities_pos, city_aids = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
     old = towns_block(Area, WORLD_IDS, open(os.devnull, 'w'), cities_pos)
     aids = city_aids | {int(a) for a in re.findall(r'\{"[^"]+",\s*-?[\d.]+,\s*-?[\d.]+, (\d+)\}', old)}
     zones = {area_zone(Area, a) for a in aids if a in Area}
@@ -587,15 +599,18 @@ def generate(name, cfg, log=sys.stdout):
     w2(towns_block(Area, WORLD_IDS, log, cities_pos, t_towns, Dir))
 
     # ------------------------------------------------ towns and capitals
-    if t_caps:
-        tail = cities_out.pop()          # '};\n\n'
-        for cont in [c for c in WORLD_IDS if c in t_caps]:
-            cities_out.append(f'\t[{luastr(Dir[cont])}] = {{ -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)\n')
-            for cname, y, x, aid in t_caps[cont]:
-                cities_out.append(f"\t\t{{{luastr(cname)}, {num(y)}, {num(x)}, 0, 2, {aid}, 6}},\n")
-            cities_out.append('\t},\n')
-        cities_out.append(tail)
-    w2(''.join(cities_out))
+    for cont in t_caps:
+        city_lists.setdefault(cont, []).extend((n, y, x, 0, 2, aid, 6) for n, y, x, aid in t_caps[cont])
+    w2(cities_lua(city_lists, Dir, WORLD_IDS))
+
+    # ------------------------------------------------ check: a key written twice in one Lua table
+    # constructor silently replaces the first section
+    text2 = ''.join(out2)
+    for m in re.finditer(r'\n(Yatlas_\w+) = \{\n(.*?)\n\}', text2, re.S):
+        keys = re.findall(r'^\t(\[[^\]]+\]) = ', m.group(2), re.M)
+        dup = sorted({k for k in keys if keys.count(k) > 1})
+        if dup:
+            raise RuntimeError(f'{m.group(1)}: duplicate keys {dup}')
 
     # ------------------------------------------------ write
     head = (f'-- Yatlas map database for {cfg["label"]} ({BUILD})\n'

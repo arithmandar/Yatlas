@@ -456,6 +456,7 @@ Yatlas_towns2 = {
 	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2
+-- and capitals at their flight master (TaxiNodes.db2, AreaTable capital flag, AreaPOI ID 0)
 -- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}
 Yatlas_cities = {
 	["Azeroth"] = {

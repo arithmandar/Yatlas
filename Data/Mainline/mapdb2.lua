@@ -1322,6 +1322,12 @@ Yatlas_towns2 = {
 		{"The Hidden Grove",		-4842, 7733, 2242},
 		{"Starfall Village",		-3931, 7147, 2253},
 		{"Winterfall Village",	  -5129, 6764, 2244},
+		-- flight masters (TaxiNodes.db2)
+		{"Shrine of Aviana", -2676.189941, 4987.870117, 4990},
+		{"Grove of Aessina", -1760.579956, 5163.509766, 4989},
+		{"Nordrassil", -3569.840088, 5584.060059, 5038},
+		{"Gates of Sothann", -3966.75, 4059.399902, 4998},
+		{"Sanctuary of Malorne", -2107.530029, 4397.790039, 5019},
 	},
 	["Azeroth"] = {
 		-- Alterac --
@@ -1408,8 +1414,7 @@ Yatlas_towns2 = {
 		{"Dun Modr",				-2327, -2610, 205},
 		{"Dun Algaz",			   -2369, -4198, 836},
 		{"Grim Batol",			  -3429, -4006, 1037},		
-	},
-	["Azeroth"] = { -- flight masters (TaxiNodes.db2)
+		-- flight masters (TaxiNodes.db2)
 		{"Smuggler's Scar", 3481.120117, -4588.049805, 5057},
 		{"Silver Tide Hollow", 4285.080078, -6105.609863, 5005},
 		{"Tranquil Wash", 4308.279785, -6616.399902, 4969},
@@ -1429,13 +1434,6 @@ Yatlas_towns2 = {
 		{"Tranquillien", -4360.430176, 5945.040039, 16001},
 		{"Tokka's Landing", -12045.799805, 6098.52002, 16774},
 		{"Silverglade Refuge", -2780.070068, 4512.109863, 16426},
-	},
-	["Kalimdor"] = { -- flight masters (TaxiNodes.db2)
-		{"Shrine of Aviana", -2676.189941, 4987.870117, 4990},
-		{"Grove of Aessina", -1760.579956, 5163.509766, 4989},
-		{"Nordrassil", -3569.840088, 5584.060059, 5038},
-		{"Gates of Sothann", -3966.75, 4059.399902, 4998},
-		{"Sanctuary of Malorne", -2107.530029, 4397.790039, 5019},
 	},
 	["Expansion01"] = { -- flight masters (TaxiNodes.db2)
 		{"Tranquillien", -6784.290039, 7594.470215, 3488},
@@ -1844,6 +1842,7 @@ Yatlas_towns2 = {
 	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2
+-- and capitals at their flight master (TaxiNodes.db2, AreaTable capital flag, AreaPOI ID 0)
 -- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}
 Yatlas_cities = {
 	["Azeroth"] = {
@@ -1853,6 +1852,8 @@ Yatlas_cities = {
 		{"Booty Bay", 487.139008, -14383.299805, 40, 1, 35, 5},
 		{"Grom'gol Base Camp", 185.733994, -12378.400391, 41, 1, 117, 5},
 		{"The Dark Portal", -3204.219971, -11874.799805, 5056, 1, 72, 5},
+		{"Undercity", 267.970001, 1568.619995, 0, 2, 1497, 6},
+		{"Silvermoon City", -4765.720215, 8444.320312, 0, 2, 15969, 6},
 	},
 	["Kalimdor"] = {
 		{"Thunder Bluff", 29.4214, -1205.410034, 29, 2, 1638, 48},
@@ -1921,39 +1922,33 @@ Yatlas_cities = {
 		{"Frosthold", -231.675995, 6680.319824, 2321, 1, 4428, 5},
 		{"Grom'arsh Crash-Site", -749.89801, 7857.189941, 2322, 1, 4429, 5},
 		{"Crusaders' Pinnacle", 441.830994, 6410.240234, 2323, 1, 4580, 5},
-	},
-	["Azeroth"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
-		{"Undercity", 267.970001, 1568.619995, 0, 2, 1497, 6},
-		{"Silvermoon City", -4765.720215, 8444.320312, 0, 2, 15969, 6},
-	},
-	["Northrend"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
 		{"Dalaran", 449.130005, 5813.890137, 0, 2, 4395, 6},
 	},
-	["HawaiiMainLand"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["HawaiiMainLand"] = {
 		{"Shrine of Seven Stars", 334.351013, 896.453003, 0, 2, 6142, 6},
 		{"Shrine of Two Moons", 894.166992, 1580.160034, 0, 2, 6141, 6},
 	},
-	["Draenor"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["Draenor"] = {
 		{"Warspear", -3942.23999, 5356.22998, 0, 2, 7333, 6},
 		{"Stormshield", -3840.469971, 3685.149902, 0, 2, 7332, 6},
 	},
-	["Troll Raid"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["Troll Raid"] = {
 		{"Dalaran", 4295.950195, -860.828003, 0, 2, 7502, 6},
 	},
-	["Zandalar"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["Zandalar"] = {
 		{"Dazar'alor", 756.599976, -1035.97998, 0, 2, 8670, 6},
 	},
-	["KulTiras"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["KulTiras"] = {
 		{"Boralus", -470.300995, 1153.030029, 0, 2, 8568, 6},
 	},
-	["2222"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["2222"] = {
 		{"Oribos", 1214.76001, -1902.439941, 0, 2, 10565, 6},
 	},
-	["2444"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["2444"] = {
 		{"Valdrakken", -844.185974, -10.0295, 0, 2, 13862, 6},
 		{"Bel'ameth", 7073.850098, -1715.969971, 0, 2, 15115, 6},
 	},
-	["2552"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["2552"] = {
 		{"Dornogal", -2473.320068, 2585.439941, 0, 2, 14771, 6},
 	},
 };

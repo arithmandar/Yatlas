@@ -739,8 +739,7 @@ Yatlas_towns2 = {
 		{"Dun Modr",				-2327, -2610, 205},
 		{"Dun Algaz",			   -2369, -4198, 836},
 		{"Grim Batol",			  -3429, -4006, 1037},		
-	},
-	["Azeroth"] = { -- flight masters (TaxiNodes.db2)
+		-- flight masters (TaxiNodes.db2)
 		{"Smuggler's Scar", 3481.120117, -4588.049805, 5057},
 		{"Silver Tide Hollow", 4285.080078, -6105.609863, 5005},
 		{"Tranquil Wash", 4308.279785, -6616.399902, 4969},
@@ -811,6 +810,7 @@ Yatlas_towns2 = {
 	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2
+-- and capitals at their flight master (TaxiNodes.db2, AreaTable capital flag, AreaPOI ID 0)
 -- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}
 Yatlas_cities = {
 	["Azeroth"] = {
@@ -946,7 +946,7 @@ Yatlas_cities = {
 		{"Grom'arsh Crash-Site", -749.89801, 7857.189941, 2322, 1, 4429, 5},
 		{"Crusaders' Pinnacle", 441.830994, 6410.240234, 2323, 1, 4580, 5},
 	},
-	["HawaiiMainLand"] = { -- capitals at their flight master (TaxiNodes.db2, AreaTable capital flag)
+	["HawaiiMainLand"] = {
 		{"Shrine of Seven Stars", 334.351013, 896.453003, 0, 2, 6142, 6},
 		{"Shrine of Two Moons", 894.166992, 1580.160034, 0, 2, 6141, 6},
 	},

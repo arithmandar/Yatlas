@@ -265,6 +265,9 @@ Yatlas_towns2 = {
 		{"The Hidden Grove",		-4842, 7733, 2242},
 		{"Starfall Village",		-3931, 7147, 2253},
 		{"Winterfall Village",	  -5129, 6764, 2244},
+		-- flight masters (TaxiNodes.db2)
+		{"Summit of Eternity", -3306.699951, 5283.189941, 16849},
+		{"Tainted Foothills", -2836.350098, 4393.52002, 16853},
 	},
 	["Azeroth"] = {
 		-- Alterac --
@@ -353,17 +356,13 @@ Yatlas_towns2 = {
 		{"Dun Modr",				-2327, -2610, 205},
 		{"Dun Algaz",			   -2369, -4198, 836},
 		{"Grim Batol",			  -3429, -4006, 1037},		
-	},
-	["Azeroth"] = { -- flight masters (TaxiNodes.db2)
+		-- flight masters (TaxiNodes.db2)
 		{"Rog'mar", -4782.959961, -7923.740234, 16743},
 		{"Farholde Keep", -4830.470215, -9104.099609, 16724},
 	},
-	["Kalimdor"] = { -- flight masters (TaxiNodes.db2)
-		{"Summit of Eternity", -3306.699951, 5283.189941, 16849},
-		{"Tainted Foothills", -2836.350098, 4393.52002, 16853},
-	},
 }
 -- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2
+-- and capitals at their flight master (TaxiNodes.db2, AreaTable capital flag, AreaPOI ID 0)
 -- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}
 Yatlas_cities = {
 	["Azeroth"] = {

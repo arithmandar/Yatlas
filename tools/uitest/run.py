@@ -179,6 +179,60 @@ def run(label, pid, build, toc, actions=True):
                                'b:_run("OnDragStart"); MOCK.tick(1); b:_run("OnDragStop"); '
                                'YatlasOptionsButtonSlider:SetValue(45); assert(YatlasOptions.Minimap.minimapPos == 45, "slider did not move the button"); '
                                'YatlasButton_SetShown(false); assert(YatlasOptions.Minimap.hide, "hide not saved"); YatlasButton_SetShown(true)'),
+            # the same options in the game's own options panel, in sync with the options window
+            ('settings panel', '''
+                local p, w = YatlasSettingsPanel, YatlasOptionsFrame
+                assert(MOCK.settings.Yatlas and MOCK.settings.Yatlas.frame == p, "not registered in the game options")
+                assert(not p:IsShown(), "shown before the game shows it")
+                local n = 0
+                for k, control in pairs(w.controls) do
+                    n = n + 1
+                    assert(p.controls[k] and p.controls[k] ~= control and p.controls[k].host == p, "control missing: "..k)
+                end
+                assert(n == 10, "controls: "..n)
+                local P, W, o = p.controls, w.controls, YatlasOptions
+                local function click(c, on) c:SetChecked(on); c:_run("OnClick") end
+                w:Hide()
+                -- changed in the window only: the panel shows it when it opens
+                w:Show(); click(W.ButtonLargeView, true); click(W.TrackOnShow, false); W.ButtonSlider:SetValue(120); w:Hide()
+                MOCK.openSettings("Yatlas")
+                assert(P.ButtonLargeView:GetChecked() and not P.TrackOnShow:GetChecked() and P.ButtonSlider:GetValue() == 120, "panel not synced on show")
+                -- changed in the panel: saved, and shown in the window when it opens
+                click(P.ButtonLargeView, false); click(P.TrackOnShow, true); click(P.ButtonEnable, false); P.ButtonSlider:SetValue(200)
+                assert(o.MinimapLargeView == false and o.Minimap.hide == true and o.Minimap.minimapPos == 200, "panel changes not saved")
+                assert(o.Frames.YatlasFrame.trackonshow == "player", "track on show not saved")
+                w:Show()
+                assert(not W.ButtonLargeView:GetChecked() and not W.ButtonEnable:GetChecked() and W.TrackOnShow:GetChecked()
+                    and W.ButtonSlider:GetValue() == 200, "window not synced on show")
+                -- both open: changes go both ways at once
+                click(P.ButtonEnable, true); assert(W.ButtonEnable:GetChecked(), "window not synced live")
+                click(W.WorldMapTerrain, false); assert(not P.WorldMapTerrain:GetChecked() and o.WorldMapTerrain == false, "panel not synced live")
+                click(P.WorldMapTerrain, true); click(P.WorldMapButton, false)
+                assert(W.WorldMapTerrain:GetChecked() and not W.WorldMapButton:GetChecked() and o.WorldMapButton == false, "world map options")
+                click(P.WorldMapButton, true)
+                P.WorldMapTowns._init(P.WorldMapTowns, 1); assert(MOCK.lastdd.value == "none"); MOCK.lastdd.func(MOCK.lastdd)
+                assert(o.WorldMapTowns == "none" and P.WorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_NONE
+                    and W.WorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_NONE, "towns choice")
+                Yatlas_SetWorldMapTownsMode("icon")
+                -- the frame selection is separate per host; transparency and icon size follow the same frame
+                local function select(c, frame)
+                    local add = UIDropDownMenu_AddButton
+                    UIDropDownMenu_AddButton = function(info)
+                        if info.value == frame then info.GetID = function() return 1 end; info.func(info, info.arg1) end
+                    end
+                    c.FrameSelect._init(c.FrameSelect, 1); UIDropDownMenu_AddButton = add
+                    assert(c.FrameSelect.currFrame == frame, "frame not selected")
+                end
+                select(P, YatlasFrame); select(W, YatlasFrame)
+                P.AlphaSlider:SetValue(0.7); P.IconSizeSlider:SetValue(24)
+                assert(W.AlphaSlider:GetValue() == 0.7 and W.IconSizeSlider:GetValue() == 24 and W.IconSizeSlider.ValueText:GetText() == "24", "sliders not synced")
+                local big = o.Frames.BigYatlasFrame.IconSize
+                select(P, BigYatlasFrame); assert(W.FrameSelect.currFrame == YatlasFrame, "selection leaked to the window")
+                P.IconSizeSlider:SetValue(30)
+                assert(o.Frames.BigYatlasFrame.IconSize == 30 and o.Frames.YatlasFrame.IconSize == 24 and W.IconSizeSlider:GetValue() == 24, "wrong frame changed")
+                P.IconSizeSlider:SetValue(big)
+                w:Hide(); MOCK.closeSettings("Yatlas"); assert(not p:IsVisible())
+            '''),
             ('zone change', 'MOCK.fire("ZONE_CHANGED_NEW_AREA"); MOCK.tick(2)'),
             # minimap tiles on the Blizzard world map (every client), zone maps only, cropped to the map edges
             ('world map terrain', 'if YATLAS_WORLDMAP_TERRAIN then '

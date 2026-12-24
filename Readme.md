@@ -51,6 +51,8 @@ Both views use the same controls:
 
 In **Options**, you can choose whether the minimap button opens the normal or large view. Right-clicking the minimap button always opens the options.
 
+The options have their own window, opened with the **Options** button on the map or a right-click on the minimap button. From v2.2.0, the same settings are also in the game's own options, under **Options → AddOns → Yatlas**. Both places change the same settings, so use whichever you prefer.
+
 You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggle Yatlas Frame, Toggle Large Yatlas Frame).
 
 ### Points on the map
@@ -97,8 +99,8 @@ The options dialog has three settings for this: **Show minimap terrain on the wo
 | `Yatlas.toc` | Addon metadata and load order |
 | `Bindings.xml` | Key bindings (must stay in the addon root folder) |
 | `Libs/` | `Libs.xml` loads LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0 and Krowi_WorldMapButtons; the libraries themselves are fetched by the packager (`.pkgmeta` externals) |
-| `Core/` | `Compat.lua` (wrappers for the modern API), `Constants.lua` (client detection `YATLAS_CLIENT`, addon metadata, texture paths, backdrops), `Options.lua` (option defaults, migrations and dialog handlers), `Core.lua` (slash commands and frame switching), `MapFrame.lua` (map drawing and frame logic), `Points.lua` (point framework) |
-| `UI/` | Frames built in Lua: `Templates.lua` (frame/button/slider factories, hover tooltip), `Yatlas.lua` (normal and large frames), `OptionsFrame.lua` (options dialog layout), `Button.lua` (minimap button through LibDBIcon-1.0) |
+| `Core/` | `Compat.lua` (wrappers for the modern API), `Constants.lua` (client detection `YATLAS_CLIENT`, addon metadata, texture paths, backdrops), `Options.lua` (option defaults, migrations and handlers), `Core.lua` (slash commands and frame switching), `MapFrame.lua` (map drawing and frame logic), `Points.lua` (point framework) |
+| `UI/` | Frames built in Lua: `Templates.lua` (frame/button/slider factories, hover tooltip), `Yatlas.lua` (normal and large frames), `OptionsFrame.lua` (options window and the panel in the game's own options), `Button.lua` (minimap button through LibDBIcon-1.0) |
 | `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) and `worldmap.lua` (minimap terrain, towns and sea fill on the world map, the world map button and the World Map Tracking Enhanced entry) |
 | `Data/` | `Data.xml` loads `Common.lua` (shared data), one generated `mapdb.lua` + `mapdb2.lua` per client in `ClassicEra/`, `Forever/`, `TBC/`, `Mists/`, `Mainline/` (minimap tiles, map areas, instances, towns, flight paths; each file returns at once on other clients) and `Localize.lua` |
 | `Locale/` | UI strings: enUS (default), deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW |

@@ -394,6 +394,28 @@ C_Timer = {After = function(s, fn) MOCK.timers = MOCK.timers or {}; table.insert
     NewTicker = function() return {Cancel = function() end}; end, NewTimer = function() return {Cancel = function() end}; end};
 C_CVar = {GetCVar = function() return "0" end, GetCVarBool = function() return false end};
 
+-- the game's options panel (Blizzard_SettingsPanel.lua, DisplayLayout / ClearCurrentCategoryCanvas)
+SettingsPanel = new("Frame", "SettingsPanel", UIParent); SettingsPanel._shown = false;
+MOCK.settingsCanvas = new("Frame", nil, SettingsPanel); MOCK.settingsCanvas._w, MOCK.settingsCanvas._h = 663, 601;
+MOCK.settings = {};
+Settings = {
+    RegisterCanvasLayoutCategory = function(frame, name)
+        assert(type(frame) == "table" and type(name) == "string", "RegisterCanvasLayoutCategory(frame, name)");
+        return {frame = frame, name = name};
+    end,
+    RegisterAddOnCategory = function(category) MOCK.settings[category.name] = category; end,
+};
+function MOCK.openSettings(name)
+    local f = MOCK.settings[name].frame;
+    f:SetParent(MOCK.settingsCanvas); f:ClearAllPoints(); f:SetAllPoints(MOCK.settingsCanvas);
+    SettingsPanel._shown = true;
+    if f._shown then f:_run("OnShow"); else f:Show(); end
+end
+function MOCK.closeSettings(name)
+    local f = MOCK.settings[name].frame;
+    f:SetParent(nil); f:ClearAllPoints(); f:Hide(); SettingsPanel._shown = false;
+end
+
 function MOCK.fire(event, ...)
     local list = {};
     for _,f in ipairs(MOCK.evorder) do if f._events and f._events[event] then list[#list+1] = f end end

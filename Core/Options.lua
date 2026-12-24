@@ -1,4 +1,4 @@
--- Saved options, migrations and options dialog handlers.
+-- Saved options, migrations and options handlers.
 
 YatlasOptions = {}
 
@@ -58,39 +58,61 @@ function Yatlas_EnsureMinimapOptions()
     return db
 end
 
-function YatlasOptionsFrameSelect_Initialize()
+-- The controls exist twice (UI\OptionsFrame.lua): in the options window (YatlasOptionsFrame) and in
+-- the game's own options (YatlasSettingsPanel). Every host frame is listed here, host.controls has
+-- its controls and control.host points back.
+YatlasOptionsHosts = {}
+
+-- true while the controls are set from the saved options, so that their scripts save nothing
+local syncing = false
+
+-- after a change in one host, update the other ones on screen (nil: update all)
+local function syncothers(source)
+    if(syncing) then
+        return
+    end
+    for _,host in ipairs(YatlasOptionsHosts) do
+        if(host ~= source and host:IsVisible()) then
+            YatlasOptionsHandlers.OnShow(host)
+        end
+    end
+end
+
+function YatlasOptionsFrameSelect_Initialize(dropdown)
     local i = 1
     local info
     for h,v in pairs(YatlasOptions.Frames) do
             info = {
                     text = h,
                     func = YatlasOptionsFrameSelect_OnClick,
+                    arg1 = dropdown,
                     value = _G[h]
             }
             UIDropDownMenu_AddButton(info)
-            if(i == 1 and YatlasOptionsFrameSelect.currFrame == nil) then
-                YatlasOptionsFrameSelect.currFrame = _G[h]
+            if(i == 1 and dropdown.currFrame == nil) then
+                dropdown.currFrame = _G[h]
             end
             i = i + 1
     end
 end
 
-function YatlasOptionsFrameSelect_OnClick(self)
-    UIDropDownMenu_SetSelectedID(YatlasOptionsFrameSelect, self:GetID())
-    YatlasOptionsFrameSelect.currFrame = self.value
-    YatlasOptionsFrame_Update()
+function YatlasOptionsFrameSelect_OnClick(self, dropdown)
+    UIDropDownMenu_SetSelectedID(dropdown, self:GetID())
+    dropdown.currFrame = self.value
+    YatlasOptionsFrame_Update(dropdown.host)
 end
 
-function YatlasOptionsFrame_Update()
-    local frame = YatlasOptionsFrameSelect.currFrame
+-- show the transparency and icon size of the frame selected in this host (default: the options window)
+function YatlasOptionsFrame_Update(host)
+    local c = (host or YatlasOptionsFrame).controls
+    local frame = c.FrameSelect.currFrame
     if(frame) then
-        local lm = frame:GetName()
-        local opt = YatlasOptions.Frames[lm]
+        local opt = YatlasOptions.Frames[frame:GetName()]
 
-        YatlasOptionsAlphaSlider:SetValue(opt.Alpha)
-        YatlasOptionsIconSizeSlider:SetValue(opt.IconSize)
-        YatlasOptionsAlphaSlider.ValueText:SetText(format("%.2f", YatlasOptionsAlphaSlider:GetValue()))
-        YatlasOptionsIconSizeSlider.ValueText:SetText(format("%.0f", YatlasOptionsIconSizeSlider:GetValue()))
+        c.AlphaSlider:SetValue(opt.Alpha)
+        c.IconSizeSlider:SetValue(opt.IconSize)
+        c.AlphaSlider.ValueText:SetText(format("%.2f", c.AlphaSlider:GetValue()))
+        c.IconSizeSlider.ValueText:SetText(format("%.0f", c.IconSizeSlider:GetValue()))
     end
 end
 
@@ -104,18 +126,25 @@ end
 
 YatlasOptionsHandlers = {}
 
-function YatlasOptionsHandlers.OnShow()
-    YatlasOptionsButtonEnable:SetChecked(YatlasButton_IsShown())
-    YatlasOptionsButtonSlider:SetValue(YatlasButton_GetPosition())
-    YatlasOptionsButtonLargeView:SetChecked(YatlasOptions.MinimapLargeView)
+-- Set every control of a host from the saved options. They may have been changed in the other host,
+-- on the map frames or in the World Map Tracking Enhanced menu.
+function YatlasOptionsHandlers.OnShow(host)
+    local old = syncing
+    syncing = true
+    local c = host.controls
+    c.ButtonEnable:SetChecked(YatlasButton_IsShown())
+    c.ButtonSlider:SetValue(YatlasButton_GetPosition())
+    c.ButtonLargeView:SetChecked(YatlasOptions.MinimapLargeView)
+    YatlasOptionsHandlers.TrackOnShowOnEvent(c.TrackOnShow)
     if(YATLAS_WORLDMAP_TERRAIN) then
-        -- may have been changed from the World Map Tracking Enhanced menu
-        YatlasOptionsWorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
-        YatlasOptionsWorldMapButton:SetChecked(YatlasOptions.WorldMapButton ~= false)
+        c.WorldMapTerrain:SetChecked(YatlasOptions.WorldMapTerrain ~= false)
+        c.WorldMapButton:SetChecked(YatlasOptions.WorldMapButton ~= false)
     end
     if(YATLAS_WORLDMAP_TOWNS and Yatlas_WorldMapTownsMode) then
-        YatlasOptionsHandlers.WorldMapTownsSync()
+        YatlasOptionsHandlers.WorldMapTownsSync(c.WorldMapTowns)
     end
+    YatlasOptionsFrame_Update(host)
+    syncing = old
 end
 
 function YatlasOptionsHandlers.ButtonEnableOnEvent(self)
@@ -124,6 +153,7 @@ end
 
 function YatlasOptionsHandlers.ButtonEnableOnClick(self)
     YatlasButton_SetShown(self:GetChecked() and true or false)
+    syncothers(self.host)
 end
 
 function YatlasOptionsHandlers.ButtonLargeViewOnEvent(self)
@@ -132,6 +162,7 @@ end
 
 function YatlasOptionsHandlers.ButtonLargeViewOnClick(self)
     YatlasOptions.MinimapLargeView = self:GetChecked() and true or false
+    syncothers(self.host)
 end
 
 function YatlasOptionsHandlers.ButtonPositionTip(self)
@@ -140,11 +171,12 @@ function YatlasOptionsHandlers.ButtonPositionTip(self)
 end
 
 function YatlasOptionsHandlers.ButtonPositionOnChange(self)
-    if(YatlasButton_GetPosition() ~= self:GetValue()) then
+    if(not syncing and YatlasButton_GetPosition() ~= self:GetValue()) then
         YatlasButton_SetPosition(self:GetValue())
         if(self:IsVisible()) then
             YatlasOptionsHandlers.ButtonPositionTip(self)
         end
+        syncothers(self.host)
     end
 end
 
@@ -157,6 +189,7 @@ function YatlasOptionsHandlers.TrackOnShowOnClick(self)
     for _,v in pairs(YatlasOptions.Frames) do
         v.trackonshow = self:GetChecked() and "player" or nil
     end
+    syncothers(self.host)
 end
 
 -- Modules\worldmap.lua (only created when YATLAS_WORLDMAP_TERRAIN)
@@ -168,6 +201,7 @@ function YatlasOptionsHandlers.WorldMapTerrainOnClick(self)
     if(Yatlas_SetWorldMapTerrainEnabled) then
         Yatlas_SetWorldMapTerrainEnabled(self:GetChecked())
     end
+    syncothers(self.host)
 end
 
 function YatlasOptionsHandlers.WorldMapButtonOnEvent(self)
@@ -178,6 +212,7 @@ function YatlasOptionsHandlers.WorldMapButtonOnClick(self)
     if(Yatlas_SetWorldMapButtonEnabled) then
         Yatlas_SetWorldMapButtonEnabled(self:GetChecked())
     end
+    syncothers(self.host)
 end
 
 -- world map towns: icons (default), names or off (Modules\worldmap.lua, YATLAS_WORLDMAP_TOWNS)
@@ -199,7 +234,7 @@ local function townmode_onclick(self)
     if(Yatlas_SetWorldMapTownsMode) then
         Yatlas_SetWorldMapTownsMode(self.value)
     end
-    YatlasOptionsHandlers.WorldMapTownsSync()
+    syncothers()
 end
 
 function YatlasOptionsHandlers.WorldMapTownsInitialize()
@@ -211,16 +246,16 @@ function YatlasOptionsHandlers.WorldMapTownsInitialize()
     end
 end
 
-function YatlasOptionsHandlers.WorldMapTownsSync()
+function YatlasOptionsHandlers.WorldMapTownsSync(self)
     local mode = Yatlas_WorldMapTownsMode and Yatlas_WorldMapTownsMode() or "icon"
-    UIDropDownMenu_SetText(YatlasOptionsWorldMapTowns, townmodetext(mode))
+    UIDropDownMenu_SetText(self, townmodetext(mode))
 end
 
 function YatlasOptionsHandlers.WorldMapTownsOnEvent(self, event)
     if(event == "VARIABLES_LOADED") then
         UIDropDownMenu_Initialize(self, YatlasOptionsHandlers.WorldMapTownsInitialize)
         UIDropDownMenu_SetWidth(self, 120)
-        YatlasOptionsHandlers.WorldMapTownsSync()
+        YatlasOptionsHandlers.WorldMapTownsSync(self)
     end
 end
 
@@ -229,26 +264,30 @@ function YatlasOptionsHandlers.FrameSelectOnEvent(self, event)
         UIDropDownMenu_Initialize(self, YatlasOptionsFrameSelect_Initialize)
         UIDropDownMenu_SetSelectedID(self, 1)
         UIDropDownMenu_SetWidth(self, 150)
-        YatlasOptionsFrame_Update()
+        YatlasOptionsFrame_Update(self.host)
     end
 end
 
 function YatlasOptionsHandlers.AlphaOnChange(self)
     self.ValueText:SetText(format("%.2f", self:GetValue()))
-    local frame = YatlasOptionsFrameSelect.currFrame
+    local frame = self.host.controls.FrameSelect.currFrame
     if(frame) then
         frame:SetAlpha(self:GetValue())
-        YatlasOptions.Frames[frame:GetName()].Alpha = self:GetValue()
+        if(not syncing) then
+            YatlasOptions.Frames[frame:GetName()].Alpha = self:GetValue()
+            syncothers(self.host)
+        end
     end
 end
 
 function YatlasOptionsHandlers.IconSizeOnChange(self)
-    local frame = YatlasOptionsFrameSelect.currFrame
+    local frame = self.host.controls.FrameSelect.currFrame
     local v = self:GetValue()
     self.ValueText:SetText(format("%.0f", v))
-    if(frame and YatlasOptions.Frames[frame:GetName()].IconSize ~= v) then
+    if(not syncing and frame and YatlasOptions.Frames[frame:GetName()].IconSize ~= v) then
         YatlasOptions.Frames[frame:GetName()].IconSize = v
         YAPoints_Update(frame)
+        syncothers(self.host)
     end
 end
 

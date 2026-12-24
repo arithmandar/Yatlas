@@ -64,6 +64,8 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
   - **Yatlas world map button:** left-click turns the terrain on or off, right-click opens the Yatlas options. The button lines up with the other world map buttons (Krowi_WorldMapButtons) and can be hidden in the options.
   - **World Map Tracking Enhanced:** if it is installed, its world map menu gets a Yatlas entry to turn the terrain on or off and to choose how towns are shown, with a link to the Yatlas options.
 - **Options:** transparency, icon size, which point types to show (landmarks split into instances, capitals, towns, travel and other), the minimap button and its position, the minimap terrain on the world map, how towns are shown on it, and the world map button.
+  - Open the options window with the **Options** button on the map or by right-clicking the minimap button.
+  - The same settings are also in the game's own options, under **Options → AddOns → Yatlas** (new in v2.2.0).
 
 ## Key bindings
 

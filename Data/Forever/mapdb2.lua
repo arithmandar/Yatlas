@@ -339,7 +339,7 @@ Yatlas_towns2 = {
 		{"Deathknell",			  1580, 1929, 154},
 		{"Brill",				   286, 2304, 159},
 		-- Western Plaguelands --
-		{"Hearthglen",			  1516, 2877, 190},
+		{"Hearthglen",			  -1516, 2877, 190},
 		{"Ruins of Andorhal",	   -1518,1383, 193},
 		{"Caer Darrow",			 -2558, 1156, 2298},
 		{"The Bulwark",			 -762, 1745, 813},

@@ -387,30 +387,34 @@ def run(label, pid, build, toc, actions=True):
                     WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()
                 end
             '''),
-            # Retail: Dustwallow Marsh (uiMapID 70) and Darkshore (62); every zone of a continent has a timeline of its own
+            # Retail: the zones whose timelines share one uiMapID; every zone of a continent has a timeline of its own
             ('phase zones', '''
-                -- uiMapID, MapID of the present, map art of the past / present, tile, world X, world Y
-                for _, z in ipairs(Yatlas_PhaseMaps[1019] and {{70, 1019, 75, 498, "40x38", -3680, -4388},
-                                                               {62, 2131, 67, 1176, "32x18", 7300, -260}} or {}) do
-                    local zone, phaseid, pastart, nowart, key, wx, wy = unpack(z)
-                    local ruins, wound, old = Yatlas_PhaseMaps[phaseid].tiles, Yatlas_PhaseMaps[1817].tiles, Yatlas_mapdb1.Kalimdor
+                -- uiMapID, MapID of the present, map art of the past / present, tile, world X, world Y,
+                -- continent (Directory, MapID) and another zone of it that has to stay in the present
+                for _, z in ipairs(Yatlas_PhaseMaps[1019] and {
+                        {70, 1019, 75, 498, "40x38", -3680, -4388, "Kalimdor", 1, 1817, "30x45"},
+                        {62, 2131, 67, 1176, "32x18", 7300, -260, "Kalimdor", 1, 1817, "30x45"},
+                        {14, 1945, 15, 1137, "35x34", -1333, -1867, "Azeroth", 0, 2532, "31x27"},
+                        {17, 1190, 18, 628, "38x54", -12000, -3466, "Azeroth", 0, 1945, "35x34"}} or {}) do
+                    local zone, phaseid, pastart, nowart, key, wx, wy, dir, inst, otherid, otherkey = unpack(z)
+                    local ruins, other, old = Yatlas_PhaseMaps[phaseid].tiles, Yatlas_PhaseMaps[otherid].tiles, Yatlas_mapdb1[dir]
                     local oldpos, oldmap, oldworld, oldart = UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos, C_Map.GetMapArtID
                     local art = {[zone] = nowart, [81] = 86}     -- 86: outside Silithus its art says nothing
-                    UnitPosition = function() return wx, wy, 0, 1 end
+                    UnitPosition = function() return wx, wy, 0, inst end
                     C_Map.GetBestMapForUnit = function() return zone end
                     C_Map.GetMapArtID = function(id) return art[id] end
                     C_Map.GetWorldPosFromMapPos = function(m, p)
                         local x, y = p:GetXY()
-                        return 1, CreateVector2D(wx + 1250 - y * 2500, wy + 1750 - x * 3500)
+                        return inst, CreateVector2D(wx + 1250 - y * 2500, wy + 1750 - x * 3500)
                     end
                     local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
                     local function step(what, now)
                         MOCK.tick(10)
                         local good, bad = ruins[key], old[key]
                         if not now then good, bad = bad, good end
-                        local t = Yatlas_GetPhaseTiles("Kalimdor")
-                        assert(t == Yatlas_GetPhaseTiles("Kalimdor"), what..": another table for the same timeline")
-                        assert(t["30x45"] == wound["30x45"], what..": Silithus lost its present")
+                        local t = Yatlas_GetPhaseTiles(dir)
+                        assert(t == Yatlas_GetPhaseTiles(dir), what..": another table for the same timeline")
+                        assert(other[otherkey] and t[otherkey] == other[otherkey], what..": another zone lost its present")
                         assert(t[key] == (now and good or nil), what..": wrong tiles")
                         local seen, map = {}, {}
                         for _, c in ipairs(f.texturelayout) do for _, x in ipairs(c) do if x:IsShown() and x._texture then seen[x._texture] = true end end end

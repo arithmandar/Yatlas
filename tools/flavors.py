@@ -149,7 +149,10 @@ FLAVORS = {
         # Dustwallow Marsh with the ruins of Theramore: uiMapID 70, map art 75 = past, 498 = present
         # Darkshore after the war (8.1 Darkshore Outdoor Final Phase): uiMapID 62, map art 67 = past,
         # 1176 = present. 1918 (Kalimdor Darkshore Phase) still has Lor'danel intact and lacks the south
-        phase_maps={2532: (0, (18, 90)), 1817: (1, (81,), 86), 1019: (1, (70,), 75), 2131: (1, (62,), 67)},
+        # Arathi Highlands after the warfront (Arathi Highlands 2): uiMapID 14, map art 15 = past, 1137 = present
+        # Blasted Lands after the Iron Horde (Blasted Lands Phase): uiMapID 17, map art 18 = past, 628 = present
+        phase_maps={2532: (0, (18, 90)), 1945: (0, (14,), 15), 1190: (0, (17,), 18),
+                    1817: (1, (81,), 86), 1019: (1, (70,), 75), 2131: (1, (62,), 67)},
         past_towns={'Bronzebeard Encampment': (81, 86)},
     ),
 }

@@ -1338,7 +1338,6 @@ Yatlas_towns2 = {
 		{"Dustbelch Grotto",		-2289, -7275, 347},
 		-- Blasted Lands --
 		{"Nethergarde Keep",		-3431, -10991, 1438},
-		{"Dreadmaul Hold",		  -2664, -108524, 1437},
 		-- Burning Steppes --   
 		{"Flame Crest",			 -2193, -7480, 251},
 		{"Blackrock Stronghold",	-1439, -7701, 252},

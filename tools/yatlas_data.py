@@ -119,10 +119,11 @@ TOWN_RENAMED = {
 # name -> (worldY, worldX), corrections of wrong positions in the old list
 TOWN_MOVED = {
     'Hearthglen': (-1516, 2877),        # the old list has worldY 1516 (missing minus sign)
+    'Dreadmaul Hold': (-2729, -10931),  # the old list has worldX -108524; position of AreaPOI 2561 (MoP / Retail)
 }
 
 
-def towns_block(Area, mapids, log, cities=()):
+def towns_block(Area, mapids, log, cities=(), gone=()):
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -147,6 +148,7 @@ def towns_block(Area, mapids, log, cities=()):
         m = re.match(r'(\s*)\{"([^"]+)",(\s*-?[\d.]+),(\s*-?[\d.]+)\}(.*)$', line)
         if m and cur in TOWN_CONTINENT:
             ind, name, y, x, tail = m.groups()
+            if name in gone: continue           # still in AreaTable, but not in the game (flavors.py)
             if name in TOWN_MOVED:              # keep the column spacing, replace the numbers
                 y, x = (re.sub(r'-?[\d.]+$', str(v), s) for s, v in zip((y, x), TOWN_MOVED[name]))
             cands = idx.get((TOWN_CONTINENT[cur], norm(name)), [])
@@ -492,7 +494,7 @@ def generate(name, cfg, log=sys.stdout):
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
     cities_lua, cities_pos = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
-    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos))
+    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('retired_towns', ())))
 
     # ------------------------------------------------ towns and capitals
     w2(cities_lua)

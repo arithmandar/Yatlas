@@ -7,6 +7,9 @@
 - Retail: towns are now also shown on the newer continents, from Pandaria and Draenor to Khaz Algar and Midnight's Quel'Thalas, together with their capitals. Missing towns on the older continents were added too
 - WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added
 - The other clients keep their current towns for now
+- Retail: removed old towns that no longer exist since the Cataclysm (Kolkar Village, The Talondeep Path, Mirage Raceway, Ironstone Camp, The Weathered Nook, Roguefeather Den, and Dalaran, which is now Dalaran Crater)
+- Retail: Magram Territory (Desolace), Valormok (Azshara) and Rut'theran Village (Teldrassil) are shown where they are now
+- Retail and WoW Forever: corrected the positions of Jaedenar (Felwood) and Grimtotem Compound (Feralas)
 
 **Place names (Retail and WoW Forever)**
 

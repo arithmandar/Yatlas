@@ -15,6 +15,8 @@ renamed_towns: {name in the hand picked town list: (AreaTable ID of its new name
                 the zone has two timelines (Zidormi); Yatlas_TownName picks the name in game
 past_towns: {name in the hand picked town list: (uiMapID of its zone, C_Map.GetMapArtID of that zone in the past)}
             towns that no longer exist in the present; only shown while the player is in the past
+gone_towns: names in the hand picked town list that no longer exist in this client, although AreaTable.db2 still
+              has them (no ground with their area ID in the terrain files)
 phase_maps: {MapID with the present terrain of a zone: (MapID of the shown map, uiMapIDs of the past version
              [, C_Map.GetMapArtID of that zone in the past])}
             zones with two timelines whose present terrain is a map of its own with the same coordinates;
@@ -480,6 +482,13 @@ FLAVORS = {
         place_skip={1657, 3487, 5398, 9367},
         # Okril'lon Hold; map art of the Blasted Lands (UiMapXMapArt.db2): 18 = past, 628 = present
         renamed_towns={'Dreadmaul Hold': (7026, 17, 18)},
+        gone_towns={
+            'Kolkar Village',       # now Magram Territory (Desolace)
+            'The Talondeep Path',   # the tunnel is now the open Talondeep Pass (Ashenvale / Stonetalon Mountains)
+            'Mirage Raceway', 'Ironstone Camp', 'The Weathered Nook',     # flooded (Thousand Needles)
+            'Roguefeather Den',     # collapsed (Thousand Needles)
+            'Dalaran',              # now Dalaran Crater (a place name)
+        },
         # Tirisfal Glades after the Battle for Lordaeron (uiMapID 2070); past = Tirisfal Glades 18, Undercity 90
         # Silithus after the sword (Silithus: The Wound); both timelines are uiMapID 81, map art
         # (UiMapXMapArt.db2) 86 = past, 962 = present

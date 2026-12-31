@@ -1233,12 +1233,11 @@ Yatlas_towns2 = {
 	["Kalimdor"] = {
 		-- Ashenvale --
 		{"Maestra's Post",		  154, 3240, 413},
-		{"The Talondeep Path",		  -718, 1913, 1277},
 		{"Raynewood Retreat",	   -1881, 2707, 426},
 		{"Satyrnaar",			   -2981.2, 2694, 430},
 		{"Warsong Lumber Camp",	 -3545.8, 2438, 437},
 		-- Azshara --
-		{"Valormok",				-4400, 3600, 1237},
+		{"Valormok",				-4189, 3038, 1237},
 		{"Talrendis Point",		 -3975, 2693, 3137},
 		{"Ruins of Eldarath",	   -5150, 3542, 1221},
 		-- Darkshore --
@@ -1254,8 +1253,7 @@ Yatlas_towns2 = {
 		{"Mannoroc Coven",		  1902, -1905, 602}, 
 		{"Valley of Spears",		2793, -1273, 607},
 		{"Gelkis Village",		  2558, -2184, 606},
-		{"Magram Village",		  1045, -1807, 4797},
-		{"Kolkar Village",		  954, -948, 609},
+		{"Magram Territory",		  917, -960, 4797},
 		-- Durotar --
 		{"Razor Hill",			  -4741.6, 309, 362},
 		{"The Den",				 -4218, -609, 364},
@@ -1265,13 +1263,13 @@ Yatlas_towns2 = {
 		{"Stonemaul Ruins",		 -3295, -4329, 508},
 		-- Felwood --
 		{"Felpaw Village",		  -1935, 6785, 1762},
-		{"Jaedenar",				-551, 4329, 1763},
+		{"Jaedenar",				-504, 4887, 1763},
 		{"Emerald Sanctuary",	   -1310, 4008, 2479},
 		{"Talonbranch Glade",	   -1935, 6173, 1998},
 		-- Feralas --
 		{"Ruins of Isildien",	   1376, -5686, 2522},
 		{"Gordunni Outpost",		155, -3730, 1103},
-		{"Grimtotem Compound",	  824, -4507, 1100},
+		{"Grimtotem Compound",	  683, -4201, 1100},
 		-- Moonglade --
 		{"Stormrage Barrow Dens",   -2947, 7565, 2363},
 		{"Shrine of Remulos",	   -2214, 7846, 2362},
@@ -1288,26 +1286,21 @@ Yatlas_towns2 = {
 		-- Stonetalon Mountains --   
 		{"Malaka'jin",			  -327, -196, 2539},
 		{"The Talon Den",		   1814, 2409, 468},
-		{"The Talondeep Path",	  -579, 1544, 1277},
 		-- Tanaris --
 		{"Steamwheedle Port",	   -4864, -6937, 977},
 		{"Uldum",				   -2785, -9656, 5034},
 		{"Dunemaul Compound",	   -3050, -8435, 983},
-		{"Sandsorrow Warch",		-2952, -7162, 979},
+		{"Sandsorrow Watch",		-2952, -7162, 979},
 		-- Teldrassil --
 		{"The Oracle Glade",		1918, 10684, 264},
 		{"Dolanaar",				968, 9846, 186},
 		{"Starbreeze Village",	  420, 9871, 260},
-		{"Rut'Theran Village",	  991, 8709, 702},
+		{"Rut'Theran Village",	  979, 8330, 702},
 		-- The Barrens --
 		{"The Sludge Fen",		  -3079, 1044, 382},
 		{"Northwatch Hold",		 -3641, -2098, 4847},
 		-- Thousand Needles --
 		{"The Great Lift",		  -1849, -4662, 485},
-		{"Mirage Raceway",		  -3914, -6220, 2240},
-		{"Roguefeather Den",		-1614, -5487, 487},
-		{"The Weathered Nook",	  -2797, -5208, 488},
-		{"Ironstone Camp",		  -3422, -5825, 3037},
 		{"Whitereach Post",		 -1366, -4918, 2237},
 		{"Darkcloud Pinnacle",	  -1931, -5087, 2097},
 		-- Un'goro Crater --
@@ -1323,10 +1316,9 @@ Yatlas_towns2 = {
 		-- Alterac --
 		{"Strahnbrad",			  -956, 679, 280},
 		{"Ruins of Alterac",		-310, 539, 281},
-		{"Dalaran",				 364, 266, 7881},
 		-- Arathi Highlands --
 		{"The Tower of Arathor",	-1500, -1777, 325},
-		{"Stromgarde",			  -1800, -1631, 324},
+		{"Stromgarde Keep",			  -1800, -1631, 324},
 		{"Witherbark Village",	  -3398, -1741, 317},
 		{"Faldir's Cove",		   -2112, -2079, 327},
 		-- Badlands --
@@ -1356,7 +1348,7 @@ Yatlas_towns2 = {
 		{"Goldshire",			   68, -9458, 87},
 		{"Westbrook Garrison",	  677, -9624, 120},
 		-- Hillsbrad Foothills
-		{"Azurlode Mine",		   196, -827, 288},
+		{"Azurelode Mine",		   196, -827, 288},
 		{"Durnholde Keep",		  -1457, -456, 275},
 		{"Dun Garok",			   -1218, -1292, 290},
 		{"Purgation Isle",		  590, -1333, 896},

@@ -101,8 +101,8 @@ class Build:
                 time.sleep(wait)
         raise RuntimeError(f'file {fdid} not available for {self.build}')
 
-    def area_centers(self, directory):
-        """{AreaTable ID: (worldY, worldX, squares)}: the middle of the ground of every area of a map.
+    def area_squares(self, directory):
+        """{AreaTable ID: [(worldY, worldX)]}: the squares (33 yards) of ground of every area of a map.
 
         Every root ADT (533 yards) has 16 x 16 MCNK chunks with the AreaTable ID at 0x34 of the header.
         Only those IDs are kept in the cache."""
@@ -128,8 +128,12 @@ class Build:
             for i, a in enumerate(ids):
                 if a: squares.setdefault(a, []).append(((32 - col - (i % 16 + .5) / 16) * 1600 / 3,
                                                         (32 - row - (i // 16 + .5) / 16) * 1600 / 3))
+        return squares
+
+    def area_centers(self, directory):
+        """{AreaTable ID: (worldY, worldX, squares)}: the middle of the ground of every area of a map."""
         out = {}
-        for a, l in squares.items():
+        for a, l in self.area_squares(directory).items():
             y, x = (sum(q[i] for q in l) / len(l) for i in (0, 1))
             if min(math.hypot(q[0] - y, q[1] - x) for q in l) > 1600 / 48:      # bent area: stay on its ground
                 y, x = min(l, key=lambda q: math.hypot(q[0] - y, q[1] - x))
@@ -221,8 +225,11 @@ TOWN_MOVED = {
 }
 
 
-def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
-    """(Lua code, {AreaTable IDs in it}); cities = [(MapID, worldY, worldX, AreaTable ID)] already in Yatlas_cities"""
+TOWN_OFF = 120              # yards; a town further than this from its own ground is moved there
+
+def towns_block(Area, mapids, log, cities=(), renamed={}, past={}, gone=(), ground={}):
+    """(Lua code, {AreaTable IDs in it}); cities = [(MapID, worldY, worldX, AreaTable ID)] already in Yatlas_cities;
+    gone = names that no longer exist in this client; ground = {MapID: (Build.area_squares, Build.area_centers)}"""
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -235,6 +242,7 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
         return out
 
     out, cur, zone, missing, keep, dup, used = [], None, None, [], True, [], set()
+    away, noground = [], []
     for line in old_towns().split('\n'):
         m = re.match(r'\t\["(\w+)"\] = \{', line)
         if m:
@@ -247,6 +255,7 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
         m = re.match(r'(\s*)\{"([^"]+)",(\s*-?[\d.]+),(\s*-?[\d.]+)\}(.*)$', line)
         if m and cur in TOWN_CONTINENT:
             ind, name, y, x, tail = m.groups()
+            if name in gone: continue
             if name in TOWN_MOVED:              # keep the column spacing, replace the numbers
                 y, x = (re.sub(r'-?[\d.]+$', str(v), s) for s, v in zip((y, x), TOWN_MOVED[name]))
             cands = idx.get((TOWN_CONTINENT[cur], norm(name)), [])
@@ -255,6 +264,14 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
             aid = int(cands[0]['ID']) if cands else None
             if aid is None and name in TOWN_RENAMED and TOWN_RENAMED[name] in Area:
                 aid = TOWN_RENAMED[name]
+                name = Area[aid]['AreaName_lang']
+            squares, centers = ground.get(TOWN_CONTINENT[cur], ({}, {}))
+            if aid in squares:                  # the place moved, or the old position is not exact
+                if min(math.hypot(q[0] - float(y), q[1] - float(x)) for q in squares[aid]) > TOWN_OFF:
+                    y, x = (re.sub(r'-?[\d.]+$', str(round(v)), s) for s, v in zip((y, x), centers[aid]))
+                    away.append(name)
+            elif aid and squares:
+                noground.append(name)
             if name in renamed:                 # the place has a new name in this client (flavors.py)
                 new, uimap, art = renamed[name]
                 name = Area[new]['AreaName_lang']
@@ -272,6 +289,8 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
         out.append(line)
     if missing:
         print('  towns without AreaTable match (dropped):', missing, file=log)
+    if away: print('  towns moved to their own ground:', away, file=log)
+    if noground: print('  old towns without ground (indoors, or gone: gone_towns):', noground, file=log)
     if dup:
         print('  towns also in Yatlas_cities (dropped):', dup, file=log)
     return '\n'.join(out).rstrip() + '\n', used
@@ -736,7 +755,10 @@ def generate(name, cfg, log=sys.stdout):
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
     lists = city_rows(B.table('AreaPOI'), Area, set(WORLD_IDS), BUILD, log)
     known = [(c, r[1], r[2], r[5]) for c, l in lists.items() for r in l]
-    towns_lua, used = towns_block(Area, set(WORLD_IDS), log, known, cfg.get('renamed_towns', {}), cfg.get('past_towns', {}))
+    ground = {mid: (B.area_squares(Dir[mid]), B.area_centers(Dir[mid]))
+              for mid in cfg.get('area_towns', ()) if mid in TOWN_CONTINENT.values() and mid in WORLD_IDS}
+    towns_lua, used = towns_block(Area, set(WORLD_IDS), log, known, cfg.get('renamed_towns', {}), cfg.get('past_towns', {}),
+                                  cfg.get('gone_towns', ()), ground)
     w2(towns_lua)
 
     # ------------------------------------------------ towns and capitals

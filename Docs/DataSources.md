@@ -75,6 +75,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 世界地圖的大陸：`Yatlas_ContinentMaps` 由 `UiMap`（Type 2、System 0）和 `UiMapAssignment` 產生，每張大陸地圖列出要疊的圖塊地圖、圖塊座標範圍，以及它在地圖上的位置（0～1）。第一層是 OrderIndex 0 且佔滿整張地圖的 MapID；其他 MapID 另成一層，例如卡林多上的藍謎島（Expansion01）、正式版東部王國上的托巴拉德，以及潘達利亞上的雷王島。卡茲阿爾加（2274）的地表與地底並列在同一張插圖上，沒有佔滿整張地圖的對應，所以不收錄。正式版東部王國的圖塊已包含新的奎爾薩拉斯，因此用 `tools/flavors.py` 的 `continent_skip` 略過 Expansion01。Anniversary 和 MoP Classic 的奎爾薩拉斯、托巴拉德與雷王島，周圍的空白或深色圖塊會蓋住大陸，所以用 `continent_crop` 只保留陸地附近的圖塊。
 - 海色：`tools/worldmap_sea_colors.py` 依各版本的 build 下載圖塊量測。卡林多與東部王國在 Forever 是 (5, 6, 6)，其他版本都是 (0, 29, 40)；wago.tools 的下載網址不加 `version` 會取得最新的 build，不一定是要量的版本。
 - 只存在於過去的城鎮：`tools/flavors.py` 的 `past_towns` 會在 `Yatlas_towns2` 項目加上第 5～8 欄（第 8 欄是 1），例如銅鬚營地（Bronzebeard Encampment）。玩家不在過去的時間時，`Yatlas_TownName` 傳回 nil，Yatlas 地圖和世界地圖都不顯示。
+- 已消失或搬遷的舊城鎮：產生器會用地形檔核對 `Yatlas_towns2`。離自己的地形超過 120 碼的城鎮，會移到現在範圍的中間（例如瑪格拉姆領地）；完全沒有地形的會列在紀錄中，可能是在室內或山洞，也可能已經消失。確定消失的寫在 `tools/flavors.py` 的 `gone_towns`（例如科卡爾村）。
 
 | 用戶端 | 城鎮 | 主城 | 其他地名 |
 |---|---|---|---|

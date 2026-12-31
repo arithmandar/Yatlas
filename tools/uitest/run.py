@@ -387,37 +387,40 @@ def run(label, pid, build, toc, actions=True):
                     WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()
                 end
             '''),
-            # Retail: Dustwallow Marsh (uiMapID 70); every zone of a continent has a timeline of its own
+            # Retail: Dustwallow Marsh (uiMapID 70) and Darkshore (62); every zone of a continent has a timeline of its own
             ('phase zones', '''
-                if Yatlas_PhaseMaps[1019] then
-                    local ruins, wound, old = Yatlas_PhaseMaps[1019].tiles, Yatlas_PhaseMaps[1817].tiles, Yatlas_mapdb1.Kalimdor
+                -- uiMapID, MapID of the present, map art of the past / present, tile, world X, world Y
+                for _, z in ipairs(Yatlas_PhaseMaps[1019] and {{70, 1019, 75, 498, "40x38", -3680, -4388},
+                                                               {62, 2131, 67, 1176, "32x18", 7300, -260}} or {}) do
+                    local zone, phaseid, pastart, nowart, key, wx, wy = unpack(z)
+                    local ruins, wound, old = Yatlas_PhaseMaps[phaseid].tiles, Yatlas_PhaseMaps[1817].tiles, Yatlas_mapdb1.Kalimdor
                     local oldpos, oldmap, oldworld, oldart = UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos, C_Map.GetMapArtID
-                    local art = {[70] = 498, [81] = 86}     -- 86: outside Silithus its art says nothing
-                    UnitPosition = function() return -3680, -4388, 0, 1 end
-                    C_Map.GetBestMapForUnit = function() return 70 end
+                    local art = {[zone] = nowart, [81] = 86}     -- 86: outside Silithus its art says nothing
+                    UnitPosition = function() return wx, wy, 0, 1 end
+                    C_Map.GetBestMapForUnit = function() return zone end
                     C_Map.GetMapArtID = function(id) return art[id] end
                     C_Map.GetWorldPosFromMapPos = function(m, p)
                         local x, y = p:GetXY()
-                        return 1, CreateVector2D(-2500 - y * 2500, -2000 - x * 3500)
+                        return 1, CreateVector2D(wx + 1250 - y * 2500, wy + 1750 - x * 3500)
                     end
                     local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
                     local function step(what, now)
                         MOCK.tick(10)
-                        local good, bad = ruins["40x38"], old["40x38"]
+                        local good, bad = ruins[key], old[key]
                         if not now then good, bad = bad, good end
                         local t = Yatlas_GetPhaseTiles("Kalimdor")
                         assert(t == Yatlas_GetPhaseTiles("Kalimdor"), what..": another table for the same timeline")
                         assert(t["30x45"] == wound["30x45"], what..": Silithus lost its present")
-                        assert(t["40x38"] == (now and good or nil), what..": wrong tiles")
+                        assert(t[key] == (now and good or nil), what..": wrong tiles")
                         local seen, map = {}, {}
                         for _, c in ipairs(f.texturelayout) do for _, x in ipairs(c) do if x:IsShown() and x._texture then seen[x._texture] = true end end end
                         assert(seen[good] and not seen[bad], what..": wrong terrain")
-                        WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); WorldMapFrame:SetMapID(70)
+                        WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); WorldMapFrame:SetMapID(zone)
                         for _, r in ipairs(YatlasWorldMapTerrain._children) do if r._shown and r._texture then map[r._texture] = true end end
                         assert(map[good] and not map[bad], what..": world map terrain")
                         WorldMapFrame:Hide()
                     end
-                    step("present", true); art[70] = 75; step("past", false); art[70] = 498; step("present again", true)
+                    step(zone.." present", true); art[zone] = pastart; step(zone.." past", false); art[zone] = nowart; step(zone.." present again", true)
                     f:Hide()
                     UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos, C_Map.GetMapArtID = oldpos, oldmap, oldworld, oldart
                     WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()

@@ -337,6 +337,56 @@ def run(label, pid, build, toc, actions=True):
                     WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()
                 end
             '''),
+            # Retail: both timelines of Silithus are uiMapID 81, only the map art differs
+            ('phase art', '''
+                if Yatlas_PhaseMaps[1817] then
+                    local present, past = Yatlas_PhaseMaps[1817].tiles, Yatlas_mapdb1.Kalimdor
+                    local oldpos, oldmap, oldworld, oldart = UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos, C_Map.GetMapArtID
+                    local uimap, art = 81, 962
+                    UnitPosition = function() return -7200, 900, 0, 1 end
+                    C_Map.GetBestMapForUnit = function() return uimap end
+                    C_Map.GetMapArtID = function() return art end
+                    C_Map.GetWorldPosFromMapPos = function(m, p)
+                        local x, y = p:GetXY()
+                        return 1, CreateVector2D(-5872.92 - y * 2706.25, 2983.33 - x * 4058.33)
+                    end
+                    local town
+                    for _, v in ipairs(Yatlas_towns2.Kalimdor) do if v[4] == 3427 then town = v end end
+                    local col, row = Yatlas_Big2Mini_Coord(900, -7200)
+                    local key = format("%.2dx%.2d", math.floor(col), math.floor(row))
+                    assert(present[key] and past[key] and present[key] ~= past[key], "no tiles at "..key)
+                    local f, names, oldadd = YatlasFrame, {}, YAPoints_AddPoint
+                    YAPoints_AddPoint = function(a, set, name, ...) names[name or "?"] = true; return oldadd(a, set, name, ...) end
+                    local function step(what, now)
+                        names = {}; MOCK.tick(25)
+                        local t = MOCK.timers or {}; MOCK.timers = {}; for _, fn in ipairs(t) do fn() end
+                        local good, bad = present[key], past[key]
+                        if not now then good, bad = bad, good end
+                        local seen = {}
+                        for _, c in ipairs(f.texturelayout) do for _, x in ipairs(c) do if x:IsShown() and x._texture then seen[x._texture] = true end end end
+                        assert(seen[good] and not seen[bad], what..": wrong terrain")
+                        assert((Yatlas_TownName(town) == nil) == now, what..": town")
+                        assert(next(names), what..": points not rebuilt")
+                        assert((names[town[1]] == nil) == now, what..": town on the Yatlas map")
+                        WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); WorldMapFrame:SetMapID(81)
+                        local map, pin = {}, false
+                        for _, r in ipairs(YatlasWorldMapTerrain._children) do if r._shown and r._texture then map[r._texture] = true end end
+                        for _, c in ipairs(YatlasWorldMapTowns._children) do if c._shown and c.name == town[1] then pin = true end end
+                        assert(map[good] and not map[bad], what..": world map terrain")
+                        assert(pin ~= now, what..": town on the world map")
+                        WorldMapFrame:Hide()
+                    end
+                    f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player"); YAPoints_RequestUpdate()
+                    step("present", true)
+                    art = 86; step("past", false)
+                    art = 962; step("present again", true)
+                    art = 86; step("past again", false)
+                    uimap = 1429; step("outside the zone", true)
+                    YAPoints_AddPoint = oldadd; f:Hide()
+                    UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos, C_Map.GetMapArtID = oldpos, oldmap, oldworld, oldart
+                    WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()
+                end
+            '''),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked
             ('timers flushed', 'local t = MOCK.timers or {}; MOCK.timers = {}; for _,fn in ipairs(t) do fn() end'),
             ('coalesce', 'YatlasFrame:Show(); MOCK.fire("AREA_POIS_UPDATED"); MOCK.fire("AREA_POIS_UPDATED"); '

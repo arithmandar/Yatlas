@@ -71,6 +71,8 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 去重：`Yatlas_towns2` 中與 `Yatlas_cities` 相距 80 碼以內的項目會在產生時移除。執行時 `Yatlas_LoadLandmarks` 會略過 `Yatlas_cities` 已有的 AreaPOI ID。
 - 兩個時間的地名：正式版詛咒之地的 `Yatlas_towns2` 項目多了第 5～7 欄（舊的 AreaTable ID、uiMapID、過去的地圖美術 ID），來自 `tools/flavors.py` 的 `renamed_towns`。`C_Map.GetMapArtID(17)` 在當地傳回 628 是現在、18 是過去；在其他地圖也可能傳回 18，所以 `Yatlas_TownName` 只在玩家位於該區域時採用，否則顯示現在的名稱。
 - 兩個時間的地圖：正式版提里法斯林地的現在版本是獨立的地圖（uiMapID 2070、MapID 2532），座標和過去版本（uiMapID 18、MapID 0）相同。`tools/flavors.py` 的 `phase_maps` 會把 2532 的 25 張圖塊寫入 `Yatlas_PhaseMaps`，疊在東部王國的圖塊上；`Yatlas_MapIDToDirectory` 也會把 2532 視為東部王國。玩家位於過去版本時顯示過去的地形，其他情況顯示現在的地形。
+- 共用 uiMapID 的兩個時間：正式版希利蘇斯的兩個時間都是 uiMapID 81，現在的地形另存於 MapID 1817（Silithus: The Wound，`ParentMapID` 1，25 張圖塊）。`phase_maps` 的第三個值是過去的地圖美術 ID（`UiMapXMapArt.db2`：86 是過去、962 是現在），寫成 `Yatlas_PhaseMaps` 的 `art`；玩家在當地且 `C_Map.GetMapArtID(81)` 是 86 時才顯示過去的地形。
+- 只存在於過去的城鎮：`tools/flavors.py` 的 `past_towns` 會在 `Yatlas_towns2` 項目加上第 5～8 欄（第 8 欄是 1），例如銅鬚營地（Bronzebeard Encampment）。玩家不在過去的時間時，`Yatlas_TownName` 傳回 nil，Yatlas 地圖和世界地圖都不顯示。
 
 | 用戶端 | 城鎮 | 主城 |
 |---|---|---|

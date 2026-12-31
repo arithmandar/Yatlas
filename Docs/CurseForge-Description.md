@@ -51,7 +51,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Points of interest:**
   - Towns and landmarks, read live from the game
   - Dungeon and raid entrances for every supported client
-  - Smaller settlements and flight-path towns. In the Blasted Lands (Retail), Okril'lon Hold is shown as Dreadmaul Hold while you are in the past version of the zone (new in v2.2.0)
+  - Smaller settlements and flight-path towns. In the Blasted Lands (Retail), Okril'lon Hold is shown as Dreadmaul Hold while you are in the past version of the zone, and Bronzebeard Encampment in Silithus only appears in the past (new in v2.2.0)
   - Flight paths for your faction, with undiscovered ones dimmed
   - Delve entrances (Retail), including today's bountiful delves
   - Skyriding race start points (Retail)
@@ -59,7 +59,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Minimap terrain on the world map** (new in v2.0.0, all supported clients):
   - On zone maps, the minimap terrain is drawn over the illustrated map art, whether you have explored the area or not. Quest areas, flight paths and other map icons stay on top.
   - World and continent maps, dungeons and multi-floor maps keep the original art.
-  - **Timelines** (Retail, new in v2.2.0): Tirisfal Glades shows the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
+  - **Timelines** (Retail, new in v2.2.0): Tirisfal Glades and Silithus show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
   - **Towns** (new in v2.1.0): the towns and capitals of the Yatlas map appear on top of the terrain, as house icons with the name in a tooltip (default), as outlined names, or not at all.
   - **Open sea** (new in v2.1.0): where the game has no minimap tiles, Yatlas fills the gaps with the sea colour of the surrounding tiles, so coastlines no longer end in illustrated sea.
   - **Yatlas world map button:** left-click turns the terrain on or off, right-click opens the Yatlas options. The button lines up with the other world map buttons (Krowi_WorldMapButtons) and can be hidden in the options.

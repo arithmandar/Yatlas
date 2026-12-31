@@ -10,7 +10,7 @@ teleports: tools/data/areatrigger_teleport_<name>.csv (which AreaTrigger enters 
 corpse: tools/data/map_corpse_<build>.csv fallback for instances without a trigger
         ('self' = the flavour's own Map.db2 Corpse_0/Corpse_1 columns)
 journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance source
-retired_towns: names of the hand picked town list that no longer exist in this client's world
+renamed_towns: {name in the hand picked town list: AreaTable ID of its new name in this client}
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -132,6 +132,6 @@ FLAVORS = {
             (974, 407, 'Darkmoon Island'),
         ],
         journal=True, corpse='self',
-        retired_towns={'Dreadmaul Hold'},   # Blasted Lands; the area is still in AreaTable
+        renamed_towns={'Dreadmaul Hold': 7026},   # Okril'lon Hold (Blasted Lands); the old area is still in AreaTable
     ),
 }

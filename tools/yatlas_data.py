@@ -123,7 +123,7 @@ TOWN_MOVED = {
 }
 
 
-def towns_block(Area, mapids, log, cities=(), gone=()):
+def towns_block(Area, mapids, log, cities=(), renamed={}):
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -148,7 +148,6 @@ def towns_block(Area, mapids, log, cities=(), gone=()):
         m = re.match(r'(\s*)\{"([^"]+)",(\s*-?[\d.]+),(\s*-?[\d.]+)\}(.*)$', line)
         if m and cur in TOWN_CONTINENT:
             ind, name, y, x, tail = m.groups()
-            if name in gone: continue           # still in AreaTable, but not in the game (flavors.py)
             if name in TOWN_MOVED:              # keep the column spacing, replace the numbers
                 y, x = (re.sub(r'-?[\d.]+$', str(v), s) for s, v in zip((y, x), TOWN_MOVED[name]))
             cands = idx.get((TOWN_CONTINENT[cur], norm(name)), [])
@@ -157,6 +156,8 @@ def towns_block(Area, mapids, log, cities=(), gone=()):
             aid = int(cands[0]['ID']) if cands else None
             if aid is None and name in TOWN_RENAMED and TOWN_RENAMED[name] in Area:
                 aid = TOWN_RENAMED[name]
+            if name in renamed:                 # the place has a new name in this client (flavors.py)
+                aid = renamed[name]; name = Area[aid]['AreaName_lang']
             if aid is None:
                 missing.append(name); continue       # no longer in this client
             if any(c == TOWN_CONTINENT[cur] and math.hypot(cy - float(y), cx - float(x)) < 80
@@ -494,7 +495,7 @@ def generate(name, cfg, log=sys.stdout):
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
     cities_lua, cities_pos = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
-    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('retired_towns', ())))
+    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('renamed_towns', {})))
 
     # ------------------------------------------------ towns and capitals
     w2(cities_lua)

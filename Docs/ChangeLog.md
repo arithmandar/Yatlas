@@ -1,6 +1,6 @@
 # Yatlas ChangeLog
 
-### v3.1.0 (unreleased)
+### v3.1.0 (Jan. 01, 2027)
 
 **Towns**
 

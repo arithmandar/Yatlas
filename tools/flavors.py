@@ -10,7 +10,9 @@ teleports: tools/data/areatrigger_teleport_<name>.csv (which AreaTrigger enters 
 corpse: tools/data/map_corpse_<build>.csv fallback for instances without a trigger
         ('self' = the flavour's own Map.db2 Corpse_0/Corpse_1 columns)
 journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance source
-renamed_towns: {name in the hand picked town list: AreaTable ID of its new name in this client}
+renamed_towns: {name in the hand picked town list: (AreaTable ID of its new name in this client,
+                uiMapID of its zone, C_Map.GetMapArtID of that zone in the past)}
+                the zone has two timelines (Zidormi); Yatlas_TownName picks the name in game
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -132,6 +134,7 @@ FLAVORS = {
             (974, 407, 'Darkmoon Island'),
         ],
         journal=True, corpse='self',
-        renamed_towns={'Dreadmaul Hold': 7026},   # Okril'lon Hold (Blasted Lands); the old area is still in AreaTable
+        # Okril'lon Hold; map art of the Blasted Lands (UiMapXMapArt.db2): 18 = past, 628 = present
+        renamed_towns={'Dreadmaul Hold': (7026, 17, 18)},
     ),
 }

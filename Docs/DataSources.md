@@ -68,6 +68,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 名稱：`AreaPOI.AreaID` 是所在地區而不是城鎮本身，所以用名稱比對 `AreaTable` 取得 ID，在遊戲中以 `C_Map.GetAreaInfo` 換成在地化名稱。比對不到的保留英文名稱。
 - 圖示：城鎮用 `poi-town`，主城用 `poi-majorcity`，四個用戶端都有這兩個 atlas。正式版的主城在 `AreaPOI.Icon` 中是陣營圖示（POIIcons 46～49，聯盟 46、部落 48），和遊戲世界地圖一樣以 `C_Minimap.GetPOITextureCoords` 繪製陣營圖示。
 - 去重：`Yatlas_towns2` 中與 `Yatlas_cities` 相距 80 碼以內的項目會在產生時移除。執行時 `Yatlas_LoadLandmarks` 會略過 `Yatlas_cities` 已有的 AreaPOI ID。
+- 兩個時間的地名：正式版詛咒之地的 `Yatlas_towns2` 項目多了第 5～7 欄（舊的 AreaTable ID、uiMapID、過去的地圖美術 ID），來自 `tools/flavors.py` 的 `renamed_towns`。`C_Map.GetMapArtID(17)` 在當地傳回 628 是現在、18 是過去；在其他地圖也可能傳回 18，所以 `Yatlas_TownName` 只在玩家位於該區域時採用，否則顯示現在的名稱。
 
 | 用戶端 | 城鎮 | 主城 |
 |---|---|---|

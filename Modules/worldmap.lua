@@ -466,8 +466,8 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
         end
     end
     for _, v in ipairs(Yatlas_towns2 and Yatlas_towns2[dir] or {}) do
-        -- {name, worldY, worldX, AreaTableID}
-        add(v[1], v[2], v[3], false)
+        -- {name, worldY, worldX, AreaTableID, ...}
+        add(Yatlas_TownName(v), v[2], v[3], false)
     end
 
     while(townpins[i]) do

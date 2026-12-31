@@ -5,7 +5,7 @@
 - Options: the Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays and opens as before; both show the same settings and stay in sync
 - Options window: "Zoom to Player on Show", transparency and icon size are refreshed every time the window opens
 - Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west
-- Dreadmaul Hold (Blasted Lands) is now shown on Classic Era, Burning Crusade Classic and WoW Forever, and on Retail under its new name Okril'lon Hold; a typo had placed it far outside the map. Mists of Pandaria Classic already showed it, so only the unused wrong entry is removed there
+- Dreadmaul Hold (Blasted Lands) is now shown on Classic Era, Burning Crusade Classic and WoW Forever, and on Retail under its new name Okril'lon Hold, or as Dreadmaul Hold while you are in the past version of the Blasted Lands (Zidormi); a typo had placed it far outside the map. Mists of Pandaria Classic already showed it, so only the unused wrong entry is removed there
 
 ### v2.1.0 (Dec. 17, 2026)
 

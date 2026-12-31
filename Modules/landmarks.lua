@@ -92,7 +92,39 @@ function set.getpoints(name, map)
         for h,v in ipairs(Yatlas_towns2[map]) do
             local x,y = Yatlas_Big2Mini_Coord(v[2],v[3])
 
-            YAPoints_AddPoint(nil, "landmarks", v[1], x, y, kindopt.towns, landmarkalttown)
+            YAPoints_AddPoint(nil, "landmarks", Yatlas_TownName(v), x, y, kindopt.towns, landmarkalttown)
+        end
+    end
+end
+
+-- Changing the timeline is not tied to an event we can rely on: while a map is shown, look once a
+-- second whether a town got its other name, and rebuild the points if so.
+local timetowns        -- towns with two names, collected on first use
+local wasinpast = {}
+local elapsed = 0
+function set.OnUpdate(name, frame, ela)
+    elapsed = elapsed + (ela or 0)
+    if(elapsed < 1) then
+        return
+    end
+    elapsed = 0
+
+    if(timetowns == nil) then
+        timetowns = {}
+        for _, towns in pairs(Yatlas_towns2) do
+            for _, v in ipairs(towns) do
+                if(v[5]) then
+                    table.insert(timetowns, v)
+                end
+            end
+        end
+    end
+
+    for _, v in ipairs(timetowns) do
+        local past = Yatlas_TownInPast(v)
+        if(past ~= (wasinpast[v] or false)) then
+            wasinpast[v] = past
+            YAPoints_RequestUpdate()
         end
     end
 end

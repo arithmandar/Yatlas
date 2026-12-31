@@ -102,6 +102,43 @@ function Yatlas_MapIDToDirectory(mapid)
 end
 
 -- ---------------------------------------------------------------------------
+-- Towns with another name in the past (zones with two timelines, switched by Zidormi)
+-- ---------------------------------------------------------------------------
+
+-- is the player on this ui map or on one of its sub maps?
+local function playerinzone(uimap)
+    local id = C_Map.GetBestMapForUnit("player")
+    for _ = 1, 5 do
+        if(id == nil or id == 0) then
+            return false
+        elseif(id == uimap) then
+            return true
+        end
+        local info = C_Map.GetMapInfo(id)
+        id = info and info.parentMapID
+    end
+    return false
+end
+
+-- v = entry of Yatlas_towns2: {name, worldY, worldX, AreaTableID [, AreaTableID in the past, uiMapID,
+-- map art in the past]}. The map art tells the timeline only inside the zone: elsewhere the client
+-- can return the art of the past whatever the timeline is, so the present is used there.
+function Yatlas_TownInPast(v)
+    return v[5] ~= nil and C_Map ~= nil and C_Map.GetMapArtID ~= nil
+        and playerinzone(v[6]) and C_Map.GetMapArtID(v[6]) == v[7]
+end
+
+function Yatlas_TownName(v)
+    if(Yatlas_TownInPast(v)) then
+        local name = C_Map.GetAreaInfo(v[5])
+        if(name and name ~= "") then
+            return name
+        end
+    end
+    return v[1]
+end
+
+-- ---------------------------------------------------------------------------
 -- Unit positions
 -- ---------------------------------------------------------------------------
 

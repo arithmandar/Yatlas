@@ -157,7 +157,10 @@ def towns_block(Area, mapids, log, cities=(), renamed={}):
             if aid is None and name in TOWN_RENAMED and TOWN_RENAMED[name] in Area:
                 aid = TOWN_RENAMED[name]
             if name in renamed:                 # the place has a new name in this client (flavors.py)
-                aid = renamed[name]; name = Area[aid]['AreaName_lang']
+                new, uimap, art = renamed[name]
+                name = Area[new]['AreaName_lang']
+                # 5th - 7th field: old AreaTable ID, uiMapID of the zone, its map art in the past
+                aid = f'{new}, {aid}, {uimap}, {art}' if aid else new
             if aid is None:
                 missing.append(name); continue       # no longer in this client
             if any(c == TOWN_CONTINENT[cur] and math.hypot(cy - float(y), cx - float(x)) < 80

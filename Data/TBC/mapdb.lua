@@ -2568,6 +2568,23 @@ Yatlas_mapdb1 = {
 	},
 };
 
+-- [uiMapID] = continents of the world map (UiMap.db2 Type 2) as layers of tile maps, drawn in this order:
+-- {Directory, first column, first row, last column, last row (tile coordinates, UiMapAssignment.db2),
+--  left, top, right, bottom (where that rectangle is on the map, 0-1)}
+Yatlas_ContinentMaps = {
+	[1414] = { -- Kalimdor
+		{"Kalimdor", 0.0001, 8.0002, 68.9998, 53.9999, 0, 0, 1, 1},
+		{"Expansion01", 47.0000, 31.0000, 62.0000, 45.0000, 0.202898, 0.08, 0.42029, 0.39},
+	},
+	[1415] = { -- Eastern Kingdoms
+		{"Azeroth", -2.0724, 11.0444, 74.3173, 61.9500, 0, 0, 1, 1},
+		{"Expansion01", 42.0000, 2.0000, 47.6900, 21.0000, 0.51898, -0.0892701, 0.594544, 0.28397},
+	},
+	[1945] = { -- Outland
+		{"Expansion01", 7.6324, 21.0850, 40.3776, 42.9150, 0, 0, 1, 1},
+	},
+};
+
 -- Data from AreaTable.db2 (areas of the maps above)
 -- enUS names; localized at load time through C_Map.GetAreaInfo() (see Data/Localize.lua)
 Yatlas_areadb = 

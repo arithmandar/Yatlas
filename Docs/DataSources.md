@@ -1,6 +1,6 @@
 # Yatlas 資料來源與 API 檢視
 
-更新日期：2026-12-31（v2.2.0 開發中）
+更新日期：2026-12-31（v3.0.0）
 
 ## 零、多用戶端架構（v1.0.0 起）
 
@@ -72,6 +72,8 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 兩個時間的地名：正式版詛咒之地的 `Yatlas_towns2` 項目多了第 5～7 欄（舊的 AreaTable ID、uiMapID、過去的地圖美術 ID），來自 `tools/flavors.py` 的 `renamed_towns`。`C_Map.GetMapArtID(17)` 在當地傳回 628 是現在、18 是過去；在其他地圖也可能傳回 18，所以 `Yatlas_TownName` 只在玩家位於該區域時採用，否則顯示現在的名稱。
 - 兩個時間的地圖：正式版提里法斯林地的現在版本是獨立的地圖（uiMapID 2070、MapID 2532），座標和過去版本（uiMapID 18、MapID 0）相同。`tools/flavors.py` 的 `phase_maps` 會把 2532 的 25 張圖塊寫入 `Yatlas_PhaseMaps`，疊在東部王國的圖塊上；`Yatlas_MapIDToDirectory` 也會把 2532 視為東部王國。玩家位於過去版本時顯示過去的地形，其他情況顯示現在的地形。
 - 共用 uiMapID 的兩個時間：正式版希利蘇斯的兩個時間都是 uiMapID 81，現在的地形另存於 MapID 1817（Silithus: The Wound，`ParentMapID` 1，25 張圖塊）。`phase_maps` 的第三個值是過去的地圖美術 ID（`UiMapXMapArt.db2`：86 是過去、962 是現在），寫成 `Yatlas_PhaseMaps` 的 `art`；玩家在當地且 `C_Map.GetMapArtID(81)` 是 86 時才顯示過去的地形。塵泥沼澤的做法相同：uiMapID 70，現在的塞拉摩廢墟在 MapID 1019（Ruins of Theramore，4 張圖塊），地圖美術 ID 75 是過去、498 是現在。黑海岸也相同：uiMapID 62，地圖美術 ID 67 是過去、1176 是現在，現在的地形採用 MapID 2131（8.1 Darkshore Outdoor Final Phase，89 張圖塊）；1918（Kalimdor Darkshore Phase）的洛達內爾仍完好，也沒有南部的圖塊，所以不採用。東部王國的阿拉希高地（uiMapID 14，美術 ID 15 是過去、1137 是現在，MapID 1945，30 張圖塊）和詛咒之地（uiMapID 17，美術 ID 18 是過去、628 是現在，MapID 1190，16 張圖塊）也相同。同一塊大陸有多個這類區域時，`Yatlas_GetPhaseTiles` 會各自判斷再合併圖塊。
+- 世界地圖的大陸：`Yatlas_ContinentMaps` 由 `UiMap`（Type 2、System 0）和 `UiMapAssignment` 產生，每張大陸地圖列出要疊的圖塊地圖、圖塊座標範圍，以及它在地圖上的位置（0～1）。第一層是 OrderIndex 0 且佔滿整張地圖的 MapID；其他 MapID 另成一層，例如卡林多上的藍謎島（Expansion01）、正式版東部王國上的托巴拉德，以及潘達利亞上的雷王島。卡茲阿爾加（2274）的地表與地底並列在同一張插圖上，沒有佔滿整張地圖的對應，所以不收錄。正式版東部王國的圖塊已包含新的奎爾薩拉斯，因此用 `tools/flavors.py` 的 `continent_skip` 略過 Expansion01。Anniversary 和 MoP Classic 的奎爾薩拉斯、托巴拉德與雷王島，周圍的空白或深色圖塊會蓋住大陸，所以用 `continent_crop` 只保留陸地附近的圖塊。
+- 海色：`tools/worldmap_sea_colors.py` 依各版本的 build 下載圖塊量測。卡林多與東部王國在 Forever 是 (5, 6, 6)，其他版本都是 (0, 29, 40)；wago.tools 的下載網址不加 `version` 會取得最新的 build，不一定是要量的版本。
 - 只存在於過去的城鎮：`tools/flavors.py` 的 `past_towns` 會在 `Yatlas_towns2` 項目加上第 5～8 欄（第 8 欄是 1），例如銅鬚營地（Bronzebeard Encampment）。玩家不在過去的時間時，`Yatlas_TownName` 傳回 nil，Yatlas 地圖和世界地圖都不顯示。
 
 | 用戶端 | 城鎮 | 主城 |

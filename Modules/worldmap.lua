@@ -1,11 +1,16 @@
 -- Minimap terrain on the Blizzard world map (every client Yatlas has map data for: Classic Era,
 -- TBC Anniversary, Mists Classic, WoW Forever and Retail, all use the MapCanvas world map).
 --
--- The minimap tiles of the zone shown in WorldMapFrame are drawn over the hand drawn map art,
--- whether the area is explored or not. Only zone maps (Enum.UIMapType.Zone) that are not part of
--- a map group (multi-floor maps), have world coordinates and have minimap tiles in Yatlas_mapdb1
--- are covered. Every other map (world, continents, dungeons, micro and orphan maps) keeps the
+-- The minimap tiles of the zone or continent shown in WorldMapFrame are drawn over the hand drawn
+-- map art, whether the area is explored or not. Covered are zone maps (Enum.UIMapType.Zone) that
+-- are not part of a map group (multi-floor maps), have world coordinates and have minimap tiles in
+-- Yatlas_mapdb1, and the continents of Yatlas_ContinentMaps. Every other map (world, dungeons,
+-- micro and orphan maps, and Khaz Algar, whose map shows two levels side by side) keeps the
 -- Blizzard art.
+--
+-- A continent takes 400 to 1400 tiles (130 KB each, 34 KB on Era, TBC and Mists) where a zone
+-- takes a few dozen. The client loads them in the background; they are released when the map
+-- closes or changes.
 --
 -- The tiles sit on a plain frame on the map canvas (WorldMapFrame:GetCanvas()), at the frame
 -- level the pin frame levels manager reserves for the exploration overlays, plus their range,
@@ -23,16 +28,18 @@ end
 
 local TILE = YATLAS_MINI2BIG_X
 -- Open sea: the minimap tiles have no file where the WDT has no ADT. The tiles next to these
--- holes end in a flat sea colour of their continent, so a plain colour fills the holes without
--- seams instead of letting the hand drawn sea of the Blizzard map show through.
+-- holes end in a flat sea colour of their continent, so a plain colour behind the tiles
+-- fills the holes without seams instead of letting the hand drawn sea of the Blizzard map show through.
 -- The colours (RGB 0-255) are the median of the 4 pixel strips facing the holes, measured on up
--- to 8 tiles per continent of each client (wago.tools, Dec. 2026). Continents without one flat
--- colour (80% of the strips within 6 steps of the median) are left out and keep the Blizzard
--- art: Outland (half void, half sea), Argus, 2601 (Khaz Algar underground) and Retail's
--- Eastern Kingdoms (two sea colours, the Cataclysm and the newer zones).
+-- to 8 tiles per continent of each client (30 for Azeroth and Kalimdor; wago.tools, Dec. 2026,
+-- tools/worldmap_sea_colors.py). Continents without one flat colour (80% of the strips within 6
+-- steps of the median) are left out and keep the Blizzard art: Argus and 2601 (Khaz Algar
+-- underground). The tile map of Outland (Expansion01) also has Azuremyst Isle and Quel'Thalas, east
+-- of the empty tile column 39: the void around Outland is black, those two keep the Blizzard art.
 local SEA_COLORS = {
-    ["Azeroth"]             = {5, 6, 6},
-    ["Kalimdor"]            = {5, 6, 6},
+    ["Azeroth"]             = {0, 29, 40},
+    ["Kalimdor"]            = {0, 29, 40},
+    ["Expansion01"]         = {0, 0, 0},        -- Outland only, see OUTLAND_END
     ["Northrend"]           = {29, 58, 90},
     ["Deephome"]            = {109, 112, 109},  -- Deepholm: the rock around the map
     ["TolBarad"]            = {0, 0, 13},
@@ -58,12 +65,24 @@ local SEA_COLORS = {
     ["2771"]                = {0, 0, 0},
     ["2991"]                = {0, 0, 0},        -- Forever: Zephras Isle
 }
-if(YATLAS_CLIENT.isRetail) then
-    SEA_COLORS["Azeroth"] = nil
+if(YATLAS_CLIENT.isForever) then
+    -- Forever has darker tiles of the old continents
+    SEA_COLORS["Azeroth"] = {5, 6, 6}
+    SEA_COLORS["Kalimdor"] = {5, 6, 6}
+elseif(YATLAS_CLIENT.isMists) then
+    SEA_COLORS["Deephome"] = {240, 244, 240}
+    SEA_COLORS["DarkmoonFaire"] = {53, 74, 64}
 end
 
--- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill
-function Yatlas_WorldMapSeaColor(dir)
+-- tile columns of Expansion01 west of this one are Outland
+local OUTLAND_END = 40
+
+-- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill; col0, col1 = the tile
+-- columns shown
+function Yatlas_WorldMapSeaColor(dir, col0, col1)
+    if(dir == "Expansion01" and not (col0 and (col0 + col1) / 2 < OUTLAND_END)) then
+        return nil
+    end
     local c = YATLAS_WORLDMAP_SEAFILL and SEA_COLORS[dir]
     if(c) then
         return c[1] / 255, c[2] / 255, c[3] / 255
@@ -81,6 +100,9 @@ function Yatlas_WorldMapTerrainEnabled()
     return YatlasOptions == nil or YatlasOptions.WorldMapTerrain ~= false
 end
 
+-- the parts of a map to draw are layers {dir, col0, row0, col1, row1, x0, y0, x1, y1, phase = tiles}:
+-- the tile rectangle of a Yatlas map directory and where it is on the map (0-1), later ones on top
+
 -- world position of a normalized map position as Yatlas tile coordinates (column, row)
 local function tilepos(uimap, x, y)
     local instance, world = C_Map.GetWorldPosFromMapPos(uimap, CreateVector2D(x, y))
@@ -93,9 +115,27 @@ local function tilepos(uimap, x, y)
     return instance, col, row
 end
 
--- Yatlas map directory and the tile rectangle {col0, row0, col1, row1} of a ui map,
--- nil when the map is not covered
-local function maprect(uimap)
+-- a continent; some show land of another tile map (Azuremyst Isle, Tol Barad), a layer of its own
+local function continentlayers(uimap)
+    local layers = {}
+    for i, v in ipairs(Yatlas_ContinentMaps[uimap]) do
+        local dir, col0, row0, col1, row1, x0, y0, x1, y1 = unpack(v)
+        -- the part inside the map
+        local tw, th = (x1 - x0) / (col1 - col0), (y1 - y0) / (row1 - row0)
+        if(x0 < 0) then col0, x0 = col0 - x0 / tw, 0 end
+        if(y0 < 0) then row0, y0 = row0 - y0 / th, 0 end
+        if(x1 > 1) then col1, x1 = col1 - (x1 - 1) / tw, 1 end
+        if(y1 > 1) then row1, y1 = row1 - (y1 - 1) / th, 1 end
+        layers[i] = {dir, col0, row0, col1, row1, x0, y0, x1, y1, phase = Yatlas_GetPhaseTiles(dir)}
+    end
+    return layers
+end
+
+-- the layers of a ui map and whether it is a continent, nil when the map is not covered
+local function maplayers(uimap)
+    if(uimap and Yatlas_ContinentMaps[uimap]) then
+        return continentlayers(uimap), true
+    end
     if(uimap == nil or not (C_Map and C_Map.GetMapInfo and C_Map.GetWorldPosFromMapPos)) then
         return nil
     end
@@ -124,7 +164,8 @@ local function maprect(uimap)
     -- the present version of a zone with two timelines has tiles of its own: it is either another
     -- ui map (the map shown decides) or the same one (the timeline of the player decides)
     local phase = Yatlas_PhaseMaps[inst0]
-    return dir, col0, row0, col1, row1, phase and phase.tiles or Yatlas_GetPhaseTiles(dir, true)
+    return {{dir, col0, row0, col1, row1, 0, 0, 1, 1,
+             phase = phase and phase.tiles or Yatlas_GetPhaseTiles(dir, true)}}, false
 end
 
 local function gettexture(i)
@@ -141,27 +182,65 @@ local function gettexture(i)
     return tex
 end
 
-local function hidefrom(i)
+-- hide the unused tiles and drop their textures, a continent holds more than 100 MB
+local function releasefrom(i)
     while(textures[i]) do
         textures[i]:Hide()
+        textures[i]:SetTexture(nil)
         i = i + 1
     end
 end
 
+-- draws a layer, returns the index of the next free tile texture
+local function drawlayer(layer, level, i, width, height)
+    local dir, col0, row0, col1, row1, left, top, right, bottom = unpack(layer)
+    local tiles, phasetiles = Yatlas_mapdb1[dir], layer.phase
+    local tw, th = width * (right - left) / (col1 - col0), height * (bottom - top) / (row1 - row0)
+
+    for col = math.floor(col0), math.ceil(col1) - 1 do
+        -- the part of this tile column inside the map: x0..x1 in tile coordinates
+        local x0, x1 = math.max(col, col0), math.min(col + 1, col1)
+        for row = math.floor(row0), math.ceil(row1) - 1 do
+            local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
+            local key = format("%.2dx%.2d", col, row)
+            local tile = phasetiles and phasetiles[key] or tiles[key]
+            -- no tile (open sea): the sea fill or the Blizzard art shows through
+            if(tile and x1 > x0 and y1 > y0) then
+                local tex = gettexture(i)
+                if(type(tile) == "number") then
+                    tex:SetTexture(tile, "CLAMP", "CLAMP")
+                else
+                    tex:SetTexture(YATLAS_MINIMAP_PATH..dir.."\\"..tile[1])
+                end
+                tex:SetDrawLayer("BACKGROUND", level)
+                tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
+                tex:ClearAllPoints()
+                tex:SetPoint("TOPLEFT", overlay, "TOPLEFT",
+                             width * left + (x0 - col0) * tw, -(height * top + (y0 - row0) * th))
+                tex:SetSize((x1 - x0) * tw, (y1 - y0) * th)
+                tex:Show()
+                i = i + 1
+            end
+        end
+    end
+    return i
+end
+
 local function refresh()
-    if(overlay == nil) then
+    -- a closed map is drawn when it opens (OnShow)
+    if(overlay == nil or not WorldMapFrame:IsShown()) then
         return
     end
 
     local map = WorldMapFrame
     local canvas = map:GetCanvas()
-    local dir, col0, row0, col1, row1, phasetiles
+    local layers, continent
     if(Yatlas_WorldMapTerrainEnabled()) then
-        dir, col0, row0, col1, row1, phasetiles = maprect(map:GetMapID())
+        layers, continent = maplayers(map:GetMapID())
     end
     local width, height = canvas:GetWidth(), canvas:GetHeight()
 
-    if(dir == nil or not (width and width > 0 and height and height > 0)) then
+    if(layers == nil or not (width and width > 0 and height and height > 0)) then
         overlay:Hide()
         refreshtowns()
         return
@@ -175,46 +254,23 @@ local function refresh()
         overlay:SetFrameLevel(level)
     end
 
-    local tiles = Yatlas_mapdb1[dir]
-    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(dir)
-    local tw, th = width / (col1 - col0), height / (row1 - row0)
     local i = 1
-
-    for col = math.floor(col0), math.ceil(col1) - 1 do
-        -- the part of this tile column inside the map: x0..x1 in tile coordinates
-        local x0, x1 = math.max(col, col0), math.min(col + 1, col1)
-        for row = math.floor(row0), math.ceil(row1) - 1 do
-            local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
-            local key = format("%.2dx%.2d", col, row)
-            local tile = phasetiles and phasetiles[key] or tiles[key]
-            if(x1 > x0 and y1 > y0 and (tile or seaR)) then
-                local tex = gettexture(i)
-                if(tile == nil) then
-                    tex:SetColorTexture(seaR, seaG, seaB, 1)
-                elseif(type(tile) == "number") then
-                    tex:SetTexture(tile, "CLAMP", "CLAMP")
-                else
-                    tex:SetTexture(YATLAS_MINIMAP_PATH..dir.."\\"..tile[1])
-                end
-                if(tile) then
-                    tex:SetTexCoord(x0 - col, x1 - col, y0 - row, y1 - row)
-                else
-                    tex:SetTexCoord(0, 1, 0, 1)
-                end
-                tex:ClearAllPoints()
-                tex:SetPoint("TOPLEFT", overlay, "TOPLEFT", (x0 - col0) * tw, -(y0 - row0) * th)
-                tex:SetSize((x1 - x0) * tw, (y1 - y0) * th)
-                tex:Show()
-                i = i + 1
-            end
-            -- no tile (open sea) and no sea fill: the Blizzard art shows through
-        end
+    for level, layer in ipairs(layers) do
+        i = drawlayer(layer, level, i, width, height)
     end
+    releasefrom(i)
 
-    hidefrom(i)
+    -- one colour behind all the tiles
+    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(layers[1][1], layers[1][2], layers[1][4])
+    if(seaR) then
+        overlay.sea:SetColorTexture(seaR, seaG, seaB, 1)
+    end
+    overlay.sea:SetShown(seaR ~= nil)
     overlay:SetShown(i > 1)
 
-    if(i > 1) then
+    -- no towns on continents, there are too many
+    if(i > 1 and not continent) then
+        local dir, col0, row0, col1, row1 = unpack(layers[1])
         refreshtowns(map:GetMapID(), dir, col0, row0, col1, row1, width, height)
     else
         refreshtowns()
@@ -222,9 +278,7 @@ local function refresh()
 end
 
 function Yatlas_WorldMapTerrainRefresh()
-    if(overlay and WorldMapFrame:IsShown()) then
-        refresh()
-    end
+    refresh()
 end
 
 function Yatlas_SetWorldMapTerrainEnabled(on)
@@ -246,6 +300,10 @@ local function setup()
     overlay:SetAllPoints(canvas)
     overlay:EnableMouse(false)
     overlay:Hide()
+    overlay.sea = overlay:CreateTexture(nil, "BACKGROUND", nil, -8)
+    overlay.sea:SetAllPoints(overlay)
+    -- also when the world map closes; OnShow (below) draws them again
+    overlay:SetScript("OnHide", function() releasefrom(1) end)
 
     -- OnMapChanged: every map change, also when the map opens. OnCanvasSizeChanged: the canvas is
     -- resized for the new map art and when the map is maximized / minimized.
@@ -503,7 +561,7 @@ function ButtonMixin:Refresh()
     local on = Yatlas_WorldMapTerrainEnabled()
     self.Icon:SetDesaturated(not on)
     -- dimmed on maps that keep the Blizzard art
-    self.Icon:SetAlpha((on and maprect(WorldMapFrame:GetMapID())) and 1 or 0.6)
+    self.Icon:SetAlpha((on and maplayers(WorldMapFrame:GetMapID())) and 1 or 0.6)
 end
 
 function ButtonMixin:OnClick(button)
@@ -529,7 +587,7 @@ function ButtonMixin:OnEnter()
     else
         GameTooltip:AddLine(YATLAS_OPTIONS_WORLDMAPTERRAIN, 0.5, 0.5, 0.5)
     end
-    if(not maprect(WorldMapFrame:GetMapID())) then
+    if(not maplayers(WorldMapFrame:GetMapID())) then
         GameTooltip:AddLine(YATLAS_OPTIONS_WORLDMAPTERRAIN_TIP, 1, 0.82, 0, true)
     end
     GameTooltip:AddLine(YATLAS_WORLDMAPBUTTON_TOOLTIP_LEFT, 1, 1, 1)

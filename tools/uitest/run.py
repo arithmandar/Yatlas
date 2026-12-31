@@ -234,12 +234,12 @@ def run(label, pid, build, toc, actions=True):
                 w:Hide(); MOCK.closeSettings("Yatlas"); assert(not p:IsVisible())
             '''),
             ('zone change', 'MOCK.fire("ZONE_CHANGED_NEW_AREA"); MOCK.tick(2)'),
-            # minimap tiles on the Blizzard world map (every client), zone maps only, cropped to the map edges
+            # minimap tiles on the Blizzard world map (every client), zone map cropped to the map edges
             ('world map terrain', 'if YATLAS_WORLDMAP_TERRAIN then '
                                   'local o = YatlasWorldMapTerrain; assert(o, "no world map overlay"); '
                                   'WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
                                   'assert(o:IsShown() and o._level == 2003, "overlay hidden or wrong level"); '
-                                  'local n, w, h = 0, 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; w = w + r._w; h = h + r._h end end; '
+                                  'local n, w, h = 0, 0, 0; for _,r in ipairs(o._children) do if r ~= o.sea and r._shown then n = n + 1; w = w + r._w; h = h + r._h end end; '
                                   'assert(n == 30 and math.abs(w - 1002 * 5) < 0.01 and math.abs(h - 668 * 6) < 0.01, "tiles "..n.." width "..w.." height "..h); '
                                   'WorldMapFrame:SetMapID(1430); assert(not o:IsShown(), "dungeon map covered"); '
                                   'WorldMapFrame:SetMapID(1431); assert(not o:IsShown(), "multi-floor map covered"); '
@@ -278,11 +278,42 @@ def run(label, pid, build, toc, actions=True):
                                    'local key = format("%.2dx%.2d", math.floor(col), math.floor(row)); local saved = Yatlas_mapdb1[dir][key]; '
                                    'assert(saved, "no tile at "..key); Yatlas_mapdb1[dir][key] = nil; '
                                    'local o = YatlasWorldMapTerrain; WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429); '
-                                   'local n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
-                                   'if Yatlas_WorldMapSeaColor(dir) then assert(n == 30 and fill == 1, "sea fill "..n.." "..fill) else assert(n == 29 and fill == 0, "no sea fill "..n.." "..fill) end; '
+                                   'local n = 0; for _,r in ipairs(o._children) do if r ~= o.sea and r._shown then n = n + 1 end end; '
+                                   'assert(n == 29 and o.sea:IsShown() == (Yatlas_WorldMapSeaColor(dir) ~= nil) and (o.sea._color or not o.sea:IsShown()), "sea fill "..n); '
                                    'Yatlas_mapdb1[dir][key] = saved; WorldMapFrame:SetMapID(1415); WorldMapFrame:SetMapID(1429); '
-                                   'n, fill = 0, 0; for _,r in ipairs(o._children) do if r._shown then n = n + 1; if r._color and r._texture == nil then fill = fill + 1 end end end; '
+                                   'n = 0; for _,r in ipairs(o._children) do if r ~= o.sea and r._shown then n = n + 1 end end; '
                                    'assert(n == 30, "tiles back "..n); WorldMapFrame:Hide() end'),
+            # continents: every tile inside the canvas, no towns, button not dimmed, textures released on close
+            ('world map continents', '''
+                local o, count = YatlasWorldMapTerrain, 0
+                local b = LibStub("Krowi_WorldMapButtons-1.4").Buttons[1]
+                WorldMapFrame:Show()
+                for uimap, layers in pairs(Yatlas_ContinentMaps) do
+                    count = count + 1
+                    WorldMapFrame:SetMapID(uimap); b:Refresh()
+                    assert(o:IsShown() and b.Icon._alpha == 1, "continent not covered "..uimap)
+                    assert(not (YatlasWorldMapTowns and YatlasWorldMapTowns:IsShown()), "towns on continent "..uimap)
+                    assert(o.sea:IsShown() == (Yatlas_WorldMapSeaColor(layers[1][1], layers[1][2], layers[1][4]) ~= nil), "sea "..uimap)
+                    if layers[1][1] == "Expansion01" then assert(o.sea:IsShown(), "no void around Outland") end
+                    local n = 0
+                    for _, r in ipairs(o._children) do
+                        if r ~= o.sea and r._shown then
+                            n = n + 1
+                            local p = r._points[1]; local x, y = p[4], -p[5]
+                            assert(r._texture and x > -0.01 and y > -0.01 and x + r._w < 1002.01 and y + r._h < 668.01,
+                                   "tile outside "..uimap.." "..x.." "..y)
+                        end
+                    end
+                    assert(n >= 300, "tiles "..uimap.." "..n)
+                end
+                assert(count >= 2, "no continents")
+                assert(Yatlas_WorldMapSeaColor("Expansion01", 41, 50) == nil, "void around Quel'Thalas")
+                WorldMapFrame:Hide(); o:_run("OnHide")   -- the mock does not hide children
+                for _, r in ipairs(o._children) do assert(r == o.sea or r._texture == nil, "texture kept") end
+                WorldMapFrame:SetMapID(1414)
+                for _, r in ipairs(o._children) do assert(r == o.sea or r._texture == nil, "closed map drawn") end
+                WorldMapFrame:SetMapID(1429); WorldMapFrame:Show(); assert(o:IsShown(), "zone after continent")
+                WorldMapFrame:Hide()'''),
             # towns on the world map zone maps (trial on Forever): names (default), icons or off
             ('world map towns', 'if YATLAS_WORLDMAP_TOWNS then '
                                 'local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY(); '

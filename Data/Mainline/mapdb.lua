@@ -16400,6 +16400,51 @@ Yatlas_PhaseMaps = {
 	},
 };
 
+-- [uiMapID] = continents of the world map (UiMap.db2 Type 2) as layers of tile maps, drawn in this order:
+-- {Directory, first column, first row, last column, last row (tile coordinates, UiMapAssignment.db2),
+--  left, top, right, bottom (where that rectangle is on the map, 0-1)}
+Yatlas_ContinentMaps = {
+	[12] = { -- Kalimdor
+		{"Kalimdor", 0.0001, 8.9202, 68.9997, 54.9199, 0, 0, 1, 1},
+		{"Expansion01", 47.0000, 31.0000, 62.0000, 45.0000, 0.202898, 0.0758, 0.42029, 0.3801},
+	},
+	[13] = { -- Eastern Kingdoms
+		{"Azeroth", -3.5234, 8.8008, 74.5001, 60.8165, 0, 0, 1, 1},
+		{"TolBarad", 27.7000, 31.2000, 32.1000, 37.8000, 0.342584, 0.512142, 0.390251, 0.582857},
+	},
+	[101] = { -- Outland
+		{"Expansion01", 7.6328, 21.0859, 40.3789, 42.9141, 0, 0, 1, 1},
+	},
+	[113] = { -- Northrend
+		{"Northrend", 13.6953, 11.1758, 49.0195, 34.7266, 0, 0, 1, 1},
+	},
+	[424] = { -- Pandaria
+		{"HawaiiMainLand", 15.5884, 19.4766, 44.6796, 38.8707, 0, 0, 1, 1},
+		{"MoguIslandDailyArea", 19.0000, 17.0000, 24.3300, 21.8900, 0.164877, 0.0489921, 0.27902, 0.206074},
+	},
+	[572] = { -- Draenor
+		{"Draenor", 9.0430, 11.0117, 51.6758, 39.4336, 0, 0, 1, 1},
+	},
+	[619] = { -- Broken Isles
+		{"Troll Raid", 7.4373, 18.3835, 42.7589, 41.9313, 0, 0, 1, 1},
+	},
+	[875] = { -- Zandalar
+		{"Zandalar", 15.6328, 23.5039, 41.2617, 40.5898, 0, 0, 1, 1},
+	},
+	[876] = { -- Kul Tiras
+		{"KulTiras", 17.8984, 21.7344, 42.4727, 38.1172, 0, 0, 1, 1},
+	},
+	[1550] = { -- The Shadowlands
+		{"2222", 8.4335, 20.1289, 53.7266, 50.3242, 0, 0, 1, 1},
+	},
+	[1978] = { -- Dragon Isles
+		{"2444", 6.9883, 16.1836, 54.7539, 48.0273, 0, 0, 1, 1},
+	},
+	[2537] = { -- Quel'Thalas
+		{"Azeroth", 32.8281, 8.6015, 61.7656, 27.8945, 0, 0, 1, 1},
+	},
+};
+
 -- Data from AreaTable.db2 (areas of the maps above)
 -- enUS names; localized at load time through C_Map.GetAreaInfo() (see Data/Localize.lua)
 Yatlas_areadb = 

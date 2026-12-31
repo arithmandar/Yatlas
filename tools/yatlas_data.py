@@ -110,6 +110,33 @@ def bounds(a):
     return left, right, top, bottom
 
 
+def continent_layers(UiMap, UiA, mapids, skip, crops):
+    """[(uiMapID, [(MapID, (col0, row0, col1, row1), (x0, y0, x1, y1)), ...])] of the world map continents.
+
+    Only maps whose own assignment (OrderIndex 0) fills the whole map: Khaz Algar shows its surface and its
+    underground as two parts of one painting and has no such assignment."""
+    out = []
+    for uid in sorted(UiMap):
+        if int(UiMap[uid]['Type']) != 2 or int(UiMap[uid]['System']) != 0: continue
+        layers = []
+        for a in sorted((a for a in UiA if int(a['UiMapID']) == uid), key=lambda a: int(a['OrderIndex'])):
+            mid = int(a['MapID'])
+            ui = tuple(float(a[k]) for k in ('UiMin_0', 'UiMin_1', 'UiMax_0', 'UiMax_1'))
+            if not layers and (ui != (0, 0, 1, 1) or mid not in mapids): break
+            if int(a['AreaID']) or int(a['WMOGroupID']) or int(a['WMODoodadPlacementID']): continue
+            if mid not in mapids or mid in skip.get(uid, ()) or mid in [l[0] for l in layers]: continue
+            x0, y0, x1, y1 = (float(a[k]) for k in ('Region_0', 'Region_1', 'Region_3', 'Region_4'))
+            rect = tuple(32 - v * 3 / 1600 for v in (y1, x1, y0, x0))
+            crop = crops.get(uid, {}).get(mid)
+            if crop:                               # keep only these tiles, at the same place on the map
+                ui = tuple(ui[i % 2] + (crop[i] - rect[i % 2]) * (ui[i % 2 + 2] - ui[i % 2]) / (rect[i % 2 + 2] - rect[i % 2])
+                           for i in range(4))
+                rect = crop
+            layers.append((mid, rect, ui))
+        if layers: out.append((uid, layers))
+    return out
+
+
 # ---------------------------------------------------------------- towns (hand picked list of the original Yatlas)
 TOWN_CONTINENT = {'Azeroth': 0, 'Kalimdor': 1, 'Expansion01': 530, 'Northrend': 571, 'HawaiiMainLand': 870}
 # old name -> AreaTable ID, used only when the old name has no exact match in the flavour
@@ -299,6 +326,20 @@ def generate(name, cfg, log=sys.stdout):
             w1('\t\t},\n\t},\n')
             print('  phase map', mid, len(real), 'tiles', file=log)
         w1('};\n\n')
+
+    # ------------------------------------------------ continents of the world map
+    w1('-- [uiMapID] = continents of the world map (UiMap.db2 Type 2) as layers of tile maps, drawn in this order:\n')
+    w1('-- {Directory, first column, first row, last column, last row (tile coordinates, UiMapAssignment.db2),\n')
+    w1('--  left, top, right, bottom (where that rectangle is on the map, 0-1)}\n')
+    w1('Yatlas_ContinentMaps = {\n')
+    for uid, layers in continent_layers(UiMap, UiA, WORLD_IDS, cfg.get('continent_skip', {}),
+                                        cfg.get('continent_crop', {})):
+        w1(f'\t[{uid}] = {{ -- {UiMap[uid]["Name_lang"]}\n')
+        for mid, rect, ui in layers:
+            w1(f'\t\t{{{luastr(Dir[mid])}, {", ".join(f"{v:.4f}" for v in rect)}, {", ".join(f"{v:g}" for v in ui)}}},\n')
+        w1('\t},\n')
+        print('  continent', uid, UiMap[uid]['Name_lang'], [Dir[l[0]] for l in layers], file=log)
+    w1('};\n\n')
 
     # ------------------------------------------------ AreaTable.db2 (only areas of the shown maps)
     w1('-- Data from AreaTable.db2 (areas of the maps above)\n')

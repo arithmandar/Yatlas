@@ -20,6 +20,9 @@ phase_maps: {MapID with the present terrain of a zone: (MapID of the shown map, 
             zones with two timelines whose present terrain is a map of its own with the same coordinates;
             its tiles are written to Yatlas_PhaseMaps and drawn over those of the shown map. The map art
             is needed when both timelines use the same uiMapID
+continent_skip: {uiMapID of a continent: MapIDs of UiMapAssignment.db2 not to draw on it}
+continent_crop: {uiMapID of a continent: {MapID: (first column, first row, last column, last row)}} the tiles of
+                a second tile map to draw on it (tile coordinates), when the rest would cover the continent
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -53,6 +56,8 @@ FLAVORS = {
             # at the entrance (no areatrigger_teleport row because the WotLK version moved)
             (0, 533, -3730.290039, 3133.149902, 'AreaTrigger 4055 (Naxxramas entrance)'),
         ],
+        # Quel'Thalas without the empty tiles around it, they cover the Plaguelands
+        continent_crop={1415: {530: (42, 2, 47.69, 21)}},
     ),
     'Mists': dict(
         build='5.5.4.71317', check='isMists', label='Mists of Pandaria Classic',
@@ -74,6 +79,9 @@ FLAVORS = {
             (0, 1004, 2924.379883, -798.429016, 'approx.: old Scarlet Monastery courtyard (AreaTrigger 45)'),
             (870, 1136, 613.852417, 1230.899292, 'WorldSafeLocs "Garrosh Raid - Exit Target"'),
         ],
+        # Quel'Thalas without the empty tiles around it, they cover the Plaguelands; the Isle of
+        # Thunder with less of its dark sea
+        continent_crop={13: {530: (42, 2, 47.69, 21)}, 424: {1064: (19, 17, 24.33, 21.89)}},
     ),
     'Forever': dict(
         # World of Warcraft: Forever (WOW_PROJECT_CAMELOT = 18): the 1-60 world on the mainline engine
@@ -154,5 +162,9 @@ FLAVORS = {
         phase_maps={2532: (0, (18, 90)), 1945: (0, (14,), 15), 1190: (0, (17,), 18),
                     1817: (1, (81,), 86), 1019: (1, (70,), 75), 2131: (1, (62,), 67)},
         past_towns={'Bronzebeard Encampment': (81, 86)},
+        # the new Quel'Thalas is part of the Eastern Kingdoms tiles, the old one (530) would cover it
+        continent_skip={13: (530,)},
+        # Tol Barad and the Isle of Thunder with less of their dark sea
+        continent_crop={13: {732: (27.7, 31.2, 32.1, 37.8)}, 424: {1064: (19, 17, 24.33, 21.89)}},
     ),
 }

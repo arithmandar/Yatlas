@@ -1286,7 +1286,7 @@ Yatlas_towns2 = {
 		{"Staghelm Point",		  100, -6548, 3426},
 		{"Valor's Rest",			-304, -6430, 3077},
 		{"Southwind Village",	   364, -7196, 2738},
-		{"Bronzebeard Encampment",  1122, -8036, 3427},
+		{"Bronzebeard Encampment",  1122, -8036, 3427, 3427, 81, 86, 1},
 		-- Stonetalon Mountains --   
 		{"Malaka'jin",			  -327, -196, 2539},
 		{"The Talon Den",		   1814, 2409, 468},

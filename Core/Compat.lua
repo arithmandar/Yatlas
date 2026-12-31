@@ -106,7 +106,7 @@ function Yatlas_MapIDToDirectory(mapid)
 end
 
 -- ---------------------------------------------------------------------------
--- Towns with another name in the past (zones with two timelines, switched by Zidormi)
+-- Towns and terrain of the past (zones with two timelines, switched by Zidormi)
 -- ---------------------------------------------------------------------------
 
 -- is the player on this ui map or on one of its sub maps?
@@ -125,32 +125,36 @@ local function playerinzone(uimap)
 end
 
 -- v = entry of Yatlas_towns2: {name, worldY, worldX, AreaTableID [, AreaTableID in the past, uiMapID,
--- map art in the past]}. The map art tells the timeline only inside the zone: elsewhere the client
+-- map art in the past [, 1 = the town only exists in the past]]}. The map art tells the timeline only inside the zone: elsewhere the client
 -- can return the art of the past whatever the timeline is, so the present is used there.
 function Yatlas_TownInPast(v)
     return v[5] ~= nil and C_Map ~= nil and C_Map.GetMapArtID ~= nil
         and playerinzone(v[6]) and C_Map.GetMapArtID(v[6]) == v[7]
 end
 
+-- nil when the town does not exist in the timeline of the player
 function Yatlas_TownName(v)
     if(Yatlas_TownInPast(v)) then
         local name = C_Map.GetAreaInfo(v[5])
         if(name and name ~= "") then
             return name
         end
+    elseif(v[8]) then
+        return nil
     end
     return v[1]
 end
 
 -- The tiles of the present to draw over those of map (Directory), nil while the player is in the
 -- past version of the zone (or when the map has none). Outside the zone the present is shown.
-function Yatlas_GetPhaseTiles(map)
+-- sameuimap: only zones whose timelines share one ui map (phase.art), for the world map
+function Yatlas_GetPhaseTiles(map, sameuimap)
     for id, phase in pairs(Yatlas_PhaseMaps) do
-        if(phase.map == map) then
+        if(phase.map == map and (phase.art or not sameuimap)) then
             local mapid = UnitPosition and select(4, UnitPosition("player"))
             if(mapid ~= id and C_Map and C_Map.GetBestMapForUnit) then
                 for _, uimap in ipairs(phase.past) do
-                    if(playerinzone(uimap)) then
+                    if(playerinzone(uimap) and (phase.art == nil or C_Map.GetMapArtID(uimap) == phase.art)) then
                         return nil
                     end
                 end

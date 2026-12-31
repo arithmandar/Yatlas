@@ -121,9 +121,10 @@ local function maprect(uimap)
         return nil
     end
 
-    -- the present version of a zone with two timelines has tiles of its own
+    -- the present version of a zone with two timelines has tiles of its own: it is either another
+    -- ui map (the map shown decides) or the same one (the timeline of the player decides)
     local phase = Yatlas_PhaseMaps[inst0]
-    return dir, col0, row0, col1, row1, phase and phase.tiles
+    return dir, col0, row0, col1, row1, phase and phase.tiles or Yatlas_GetPhaseTiles(dir, true)
 end
 
 local function gettexture(i)

@@ -128,7 +128,7 @@ TOWN_MOVED = {
 }
 
 
-def towns_block(Area, mapids, log, cities=(), renamed={}):
+def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -168,6 +168,8 @@ def towns_block(Area, mapids, log, cities=(), renamed={}):
                 aid = f'{new}, {aid}, {uimap}, {art}' if aid else new
             if aid is None:
                 missing.append(name); continue       # no longer in this client
+            if name in past:                    # only exists in the past (flavors.py); 8th field = 1
+                aid = '{0}, {0}, {1}, {2}, 1'.format(aid, *past[name])
             if any(c == TOWN_CONTINENT[cur] and math.hypot(cy - float(y), cx - float(x)) < 80
                    for c, cy, cx in cities):
                 dup.append(name); continue           # also a world map town (Yatlas_cities)
@@ -285,11 +287,13 @@ def generate(name, cfg, log=sys.stdout):
     if cfg.get('phase_maps'):
         w1('-- [MapID] = zones whose present version is a map of its own (Zidormi), same coordinates as `map`:\n')
         w1('-- map = Directory it belongs to, past = uiMapIDs of the past version, tiles = drawn over those of `map`\n')
+        w1('-- art = C_Map.GetMapArtID of the zone in the past, when both timelines use the same uiMapID\n')
         w1('Yatlas_PhaseMaps = {\n')
-        for mid, (base, past) in cfg['phase_maps'].items():
+        for mid, (base, past, *art) in cfg['phase_maps'].items():
+            art = f' art = {art[0]},' if art else ''
             fdid, real = B.wdt_tiles(mid, Dir[mid], int(Map[mid].get('WdtFileDataID') or 0) or None)
             w1(f'\t[{mid}] = {{ -- {Map[mid]["MapName_lang"]}, WDT FileDataID {fdid}\n')
-            w1(f'\t\tmap = {luastr(Dir[base])}, past = {{{", ".join(map(str, past))}}},\n\t\ttiles = {{\n')
+            w1(f'\t\tmap = {luastr(Dir[base])}, past = {{{", ".join(map(str, past))}}},{art}\n\t\ttiles = {{\n')
             for k in sorted(real):
                 w1(f'\t\t\t["{k[0]:02d}x{k[1]:02d}"] = {real[k]},\n')
             w1('\t\t},\n\t},\n')
@@ -519,7 +523,8 @@ def generate(name, cfg, log=sys.stdout):
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
     cities_lua, cities_pos = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
-    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('renamed_towns', {})))
+    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('renamed_towns', {}),
+                    cfg.get('past_towns', {})))
 
     # ------------------------------------------------ towns and capitals
     w2(cities_lua)

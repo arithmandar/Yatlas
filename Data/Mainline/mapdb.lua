@@ -16177,6 +16177,7 @@ Yatlas_mapdb1 = {
 
 -- [MapID] = zones whose present version is a map of its own (Zidormi), same coordinates as `map`:
 -- map = Directory it belongs to, past = uiMapIDs of the past version, tiles = drawn over those of `map`
+-- art = C_Map.GetMapArtID of the zone in the past, when both timelines use the same uiMapID
 Yatlas_PhaseMaps = {
 	[2532] = { -- Ruins of Lordaeron, WDT FileDataID 4395716
 		map = "Azeroth", past = {18, 90},
@@ -16206,6 +16207,36 @@ Yatlas_PhaseMaps = {
 			["33x27"] = 4395843,
 			["33x28"] = 4395899,
 			["33x29"] = 4395909,
+		},
+	},
+	[1817] = { -- Silithus: The Wound, WDT FileDataID 1711065
+		map = "Kalimdor", past = {81}, art = 86,
+		tiles = {
+			["28x43"] = 1710804,
+			["28x44"] = 1710812,
+			["28x45"] = 1710820,
+			["28x46"] = 1710828,
+			["28x47"] = 1710836,
+			["29x43"] = 1710805,
+			["29x44"] = 1710813,
+			["29x45"] = 1710821,
+			["29x46"] = 1710829,
+			["29x47"] = 1710837,
+			["30x43"] = 1710806,
+			["30x44"] = 1710814,
+			["30x45"] = 1710822,
+			["30x46"] = 1710830,
+			["30x47"] = 1710838,
+			["31x43"] = 1710807,
+			["31x44"] = 1710815,
+			["31x45"] = 1710823,
+			["31x46"] = 1710831,
+			["31x47"] = 1710839,
+			["32x43"] = 1710808,
+			["32x44"] = 1710816,
+			["32x45"] = 1710824,
+			["32x46"] = 1710832,
+			["32x47"] = 1710840,
 		},
 	},
 };

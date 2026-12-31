@@ -51,7 +51,7 @@ Both views use the same controls:
 
 In **Options**, you can choose whether the minimap button opens the normal or large view. Right-clicking the minimap button always opens the options.
 
-The options have their own window, opened with the **Options** button on the map or a right-click on the minimap button. From v2.2.0, the same settings are also in the game's own options, under **Options → AddOns → Yatlas**. Both places change the same settings, so use whichever you prefer.
+The options have their own window, opened with the **Options** button on the map or a right-click on the minimap button. From v3.0.0, the same settings are also in the game's own options, under **Options → AddOns → Yatlas**. Both places change the same settings, so use whichever you prefer.
 
 You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggle Yatlas Frame, Toggle Large Yatlas Frame).
 
@@ -59,7 +59,7 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 
 - Towns and landmarks, read live from the game
 - Dungeon and raid entrances, using the game's own icons
-- Smaller settlements, with localized names. From v2.2.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi), and Bronzebeard Encampment in Silithus only appears in the past.
+- Smaller settlements, with localized names. From v3.0.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi), and Bronzebeard Encampment in Silithus only appears in the past.
 - Flight paths for your faction. Undiscovered ones are dimmed.
 - Delve entrances (Retail), including today's bountiful delves.
 - Skyriding race start points (Retail).
@@ -72,11 +72,11 @@ You can turn each type of point on or off from the options menu. Landmarks have 
 From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on the game's world map:
 
 - On zone maps, the minimap tiles cover the illustrated art, whether you have explored the area or not. Quest areas, flight paths and the other map icons stay on top.
-- **Continents** (from v2.2.0): continent maps show the terrain too. They are made of hundreds of tiles, so they can take a moment to appear. Towns are not shown there.
+- **Continents** (from v3.0.0): continent maps show the terrain too. They are made of hundreds of tiles, so they can take a moment to appear. Towns are not shown there.
 - The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
-- **Timelines** (Retail, from v2.2.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
+- **Timelines** (Retail, from v3.0.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
 - **Towns** (from v2.1.0): the towns and capitals of the Yatlas map are shown on top of the terrain, as house icons with the name in a tooltip (default), as names with a black outline, or not at all.
-- **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. The void around Outland is filled with black (from v2.2.0). Argus, the Khaz Algar underground and the Burning Crusade zones around Azuremyst Isle and Quel'Thalas keep the original art there.
+- **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. The void around Outland is filled with black (from v3.0.0). Argus, the Khaz Algar underground and the Burning Crusade zones around Azuremyst Isle and Quel'Thalas keep the original art there.
 - The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
 - If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, and a link to the Yatlas options.
 

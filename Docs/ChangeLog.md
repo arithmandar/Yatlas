@@ -1,24 +1,38 @@
 # Yatlas ChangeLog
 
-### v2.2.0 (not released yet)
+### v3.0.0 (Dec. 31, 2026)
 
-- World map: the minimap terrain can now also be shown on continent maps (Kalimdor, Eastern Kingdoms, Outland, Northrend and so on), on every client, with the same option and world map button as the zone maps. A continent has hundreds of map tiles, so it can take a moment to appear. Towns are only shown on zone maps, and Khaz Algar keeps the Blizzard art because its map shows two levels side by side
-- World map: the colour of open sea now matches the map tiles around it in Kalimdor and the Eastern Kingdoms (every client except WoW Forever, where it already did) and on Deepholm and Darkmoon Island in Mists of Pandaria Classic. It was too dark. Retail's Eastern Kingdoms now have the sea fill as well
-- World map: the void around Outland is filled with black on the continent and zone maps, instead of showing the parchment of the Blizzard map
-- Options: the Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays and opens as before; both show the same settings and stay in sync
-- Options window: "Zoom to Player on Show", transparency and icon size are refreshed every time the window opens
-- Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west
-- Dreadmaul Hold (Blasted Lands) is now shown on Classic Era, Burning Crusade Classic (Anniversary) and WoW Forever; a typo had placed it far outside the map. Mists of Pandaria Classic already showed it
-- Retail: the same town is now shown as Okril'lon Hold, its present name, on the Yatlas map and the world map. While you are in the past version of the Blasted Lands (Zidormi) it is shown as Dreadmaul Hold, and the name follows when you switch
-- Retail: Tirisfal Glades now works in the present as well as in the past (Zidormi). Your position is shown again on the Yatlas map, the minimap terrain can be shown on the world map, and both draw the terrain around the Undercity for the timeline you are in
-- Retail: Silithus now shows the terrain of the present, with the sword and the wound, on the Yatlas map and the world map; it always showed the past. While you are in the past version of the zone (Zidormi) the old terrain is shown
-- Retail: Dustwallow Marsh now shows the ruins of Theramore on the Yatlas map and the world map, and the intact city while you are in the past version of the zone (Zidormi)
-- Retail: Darkshore now shows the terrain after the war, with the ruins of Lor'danel, on the Yatlas map and the world map, and the old terrain while you are in the past version of the zone (Zidormi)
-- Retail: Arathi Highlands and the Blasted Lands now show the terrain of the present on the Yatlas map and the world map, and the old terrain while you are in the past version of the zone (Zidormi)
-- Retail: Bronzebeard Encampment (Silithus) is only shown while you are in the past version of the zone, as it no longer exists in the present
-- Data generator: `Yatlas_ContinentMaps` lists the continents of the world map and the tile maps they are made of; the `continent_skip` and `continent_crop` options leave out some of them or a part of their tiles
-- `tools/worldmap_sea_colors.py` measures the tiles of each client's own build; it used the newest build on wago.tools for all of them
-- Data generator: retired `zzOLD` areas are skipped automatically, and the new `renamed_towns` option handles towns with another name in the past; `past_towns` handles towns that only exist in the past, and `phase_maps` adds the present terrain of zones that keep it in a separate map
+**World map: continents**
+
+- The minimap terrain can now also be shown on continent maps (Kalimdor, Eastern Kingdoms, Outland, Northrend and so on), on every client, with the same option and world map button as the zone maps
+- A continent has hundreds of map tiles, so it can take a moment to appear. Towns are only shown on zone maps, and Khaz Algar keeps the Blizzard art because its map shows two levels side by side
+
+**World map: open sea**
+
+- The colour of open sea now matches the map tiles around it in Kalimdor and the Eastern Kingdoms (it was too dark on every client except WoW Forever), and on Deepholm and Darkmoon Island in Mists of Pandaria Classic
+- Areas without map tiles are now also filled in Retail's Eastern Kingdoms (sea) and in Outland (black void), instead of showing the Blizzard map
+
+**Retail: zones with a past and a present (Zidormi)**
+
+- Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore now show the terrain of the timeline you are in, on the Yatlas map and the world map
+- Tirisfal Glades: your position and the world map terrain now also work in the present
+- Blasted Lands: Okril'lon Hold is shown under its present name, and as Dreadmaul Hold while you are in the past
+- Silithus: Bronzebeard Encampment is only shown while you are in the past, as it no longer exists in the present
+
+**Options**
+
+- The Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays; both show the same settings and stay in sync
+- "Zoom to Player on Show", transparency and icon size are refreshed every time the options window opens
+
+**Fixed towns**
+
+- Hearthglen (Western Plaguelands) is shown at its correct position on every client; it was drawn too far west
+- Dreadmaul Hold (Blasted Lands) is shown on Classic Era, Burning Crusade Classic (Anniversary) and WoW Forever; it was placed far outside the map
+
+**Data tools**
+
+- Data generator: writes the list of continent maps (`Yatlas_ContinentMaps`), skips retired `zzOLD` areas automatically, and has new options for continents (`continent_skip`, `continent_crop`) and timelines (`phase_maps`, `renamed_towns`, `past_towns`)
+- `tools/worldmap_sea_colors.py` measures the tiles of each client's own build instead of the newest one
 
 ### v2.1.0 (Dec. 17, 2026)
 

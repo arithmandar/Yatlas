@@ -1,6 +1,6 @@
 # Yatlas 資料來源與 API 檢視
 
-更新日期：2026-10-27（v1.1.0 開發中）
+更新日期：2026-12-31（v2.2.0 開發中）
 
 ## 零、多用戶端架構（v1.0.0 起）
 
@@ -8,11 +8,11 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 
 | 版本旗標 (`YATLAS_CLIENT`) | 用戶端 | 組建 | TOC Interface | 資料目錄 | 地圖 | 副本入口 | 飛行點 |
 |---|---|---|---|---|---|---|---|
-| `isClassicEra` | Classic Era | [1.15.9.70003](https://wago.tools/db2?build=1.15.9.70003) | 11509 | `Data/ClassicEra/` | 2 | 34 | 67 |
-| `isTBC` | Anniversary（燃燒的遠征） | [2.5.6.70006](https://wago.tools/db2?build=2.5.6.70006) | 20506 | `Data/TBC/` | 3 | 59 | 142 |
-| `isMists` | Mists of Pandaria Classic | [5.5.4.70579](https://wago.tools/db2?build=5.5.4.70579) | 50504 | `Data/Mists/` | 9 | 111 | 337 |
+| `isClassicEra` | Classic Era | [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313) | 11509 | `Data/ClassicEra/` | 2 | 34 | 67 |
+| `isTBC` | Anniversary（燃燒的遠征） | [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321) | 20506 | `Data/TBC/` | 3 | 59 | 142 |
+| `isMists` | Mists of Pandaria Classic | [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317) | 50504 | `Data/Mists/` | 9 | 111 | 337 |
 | `isForever` | World of Warcraft: Forever | [1.60.1.71427](https://wago.tools/db2?build=1.60.1.71427) | 16001 | `Data/Forever/` | 3 | 38 | 71 |
-| `isRetail` | 正式版（Midnight） | [12.1.5.70575](https://wago.tools/db2?build=12.1.5.70575) | 120105 | `Data/Mainline/` | 28 | 188 | 749 |
+| `isRetail` | 正式版（Midnight） | [12.1.7.71423](https://wago.tools/db2?build=12.1.7.71423) | 120107 | `Data/Mainline/` | 28 | 188 | 749 |
 
 ### 載入流程
 

@@ -9,6 +9,7 @@
 - Retail: the same town is now shown as Okril'lon Hold, its present name, on the Yatlas map and the world map. While you are in the past version of the Blasted Lands (Zidormi) it is shown as Dreadmaul Hold, and the name follows when you switch
 - Retail: Tirisfal Glades now works in the present as well as in the past (Zidormi). Your position is shown again on the Yatlas map, the minimap terrain can be shown on the world map, and both draw the terrain around the Undercity for the timeline you are in
 - Retail: Silithus now shows the terrain of the present, with the sword and the wound, on the Yatlas map and the world map; it always showed the past. While you are in the past version of the zone (Zidormi) the old terrain is shown
+- Retail: Dustwallow Marsh now shows the ruins of Theramore on the Yatlas map and the world map, and the intact city while you are in the past version of the zone (Zidormi)
 - Retail: Bronzebeard Encampment (Silithus) is only shown while you are in the past version of the zone, as it no longer exists in the present
 - Data generator: retired `zzOLD` areas are skipped automatically, and the new `renamed_towns` option handles towns with another name in the past; `past_towns` handles towns that only exist in the past, and `phase_maps` adds the present terrain of zones that keep it in a separate map
 

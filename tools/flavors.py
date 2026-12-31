@@ -146,7 +146,8 @@ FLAVORS = {
         # Tirisfal Glades after the Battle for Lordaeron (uiMapID 2070); past = Tirisfal Glades 18, Undercity 90
         # Silithus after the sword (Silithus: The Wound); both timelines are uiMapID 81, map art
         # (UiMapXMapArt.db2) 86 = past, 962 = present
-        phase_maps={2532: (0, (18, 90)), 1817: (1, (81,), 86)},
+        # Dustwallow Marsh with the ruins of Theramore: uiMapID 70, map art 75 = past, 498 = present
+        phase_maps={2532: (0, (18, 90)), 1817: (1, (81,), 86), 1019: (1, (70,), 75)},
         past_towns={'Bronzebeard Encampment': (81, 86)},
     ),
 }

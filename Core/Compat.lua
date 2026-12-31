@@ -145,23 +145,43 @@ function Yatlas_TownName(v)
     return v[1]
 end
 
--- The tiles of the present to draw over those of map (Directory), nil while the player is in the
--- past version of the zone (or when the map has none). Outside the zone the present is shown.
--- sameuimap: only zones whose timelines share one ui map (phase.art), for the world map
-function Yatlas_GetPhaseTiles(map, sameuimap)
-    for id, phase in pairs(Yatlas_PhaseMaps) do
-        if(phase.map == map and (phase.art or not sameuimap)) then
-            local mapid = UnitPosition and select(4, UnitPosition("player"))
-            if(mapid ~= id and C_Map and C_Map.GetBestMapForUnit) then
-                for _, uimap in ipairs(phase.past) do
-                    if(playerinzone(uimap) and (phase.art == nil or C_Map.GetMapArtID(uimap) == phase.art)) then
-                        return nil
-                    end
-                end
+-- is the player in the past version of the zone of this Yatlas_PhaseMaps entry?
+local function phaseinpast(id, phase)
+    if(UnitPosition and select(4, UnitPosition("player")) == id) then
+        return false
+    end
+    if(C_Map and C_Map.GetBestMapForUnit) then
+        for _, uimap in ipairs(phase.past) do
+            if(playerinzone(uimap) and (phase.art == nil or C_Map.GetMapArtID(uimap) == phase.art)) then
+                return true
             end
-            return phase.tiles
         end
     end
+    return false
+end
+
+-- The tiles of the present to draw over those of map (Directory), of all its zones with two
+-- timelines except the one whose past version the player is in; nil when there are none. Outside
+-- a zone its present is shown. The same zones always give the same table, so callers can compare it.
+-- sameuimap: only zones whose timelines share one ui map (phase.art), for the world map
+local phasesets = {}
+function Yatlas_GetPhaseTiles(map, sameuimap)
+    local key
+    for id, phase in pairs(Yatlas_PhaseMaps) do
+        if(phase.map == map and (phase.art or not sameuimap) and not phaseinpast(id, phase)) then
+            key = (key and key..":" or "")..id
+        end
+    end
+    if(key and phasesets[key] == nil) then
+        local tiles = {}
+        for id in string.gmatch(key, "%d+") do
+            for pos, tile in pairs(Yatlas_PhaseMaps[tonumber(id)].tiles) do
+                tiles[pos] = tile
+            end
+        end
+        phasesets[key] = tiles
+    end
+    return key and phasesets[key]
 end
 
 -- ---------------------------------------------------------------------------

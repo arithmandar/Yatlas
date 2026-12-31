@@ -53,6 +53,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 東部王國的圖塊包含 Midnight 新增的奎爾薩拉斯（共 1176 張）。
 - 副本入口：主要用 `JournalInstanceEntrance` ＋ `JournalInstance`（只有正式版用戶端有這兩張表），再用正式版 `Map.db2` 本身的 `Corpse_0/Corpse_1` 補缺。
 - 為了控制檔案大小，`Yatlas_areadb` 與 `Yatlas_mapareas` 只保留上述 28 張地圖用得到的區域。
+- `AreaTable` 與 `TaxiNodes` 中名稱以 `zzOLD`／`zzOld` 開頭的停用資料列，產生時會自動略過。
 
 ### 城鎮與主城（`Yatlas_cities`，v1.0.0 新增）
 

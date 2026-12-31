@@ -41,6 +41,11 @@ def num(v):
     return '0' if s in ('-0', '') else s
 
 
+def is_retired_name(name):
+    """Rows Blizzard left in the client data but renamed to "zzOLD..." / "zzOld - ..."."""
+    return name.lower().startswith('zzold')
+
+
 def old_source(name):
     return subprocess.run(['git', '-C', ROOT, 'show', f'{OLD_COMMIT}:{name}'],
                           capture_output=True, check=True).stdout.decode('utf-8-sig')
@@ -271,6 +276,7 @@ def generate(name, cfg, log=sys.stdout):
     shown = set(WORLD_IDS)
     for k in sorted(Area):
         n = Area[k]['AreaName_lang']
+        if is_retired_name(n): continue
         if n and (int(Area[k]['ContinentID']) in shown or name != 'Mainline'):
             w1(f'\t[{k}] = {luastr(n)},\n')
     w1('};\n\n')
@@ -461,7 +467,7 @@ def generate(name, cfg, log=sys.stdout):
     for r in B.table('TaxiNodes'):
         cont, fl = int(r['ContinentID']), int(r['Flags'])
         if cont not in taxi or not (fl & 3) or (fl & 0x80): continue
-        if r['Name_lang'].startswith('zzOLD'): continue    # retired nodes left in the client data
+        if is_retired_name(r['Name_lang']): continue    # retired nodes left in the client data
         faction = 0 if (fl & 3) == 3 else (2 if fl & 1 else 1)
         # conditional: the node depends on a PlayerCondition (quest, phase, expansion unlock), so it is
         # only drawn when the client lists it. ConditionID gates using the node, VisibilityConditionID

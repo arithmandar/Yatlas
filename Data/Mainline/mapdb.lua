@@ -16239,6 +16239,15 @@ Yatlas_PhaseMaps = {
 			["32x47"] = 1710840,
 		},
 	},
+	[1019] = { -- Ruins of Theramore, WDT FileDataID 812470
+		map = "Kalimdor", past = {70}, art = 75,
+		tiles = {
+			["39x38"] = 645316,
+			["39x39"] = 645318,
+			["40x38"] = 645317,
+			["40x39"] = 645319,
+		},
+	},
 };
 
 -- Data from AreaTable.db2 (areas of the maps above)

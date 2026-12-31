@@ -116,6 +116,10 @@ TOWN_RENAMED = {
     'Azurlode Mine': 288,               # typo, "Azurelode Mine"
     'Ruins of Andorhal': 193,           # "Andorhal"
 }
+# name -> (worldY, worldX), corrections of wrong positions in the old list
+TOWN_MOVED = {
+    'Hearthglen': (-1516, 2877),        # the old list has worldY 1516 (missing minus sign)
+}
 
 
 def towns_block(Area, mapids, log, cities=()):
@@ -143,6 +147,8 @@ def towns_block(Area, mapids, log, cities=()):
         m = re.match(r'(\s*)\{"([^"]+)",(\s*-?[\d.]+),(\s*-?[\d.]+)\}(.*)$', line)
         if m and cur in TOWN_CONTINENT:
             ind, name, y, x, tail = m.groups()
+            if name in TOWN_MOVED:              # keep the column spacing, replace the numbers
+                y, x = (re.sub(r'-?[\d.]+$', str(v), s) for s, v in zip((y, x), TOWN_MOVED[name]))
             cands = idx.get((TOWN_CONTINENT[cur], norm(name)), [])
             if zone:
                 cands = [c for c in cands if zone in parents(c)] or cands

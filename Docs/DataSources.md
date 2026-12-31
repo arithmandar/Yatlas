@@ -110,7 +110,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 | `YA_MAPS` | LibBabble 顯示名稱 | `C_Map.GetMapInfo(uiMapID).name` | 移除德拉諾，新增地深之源、托巴拉德、雷霆島、暗月島 |
 | `Yatlas_instances` | Map.dbc 的 Corpse 座標 | `AreaTrigger` DB2 ＋ MoP 伺服器端 `areatrigger_teleport`；7.3.5 `Map.Corpse_*` 補缺 | 重新產生，新增 MoP 副本與團隊副本 |
 | `Yatlas_graveyards` | **WorldSafeLocs.dbc（已不在用戶端）** | 19005 組建的萃取資料，移除德拉諾與 WoD 專屬條目 | 重新啟用（原本整段被註解掉） |
-| `Yatlas_towns2`、`Yatlas_mapareas_adjust`、`Yatlas_Mobs` | 手動 | — | 保留不變 |
+| `Yatlas_towns2`、`Yatlas_mapareas_adjust`、`Yatlas_Mobs` | 手動 | — | 保留不變（`Yatlas_towns2` 的座標錯誤由 `tools/yatlas_data.py` 的 `TOWN_MOVED` 修正，例如 Hearthglen） |
 
 ### 已更名或移除的資料表
 

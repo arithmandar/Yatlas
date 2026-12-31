@@ -4,6 +4,7 @@
 
 - Options: the Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays and opens as before; both show the same settings and stay in sync
 - Options window: "Zoom to Player on Show", transparency and icon size are refreshed every time the window opens
+- Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west
 
 ### v2.1.0 (Dec. 17, 2026)
 

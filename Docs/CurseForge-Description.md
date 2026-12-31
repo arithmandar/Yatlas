@@ -65,7 +65,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
   - The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
   - **Timelines** (Retail, new in v3.0.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
   - **Towns** (new in v2.1.0): the towns and capitals of the Yatlas map appear on top of the terrain, as house icons with the name in a tooltip (default), as outlined names, or not at all.
-  - **Place names** (Retail and WoW Forever, new in v3.1.0): lakes, peaks, ruins and other named areas can be added in the same style. Off by default.
+  - **Place names** (Retail and WoW Forever, new in v3.1.0): lakes, peaks, ruins and other named areas of the zone can be added in the same style. Off by default. Names do not overlap: larger areas go first, and smaller ones appear as you zoom in.
   - **Open sea** (new in v2.1.0): where the game has no minimap tiles, Yatlas fills the gaps with the sea colour of the surrounding tiles, so coastlines no longer end in illustrated sea.
   - **Yatlas world map button:** left-click turns the terrain on or off, right-click opens the Yatlas options. The button lines up with the other world map buttons (Krowi_WorldMapButtons) and can be hidden in the options.
   - **World Map Tracking Enhanced:** if it is installed, its world map menu gets a Yatlas entry to turn the terrain on or off and to choose how towns and place names are shown, with a link to the Yatlas options.

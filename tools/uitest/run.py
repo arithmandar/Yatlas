@@ -381,10 +381,15 @@ def run(label, pid, build, toc, actions=True):
                     -- world map
                     local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY()
                     local list = Yatlas_places[Yatlas_MapIDToDirectory(0)]
-                    table.insert(list, {"TestPlace", wy, wx, 0})
+                    local cities, towns = Yatlas_cities, Yatlas_towns2
+                    Yatlas_cities, Yatlas_towns2 = {}, {}
+                    -- a place, a smaller one at the same spot and one of another zone (Westfall)
+                    table.insert(list, 1, {"TestPlace", wy, wx, 0, 0})
+                    table.insert(list, 2, {"TestSmall", wy, wx, 0, 0})
+                    table.insert(list, 3, {"TestFar", wy + 600, wx, 0, 40})
                     WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429)
-                    local function find()
-                        for _, c in ipairs(YatlasWorldMapTowns._children) do if c._shown and c.name == "TestPlace" then return c end end
+                    local function find(name)
+                        for _, c in ipairs(YatlasWorldMapTowns._children) do if c._shown and c.name == (name or "TestPlace") then return c end end
                     end
                     assert(not find(), "places on the world map by default")
                     local box = YatlasOptionsWorldMapPlaces
@@ -392,10 +397,21 @@ def run(label, pid, build, toc, actions=True):
                     assert(YatlasOptions.WorldMapPlaces == true and find() and find().Icon._shown
                         and find().Icon._texture == YATLAS_ICON_PATH.."Icon-Place.tga", "no place icon on the world map")
                     Yatlas_SetWorldMapTownsMode("label"); assert(find().Label._text == "TestPlace" and not find().Icon._shown, "no place label")
+                    assert(not find("TestSmall"), "place names overlap")
+                    local known = false
+                    for _, id in pairs(Yatlas_UiMapIds[Yatlas_MapIDToDirectory(0)]) do known = known or id == 1429 end
+                    assert(known == (WOW_PROJECT_ID == 18) and (not known or not find("TestFar")), "place of another zone")
+                    for i = 1, 40 do Yatlas_WorldMapTerrainRefresh(); Yatlas_WorldMapTownsRescale() end
+                    assert(find().Label._fontsize == 12, "label size changed: "..tostring(find().Label._fontsize))
+                    -- a town at the same spot goes first
+                    Yatlas_towns2 = {[Yatlas_MapIDToDirectory(0)] = {{"TestTown", wy, wx, 0}}}
+                    Yatlas_WorldMapTerrainRefresh(); assert(find("TestTown") and not find(), "place over a town")
+                    Yatlas_towns2 = {}; Yatlas_WorldMapTerrainRefresh(); assert(find(), "place not back")
                     Yatlas_SetWorldMapTownsMode("none"); assert(not YatlasWorldMapTowns:IsShown(), "places without towns")
                     Yatlas_SetWorldMapTownsMode(nil)
                     box:SetChecked(false); box:_run("OnClick"); assert(not find(), "places not hidden on the world map")
-                    table.remove(list); WorldMapFrame:Hide()
+                    for i = 1, 3 do table.remove(list, 1) end
+                    Yatlas_cities, Yatlas_towns2 = cities, towns; WorldMapFrame:Hide()
                 end
                 f:Hide()
             '''),

@@ -95,10 +95,11 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 
 #### 其他地名（`Yatlas_places`，v3.1.0 起，正式版與 Forever）
 
-同一批地形檔裡，城鎮以外有名稱的區域（湖泊、山峰、谷地、遺跡、農場等）寫成 `Yatlas_places`，格式是 `{名稱, worldY, worldX, AreaTable ID}`，名稱在遊戲中以 `C_Map.GetAreaInfo` 在地化。用戶端沒有區分地形種類，所以都用 Yatlas 自己的路標圖示（`Images/Icons/Icon-Place.tga`）。
+同一批地形檔裡，城鎮以外有名稱的區域（湖泊、山峰、谷地、遺跡、農場等）寫成 `Yatlas_places`，格式是 `{名稱, worldY, worldX, AreaTable ID, 所屬地區的 AreaTable ID（0 = 無）}`，依面積由大到小排列，名稱在遊戲中以 `C_Map.GetAreaInfo` 在地化。用戶端沒有區分地形種類，所以都用 Yatlas 自己的路標圖示（`Images/Icons/Icon-Place.tga`）。
 
 - 排除：整個地區（zone）、小於 4 個方格的區域、主城的城區、測試與停用的名稱、外海，以及 `place_skip` 所列區域和其中的所有區域。
-- 顯示：預設關閉。Yatlas 地圖在每張圖塊 100 像素以上（`PLACE_ZOOM`）才顯示；世界地圖依城鎮的設定以圖示或名稱顯示。
+- 顯示：預設關閉。Yatlas 地圖在每張圖塊 100 像素以上（`PLACE_ZOOM`）才顯示；世界地圖依城鎮的設定以圖示或名稱顯示，只列出目前地區的地名；會碰到城鎮或較大區域的地名先不顯示，放大到有空間時才出現（`layouttowns`）。
+- 字級：從字型物件（`GameFont*:GetFont()`）取得，最小 12。`SetFontObject` 不會還原先前 `SetFont` 設定的字級，所以不能讀取標籤目前的字級再換算。
 
 其他仍由 API 回傳、沒有 atlas 的 POI，改用遊戲世界地圖相同的 `Interface\Minimap\POIIcons` 與 `C_Minimap.GetPOITextureCoords(textureIndex)` 繪製，不再套用舊的圓圈和星星。
 

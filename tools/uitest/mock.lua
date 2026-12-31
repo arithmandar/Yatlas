@@ -166,8 +166,9 @@ function W:SetOrientation(o) end
 function W:SetThumbTexture(t) end
 function W:SetShadowOffset() end
 function W:SetShadowColor() end
-function W:SetFont(file, size, flags) self._fontflags = flags; return true; end
-function W:GetFont() return "Fonts\\FRIZQT__.TTF", 12, ""; end
+-- like the game: a height of 0 is an error, and SetFontObject does not undo an earlier SetFont
+function W:SetFont(file, size, flags) assert(size > 0, "Invalid font height"); self._fontsize = size; self._fontflags = flags; return true; end
+function W:GetFont() return "Fonts\\FRIZQT__.TTF", self._fontsize or 12, ""; end
 function W:SetShadowColor() end
 function W:SetShadowOffset() end
 function W:SetDrawLayer(l) self._layer = l; end
@@ -256,6 +257,9 @@ DEFAULT_CHAT_FRAME = new("Frame", "DEFAULT_CHAT_FRAME", UIParent);
 function DEFAULT_CHAT_FRAME:AddMessage(m) table.insert(MOCK.chat, tostring(m)); end
 MOCK.chat = {};
 GameFontNormal = {}; GameFontHighlight = {}; GameFontNormalSmall = {}; GameFontHighlightSmall = {};
+for _, f in ipairs({GameFontNormal, GameFontHighlight, GameFontNormalSmall, GameFontHighlightSmall}) do
+    function f.GetFont() return "Fonts\\FRIZQT__.TTF", 10, ""; end
+end
 GameFontGreenSmall = {}; GameFontDisable = {}; GameFontWhite = {}; GameFontNormalLarge = {};
 NumberFontNormal = {}; GameFontHighlightLarge = {};
 

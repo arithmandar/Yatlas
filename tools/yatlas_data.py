@@ -377,8 +377,8 @@ PLACE_BAD = re.compile(r'unused|\btest\b|\bdnt\b|\[ph\]|\bph\b|do not|don.t use|
                        r'|^the (great|veiled|forbidding) sea$|^south seas$', re.I)        # open sea
 
 def area_places(B, Area, Dir, mapids, cfg, known, capitals, zones, log):
-    """{MapID: [(name, worldY, worldX, AreaTable ID)]}; known = towns and capitals; capitals, zones = AreaTable IDs
-    of the capitals (their districts are left out) and of the zones"""
+    """{MapID: [(name, worldY, worldX, AreaTable ID, AreaTable ID of its zone or 0)]}, biggest area first; known =
+    towns and capitals; capitals, zones = AreaTable IDs of the capitals (their districts are left out) and of the zones"""
     norm = lambda n: re.sub(r'^the ', '', n.lower())
     skip = set(cfg.get('place_skip', ()))
     towns = {k[3] for k in known}
@@ -393,15 +393,17 @@ def area_places(B, Area, Dir, mapids, cfg, known, capitals, zones, log):
             if r is None or n < PLACE_MIN or a in towns or a in zones or int(r['ContinentID']) != mid: continue
             name, up, chain = r['AreaName_lang'], int(r['ParentAreaID']), {a}
             if not name or not up or is_retired_name(name) or PLACE_BAD.search(name): continue
+            zone = 0
             while up and up not in chain:
+                if not zone and up in zones: zone = up
                 chain.add(up); up = int(Area[up]['ParentAreaID']) if up in Area else 0
             if chain & skip or chain & capitals: continue
             if any(c != a and c in Area and Area[c]['AreaName_lang'] == name for c in chain): continue
             if any(math.hypot(ky - y, kx - x) < 80 or (kn == norm(name) and math.hypot(ky - y, kx - x) < 1000)
                    for ky, kx, kn in here): continue
             here.append((y, x, norm(name)))
-            rows.append((name, round(y), round(x), a))
-        if rows: lists[mid] = sorted(rows, key=lambda r: r[3])
+            rows.append((name, round(y), round(x), a, zone))
+        if rows: lists[mid] = rows
         total += len(rows)
     print(f'  place names {total} (AreaTable + terrain)', file=log)
     if os.environ.get('YATLAS_LIST'):
@@ -414,11 +416,11 @@ def area_places(B, Area, Dir, mapids, cfg, known, capitals, zones, log):
 
 def places_block(lists, Dir):
     out = ['-- Other named areas (lakes, peaks, ruins, farms ...) of AreaTable.db2, in the middle of their ground\n',
-           '-- (terrain files): {name, worldY, worldX, AreaTableID}\n',
+           '-- (terrain files), biggest first: {name, worldY, worldX, AreaTableID, AreaTableID of the zone (0 = none)}\n',
            'Yatlas_places = {\n']
     for cont in sorted(lists):
         out.append(f'\t[{luastr(Dir[cont])}] = {{\n')
-        out += [f'\t\t{{{luastr(n)}, {y}, {x}, {a}}},\n' for n, y, x, a in lists[cont]]
+        out += [f'\t\t{{{luastr(n)}, {y}, {x}, {a}, {z}}},\n' for n, y, x, a, z in lists[cont]]
         out.append('\t},\n')
     out.append('};\n\n')
     return ''.join(out)

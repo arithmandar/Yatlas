@@ -24,6 +24,10 @@
 - The Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays; both show the same settings and stay in sync
 - "Zoom to Player on Show", transparency and icon size are refreshed every time the options window opens
 
+**Map window**
+
+- Fixed: the close, lock and size buttons in the title bar were out of their slots on Classic Era, Burning Crusade Classic (Anniversary) and Mists of Pandaria Classic, in the normal and the large view
+
 **Fixed towns**
 
 - Hearthglen (Western Plaguelands) is shown at its correct position on every client; it was drawn too far west

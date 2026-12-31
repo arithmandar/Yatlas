@@ -32,10 +32,10 @@ local function createYatlasFrame()
         anchor = {"TOPRIGHT", nil, nil, -68, -18},
     })
 
-    local close = Yatlas_CreateCloseButton("YatlasFrameCloseButton", f,
-        {"CENTER", f, "TOPRIGHT", -8, -25}, true)
-    local lock = Yatlas_CreateLockButton("YatlasFrameLockButton", f, {"RIGHT", close, "LEFT", 6, 0})
-    Yatlas_CreateSwitchButton("YatlasFrameSwitchButton", f, {"RIGHT", lock, "LEFT", 12, 0}, "Bigger")
+    -- centred in the three slots of frame-topright
+    Yatlas_CreateCloseButton("YatlasFrameCloseButton", f, {"CENTER", f, "TOPRIGHT", -8, -25}, true)
+    Yatlas_CreateLockButton("YatlasFrameLockButton", f, {"CENTER", f, "TOPRIGHT", -30, -25})
+    Yatlas_CreateSwitchButton("YatlasFrameSwitchButton", f, {"CENTER", f, "TOPRIGHT", -50, -25}, "Bigger")
     Yatlas_CreateViewFrame(f, {512, 512}, {"TOPLEFT", nil, nil, 22, -74})
     Yatlas_CreateDropDown("YatlasFrameDropDown", f, {"TOPLEFT", nil, nil, 58, -40},
         YatlasFrameDropDown_OnLoad, YatlasFrameDropDown_OnEvent)
@@ -96,10 +96,10 @@ local function createBigYatlasFrame()
         layer = "ARTWORK", font = "GameFontNormal", text = "YATLAS_TITLE", anchor = {"CENTER", nil, nil, 0, 372},
     })
 
-    local close = Yatlas_CreateCloseButton("BigYatlasFrameCloseButton", f,
-        {"TOPRIGHT", guide, "TOP", 510, 0})
-    local lock = Yatlas_CreateLockButton("BigYatlasFrameLockButton", f, {"RIGHT", close, "LEFT", 6, 0})
-    Yatlas_CreateSwitchButton("BigYatlasFrameSwitchButton", f, {"RIGHT", lock, "LEFT", 8, 0}, "Smaller")
+    -- centred in the three slots of bframe-top4
+    Yatlas_CreateCloseButton("BigYatlasFrameCloseButton", f, {"CENTER", guide, "TOP", 499, -12})
+    Yatlas_CreateLockButton("BigYatlasFrameLockButton", f, {"CENTER", guide, "TOP", 477, -12})
+    Yatlas_CreateSwitchButton("BigYatlasFrameSwitchButton", f, {"CENTER", guide, "TOP", 453, -12}, "Smaller")
     local dd = Yatlas_CreateDropDown("BigYatlasFrameDropDown", f, {"TOP", guide, "TOP", -120, -35},
         YatlasFrameDropDown_OnLoad, YatlasFrameDropDown_OnEvent, "CONTINENT")
     local dd2 = Yatlas_CreateDropDown("BigYatlasFrameDropDown2", f, {"LEFT", dd, "RIGHT", 13, 0},

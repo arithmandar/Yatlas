@@ -198,16 +198,26 @@ end
 local HILIGHT_CLOSE = "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight"
 local HILIGHT_MOUSE = "Interface\\Buttons\\UI-Common-MouseHilight"
 
+-- The title bar buttons (close, lock, switch) are anchored by their CENTER to the slots drawn in the
+-- frame art, never to each other: UIPanelCloseButton is 24x24 and filled by its art on Retail and
+-- Forever, but 32x32 with a transparent border on the Classic clients, like the other two buttons.
+-- The slots are 21 apart, so the border must not take the clicks of the next button.
+local function trimTitleButton(b)
+    b:SetHitRectInsets(6, 6, 6, 6)
+    return b
+end
+
 function Yatlas_CreateCloseButton(name, parent, anchor, raise)
-    return Yatlas_CreateButton{
+    local b = Yatlas_CreateButton{
         name = name, parent = parent, template = "UIPanelCloseButton", anchor = anchor,
         raise = raise, tooltip = {"CLOSE"},
     }
+    return YATLAS_CLIENT.isMainlineUI and b or trimTitleButton(b)
 end
 
 -- The button that toggles between the normal and the large frame
 function Yatlas_CreateSwitchButton(name, parent, anchor, look)
-    return Yatlas_CreateButton{
+    return trimTitleButton(Yatlas_CreateButton{
         name = name, parent = parent, size = {32, 32}, anchor = anchor, raise = true,
         onClick = function(self) Yatlas_SwitchFrame(self:GetParent()) end,
         onEnter = YatlasFrameSwitchButton_OnEnter,
@@ -216,11 +226,11 @@ function Yatlas_CreateSwitchButton(name, parent, anchor, look)
             pushed = "Interface\\Buttons\\UI-Panel-"..look.."Button-Down",
             highlight = HILIGHT_CLOSE,
         },
-    }
+    })
 end
 
 function Yatlas_CreateLockButton(name, parent, anchor)
-    return Yatlas_CreateButton{
+    return trimTitleButton(Yatlas_CreateButton{
         name = name, parent = parent, size = {32, 32}, anchor = anchor, raise = true,
         onClick = function(self)
             parent:ToggleLock()
@@ -229,7 +239,7 @@ function Yatlas_CreateLockButton(name, parent, anchor)
         onEnter = YatlasFrameLockButton_OnEnter,
         -- the lock textures are set by YatlasFrameTemplate:UpdateLock
         textures = {highlight = HILIGHT_CLOSE},
-    }
+    })
 end
 
 function Yatlas_CreatePlayerJumpButton(name, parent, anchor)

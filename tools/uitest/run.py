@@ -283,6 +283,15 @@ def run(label, pid, build, toc, actions=True):
                                    'Yatlas_mapdb1[dir][key] = saved; WorldMapFrame:SetMapID(1415); WorldMapFrame:SetMapID(1429); '
                                    'n = 0; for _,r in ipairs(o._children) do if r ~= o.sea and r._shown then n = n + 1 end end; '
                                    'assert(n == 30, "tiles back "..n); WorldMapFrame:Hide() end'),
+            # the title bar buttons do not depend on the size of the close button, it differs per client
+            ('title bar buttons', '''
+                for _, frame in ipairs{"YatlasFrame", "BigYatlasFrame"} do
+                    for _, b in ipairs{"CloseButton", "LockButton", "SwitchButton"} do
+                        local p, rel = _G[frame..b]:GetPoint(1)
+                        assert(p == "CENTER" and (rel == _G[frame] or rel == BigYatlasPositioningGuide), frame..b)
+                    end
+                end
+            '''),
             # continents: every tile inside the canvas, no towns, button not dimmed, textures released on close
             ('world map continents', '''
                 local o, count = YatlasWorldMapTerrain, 0

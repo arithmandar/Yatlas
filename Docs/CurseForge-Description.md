@@ -13,7 +13,7 @@ Paste everything below the line into the CurseForge description editor (Markdown
 
 Yatlas draws the world from the game's own minimap terrain tiles instead of the illustrated world map. You get a seamless, zoomable, top-down view of every continent, with the real terrain, roads and coastlines you see on your minimap.
 
-The same terrain can also replace the illustrated art of the game's own world map on zone maps, so the world map shows what your minimap shows, explored or not.
+The same terrain can also replace the illustrated art of the game's own world map on zone and continent maps, so the world map shows what your minimap shows, explored or not.
 
 ## Supported clients
 
@@ -58,7 +58,8 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Tooltips** when you hover over a point.
 - **Minimap terrain on the world map** (new in v2.0.0, all supported clients):
   - On zone maps, the minimap terrain is drawn over the illustrated map art, whether you have explored the area or not. Quest areas, flight paths and other map icons stay on top.
-  - World and continent maps, dungeons and multi-floor maps keep the original art.
+  - **Continents** (new in v2.2.0): continent maps show the terrain too. They are made of hundreds of tiles, so they can take a moment to appear.
+  - The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
   - **Timelines** (Retail, new in v2.2.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
   - **Towns** (new in v2.1.0): the towns and capitals of the Yatlas map appear on top of the terrain, as house icons with the name in a tooltip (default), as outlined names, or not at all.
   - **Open sea** (new in v2.1.0): where the game has no minimap tiles, Yatlas fills the gaps with the sea colour of the surrounding tiles, so coastlines no longer end in illustrated sea.
@@ -79,7 +80,7 @@ Under **Key Bindings → AddOns → Yatlas**:
 
 - **Graveyards are not shown.** Graveyard locations are no longer in the client data, so this feature is turned off until a reliable source is found.
 - **No support for Gatherer, MapNotes or CT_MapMod.** Those integrations were written for addons that are no longer maintained, and they are not loaded.
-- The world map terrain covers zone maps only. In Outland, Argus, the Khaz Algar underground and Retail's Eastern Kingdoms, open sea still shows the illustrated map, because their tiles do not share one sea colour.
+- The world map terrain covers zone and continent maps, except Khaz Algar. Towns are shown on zone maps only. In Outland, Argus and the Khaz Algar underground, open sea still shows the illustrated map, because their tiles do not share one sea colour.
 - Inside dungeons and raids, positions are not available, so the map does not track you there.
 
 ## Feedback and source

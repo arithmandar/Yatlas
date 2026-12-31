@@ -4,7 +4,7 @@ Yet another atlas: a World of Warcraft addon that shows the whole world at minim
 
 Yatlas builds its maps from the game's minimap terrain tiles, not from the illustrated world map. The result is a seamless top-down view of each continent that you can zoom, with the same terrain, roads and coastlines you see on your minimap.
 
-Yatlas can also draw that terrain on the game's own world map, over the illustrated art of zone maps.
+Yatlas can also draw that terrain on the game's own world map, over the illustrated art of zone and continent maps.
 
 ## Supported clients
 
@@ -72,10 +72,11 @@ You can turn each type of point on or off from the options menu. Landmarks have 
 From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on the game's world map:
 
 - On zone maps, the minimap tiles cover the illustrated art, whether you have explored the area or not. Quest areas, flight paths and the other map icons stay on top.
-- World and continent maps, dungeons and multi-floor maps keep the original art.
+- **Continents** (from v2.2.0): continent maps show the terrain too. They are made of hundreds of tiles, so they can take a moment to appear. Towns are not shown there.
+- The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
 - **Timelines** (Retail, from v2.2.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
 - **Towns** (from v2.1.0): the towns and capitals of the Yatlas map are shown on top of the terrain, as house icons with the name in a tooltip (default), as names with a black outline, or not at all.
-- **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. Outland, Argus, the Khaz Algar underground and Retail's Eastern Kingdoms keep the original art in open sea, because their tiles do not share one sea colour.
+- **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. Outland, Argus and the Khaz Algar underground keep the original art in open sea, because their tiles do not share one sea colour.
 - The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
 - If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, and a link to the Yatlas options.
 

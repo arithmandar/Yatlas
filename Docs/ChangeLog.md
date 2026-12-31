@@ -2,6 +2,8 @@
 
 ### v2.2.0 (not released yet)
 
+- World map: the minimap terrain can now also be shown on continent maps (Kalimdor, Eastern Kingdoms, Outland, Northrend and so on), on every client, with the same option and world map button as the zone maps. A continent has hundreds of map tiles, so it can take a moment to appear. Towns are only shown on zone maps, and Khaz Algar keeps the Blizzard art because its map shows two levels side by side
+- World map: the colour of open sea now matches the map tiles around it in Kalimdor and the Eastern Kingdoms (every client except WoW Forever, where it already did) and on Deepholm and Darkmoon Island in Mists of Pandaria Classic. It was too dark. Retail's Eastern Kingdoms now have the sea fill as well
 - Options: the Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays and opens as before; both show the same settings and stay in sync
 - Options window: "Zoom to Player on Show", transparency and icon size are refreshed every time the window opens
 - Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west
@@ -13,6 +15,8 @@
 - Retail: Darkshore now shows the terrain after the war, with the ruins of Lor'danel, on the Yatlas map and the world map, and the old terrain while you are in the past version of the zone (Zidormi)
 - Retail: Arathi Highlands and the Blasted Lands now show the terrain of the present on the Yatlas map and the world map, and the old terrain while you are in the past version of the zone (Zidormi)
 - Retail: Bronzebeard Encampment (Silithus) is only shown while you are in the past version of the zone, as it no longer exists in the present
+- Data generator: `Yatlas_ContinentMaps` lists the continents of the world map and the tile maps they are made of; the `continent_skip` and `continent_crop` options leave out some of them or a part of their tiles
+- `tools/worldmap_sea_colors.py` measures the tiles of each client's own build; it used the newest build on wago.tools for all of them
 - Data generator: retired `zzOLD` areas are skipped automatically, and the new `renamed_towns` option handles towns with another name in the past; `past_towns` handles towns that only exist in the past, and `phase_maps` adds the present terrain of zones that keep it in a separate map
 
 ### v2.1.0 (Dec. 17, 2026)

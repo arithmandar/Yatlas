@@ -3,7 +3,7 @@
 
 The minimap tiles have no file where the WDT has no ADT (open sea). For every continent of
 Data/<flavour>/mapdb.lua this script takes up to N tiles next to such a hole, downloads them from
-wago.tools, and reads the 4 pixel strip of each side facing a hole. It prints the median colour
+wago.tools (the build of tools/flavors.py), and reads the 4 pixel strip of each side facing a hole. It prints the median colour
 and how many strips are more than 6 steps away from it: SEA_COLORS only lists the continents
 where at least 80% of the strips are within that range.
 
@@ -22,6 +22,8 @@ import time
 
 from PIL import Image
 
+from flavors import FLAVORS
+
 FLAVOURS = ["ClassicEra", "TBC", "Mists", "Forever", "Mainline"]
 SIDES = ((1, 0, "R"), (-1, 0, "L"), (0, 1, "B"), (0, -1, "T"))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,13 +41,14 @@ def read_maps(flavour):
     return maps
 
 
-def download(fdid, cache):
-    path = os.path.join(cache, f"{fdid}.blp")
+def download(fdid, build, cache):
+    # without a version wago.tools returns the file of the newest build, which can be a test client
+    path = os.path.join(cache, f"{build}_{fdid}.blp")
     for _ in range(4):
         if os.path.exists(path) and os.path.getsize(path) > 1000:
             return path
         subprocess.run(["curl", "-s", "-L", "-o", path,
-                        f"https://wago.tools/api/casc/{fdid}?download"], check=False)
+                        f"https://wago.tools/api/casc/{fdid}?version={build}"], check=False)
         if os.path.getsize(path) > 1000:
             time.sleep(0.7)
             return path
@@ -74,7 +77,7 @@ def main():
             random.shuffle(edge)
             strips = []
             for key in edge[:args.per_map]:
-                path = download(tiles[key], args.cache)
+                path = download(tiles[key], FLAVORS[flavour]["build"], args.cache)
                 if path is None:
                     continue
                 try:

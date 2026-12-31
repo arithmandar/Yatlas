@@ -1,6 +1,6 @@
 # Yatlas 資料來源與 API 檢視
 
-更新日期：2026-12-31（v3.1.0）
+更新日期：2027-01-01（v3.1.0）
 
 ## 零、多用戶端架構（v1.0.0 起）
 
@@ -79,22 +79,22 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 
 | 用戶端 | 城鎮 | 主城 | 其他地名 |
 |---|---|---|---|
-| Classic Era | 33 | 6 | 無 |
-| Anniversary | 60 | 9 | 無 |
-| MoP Classic | 115 | 10 | 無 |
+| Classic Era | 44 | 6 | 540 |
+| Anniversary | 84 | 9 | 927 |
+| MoP Classic | 181 | 12 | 2021 |
 | Forever | 45 | 6 | 612 |
 | 正式版 | 437 | 17 | 3965 |
 
-#### 新大陸的城鎮（v3.1.0 起，正式版與 Forever）
+#### 以地形檔補上的城鎮（v3.1.0 起）
 
-較新的大陸在 `AreaPOI` 沒有城鎮資料，所以 `tools/flavors.py` 的 `area_towns` 所列地圖會改用 `AreaTable.db2` 補上：
+`AreaPOI` 沒有較新大陸的城鎮，舊大陸也有缺漏，所以 `tools/flavors.py` 的 `area_towns` 所列地圖會改用 `AreaTable.db2` 補上：
 
-- 候選：`Flags_0` 含 0x200000（城鎮）的區域。Forever 沒有這個旗標，所以由 `area_extra` 逐一列出。
-- 位置：地形檔（root ADT）的 `MCNK` 記錄每個 33 碼方格的區域 ID，取該區域所有方格的中央。WDT 與 ADT 先由 `tools/casc.py` 讀取本機安裝的遊戲（組建必須與 `flavors.py` 相同，資料夾可用環境變數 `YATLAS_WOW` 指定），沒有的才從 wago.tools 下載。
+- 候選：`Flags_0` 含 0x200000（城鎮）的區域。Forever、Classic Era 與 Anniversary 沒有這個旗標，所以由 `area_extra` 逐一列出。MoP Classic 的世界同樣是大災變之後的版本，直接沿用正式版的人工清單。
+- 位置：地形檔（root ADT）的 `MCNK` 記錄每個 33 碼方格的區域 ID，取該區域所有方格的中央。WDT 與 ADT 先由 `tools/casc.py` 讀取本機安裝的遊戲（組建必須與 `flavors.py` 相同，資料夾可用環境變數 `YATLAS_WOW` 指定），沒有的才從 wago.tools 下載（依各版本的 `product`）。下載的檔案以內容雜湊存在 `tools/.cache/adt`，內容相同的檔案各版本共用，並核對 MD5。
 - 人工判斷：`area_skip` 排除有旗標但不是城鎮的區域（城區、地景、已不存在的地方），`area_extra` 補上沒有旗標的據點，`area_capitals` 是主城，`area_pos` 指定區域遠大於城鎮時的位置。
 - 這些資料列的 AreaPOI ID 是 0，`Localize.lua` 不會把 0 放進 `Yatlas_CityPOIs`。
 
-#### 其他地名（`Yatlas_places`，v3.1.0 起，正式版與 Forever）
+#### 其他地名（`Yatlas_places`，v3.1.0 起）
 
 同一批地形檔裡，城鎮以外有名稱的區域（湖泊、山峰、谷地、遺跡、農場等）寫成 `Yatlas_places`，格式是 `{名稱, worldY, worldX, AreaTable ID, 所屬地區的 AreaTable ID（0 = 無）}`，依面積由大到小排列，名稱在遊戲中以 `C_Map.GetAreaInfo` 在地化。用戶端沒有區分地形種類，所以都用 Yatlas 自己的路標圖示（`Images/Icons/Icon-Place.tga`）。
 

@@ -17,7 +17,7 @@ Inputs
   * tools/data/areatrigger_teleport_*.csv  which AreaTrigger enters which instance (server data)
   * tools/data/map_corpse_*.csv            Map.db2 Corpse_0/1 (instance entrance) of old clients
 """
-import math, csv, json, os, re, struct, subprocess, sys, time
+import math, csv, hashlib, json, os, re, struct, subprocess, sys, time
 from casc import LocalClient
 from flavors import FLAVORS
 
@@ -101,6 +101,30 @@ class Build:
                 time.sleep(wait)
         raise RuntimeError(f'file {fdid} not available for {self.build}')
 
+    def area_ids(self, fdid):
+        """The AreaTable IDs (256 uint32) of the MCNK chunks of a root ADT, 16 rows of 16.
+
+        Kept in .cache/adt by content key: clients share many files, and a stopped download can go on."""
+        ckey = self.local.files.get(fdid) if self.local else None
+        fn = os.path.join(CACHE, 'adt', ckey.hex() + '.bin') if ckey else None
+        if fn and os.path.exists(fn):
+            with open(fn, 'rb') as f: return f.read()
+        d = self.file(fdid); ids = [0] * 256; p = 0
+        if ckey and hashlib.md5(d).digest() != ckey:
+            raise RuntimeError(f'file {fdid}: not the version of {self.build}')
+        while p + 8 <= len(d):
+            size = struct.unpack_from('<I', d, p + 4)[0]
+            if d[p:p + 4] == b'KNCM':
+                ix, iy = struct.unpack_from('<II', d, p + 12)
+                ids[iy * 16 + ix] = struct.unpack_from('<I', d, p + 8 + 0x34)[0]
+            p += 8 + size
+        out = struct.pack('<256I', *ids)
+        if fn:
+            os.makedirs(os.path.dirname(fn), exist_ok=True)
+            with open(fn + '.tmp', 'wb') as f: f.write(out)
+            os.replace(fn + '.tmp', fn)
+        return out
+
     def area_squares(self, directory):
         """{AreaTable ID: [(worldY, worldX)]}: the squares (33 yards) of ground of every area of a map.
 
@@ -111,14 +135,7 @@ class Build:
             os.makedirs(os.path.dirname(fn), exist_ok=True)
             out = []
             for (col, row), fdid in sorted(self.roots[directory].items()):
-                d = self.file(fdid); ids = [0] * 256; p = 0
-                while p + 8 <= len(d):
-                    size = struct.unpack_from('<I', d, p + 4)[0]
-                    if d[p:p + 4] == b'KNCM':
-                        ix, iy = struct.unpack_from('<II', d, p + 12)
-                        ids[iy * 16 + ix] = struct.unpack_from('<I', d, p + 8 + 0x34)[0]
-                    p += 8 + size
-                out.append(struct.pack('<2H256I', col, row, *ids))
+                out.append(struct.pack('<2H', col, row) + self.area_ids(fdid))
             with open(fn + '.tmp', 'wb') as f: f.write(b''.join(out))
             os.replace(fn + '.tmp', fn)
         with open(fn, 'rb') as f: d = f.read()

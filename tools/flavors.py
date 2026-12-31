@@ -35,14 +35,31 @@ zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known onl
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
 
+# settlements of the old world; the first clients have no town flag (they are towns in the later ones)
+OLD_WORLD_TOWNS = {
+    808,  # North Gate Outpost
+    806,  # South Gate Outpost
+    314,  # Go'Shek Farm
+    925,  # Algaz Station
+    99,  # Rebel Camp
+    1703,  # The Mor'shan Rampart
+    3177,  # Warsong Labor Camp
+    2360,  # Silverwing Outpost
+    420,  # Silverwind Refuge
+    1997,  # Bloodvenom Post
+    3319,  # Silverwing Grove
+}
+
 FLAVORS = {
     'ClassicEra': dict(
-        build='1.15.9.71313', check='isClassicEra', label='Classic Era',
+        build='1.15.9.71313', product='wow_classic_era', check='isClassicEra', label='Classic Era',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
         ],
         teleports='azerothcore', corpse='1.13.0.28211',
+        area_towns=(0, 1), area_extra=OLD_WORLD_TOWNS,
+        place_skip={152},   # The Bulwark, already a town of the hand picked list
         retired={13, 29, 44, 169, 598},   # test maps and the unused old Scarlet Monastery
         instance_fixes=[
             # Naxxramas floats above the Plaguelands; AreaTrigger 4055 is the attunement check
@@ -51,13 +68,30 @@ FLAVORS = {
         ],
     ),
     'TBC': dict(
-        build='2.5.6.71321', check='isTBC', label='Burning Crusade Classic (Anniversary)',
+        build='2.5.6.71321', product='wow_anniversary', check='isTBC', label='Burning Crusade Classic (Anniversary)',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
             (530, 1945, 'Outland'),     # 987 is an orphan copy outside the world map tree
         ],
         teleports='azerothcore', corpse='7.3.5.26972',
+        area_towns=(0, 1, 530),
+        area_extra=OLD_WORLD_TOWNS | {
+            4085,  # Shattered Sun Staging Area
+            3584,  # Blood Watch
+            3488,  # Tranquillien
+            3844,  # Mok'Nathal Village
+            3573,  # Odesyus' Landing
+            3576,  # Azure Watch
+            3493,  # Sanctum of the Sun
+            3462,  # Fairbreeze Village
+            3807,  # Reaver's Fall
+            3665,  # Falconwing Square
+            3812,  # Spinebreaker Post
+            3815,  # Expedition Point
+            3602,  # Kessel's Crossing
+        },
+        place_skip={152},   # The Bulwark, already a town of the hand picked list
         retired={13, 29, 44, 169, 598},   # test maps and the unused old Scarlet Monastery
         instance_fixes=[
             # Naxxramas floats above the Plaguelands; AreaTrigger 4055 is the attunement check
@@ -68,7 +102,7 @@ FLAVORS = {
         continent_crop={1415: {530: (42, 2, 47.69, 21)}},
     ),
     'Mists': dict(
-        build='5.5.4.71317', check='isMists', label='Mists of Pandaria Classic',
+        build='5.5.4.71317', product='wow_classic', check='isMists', label='Mists of Pandaria Classic',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),
@@ -81,6 +115,7 @@ FLAVORS = {
             (974, 407, 'Darkmoon Island'),
         ],
         teleports='mists', corpse='7.3.5.26972',
+        area_towns=(0, 1, 530, 571, 646, 732, 870, 1064),
         # MoP instances that are no longer reachable (old versions replaced in Cataclysm / MoP)
         retired={44, 169, 189, 289, 309, 598, 627, 637, 721, 734, 930, 951, 977, 995, 1032},
         instance_fixes=[
@@ -506,3 +541,17 @@ FLAVORS = {
         continent_crop={13: {732: (27.7, 31.2, 32.1, 37.8)}, 424: {1064: (19, 17, 24.33, 21.89)}},
     ),
 }
+
+# MoP Classic has the world after the Cataclysm as well: the same choices as for Retail (areas that do not exist
+# in it are ignored)
+FLAVORS['Mists'].update(
+    area_skip=FLAVORS['Mainline']['area_skip'] | {
+        5409,  # The Old Barracks (Stormwind City)
+    },
+    area_extra=FLAVORS['Mainline']['area_extra'] | {
+        4085,  # Shattered Sun Staging Area
+    },
+    area_capitals=FLAVORS['Mainline']['area_capitals'],
+    place_skip={5398},  # Stormwind City Outskirts
+    gone_towns=FLAVORS['Mainline']['gone_towns'],
+)

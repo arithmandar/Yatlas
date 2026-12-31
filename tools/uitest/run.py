@@ -340,10 +340,10 @@ def run(label, pid, build, toc, actions=True):
                                 'YatlasOptionsFrame:Show(); assert(YatlasOptionsWorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_ICON, "drop-down text"); YatlasOptionsFrame:Hide(); '
                                 'table.remove(Yatlas_towns2[dir]); WorldMapFrame:Hide() '
                                 'else assert(YatlasWorldMapTowns == nil and YatlasOptionsWorldMapTowns == nil, "world map towns outside Forever") end'),
-            # other place names (Retail and Forever): off by default, on the Yatlas map only when zoomed in
+            # other place names: off by default, on the Yatlas map only when zoomed in
             ('place names', '''
                 local has = next(Yatlas_places) ~= nil
-                assert(has == (WOW_PROJECT_ID == 1 or WOW_PROJECT_ID == 18), "place name data")
+                assert(has, "place name data")
                 assert((YatlasOptionsWorldMapPlaces ~= nil) == has, "place names check box")
                 local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
                 local opt, entry = YatlasOptions.Frames.YatlasFrame
@@ -431,7 +431,7 @@ def run(label, pid, build, toc, actions=True):
                     assert(not find("TestSmall"), "place names overlap")
                     local known = false
                     for _, id in pairs(Yatlas_UiMapIds[Yatlas_MapIDToDirectory(0)]) do known = known or id == 1429 end
-                    assert(known == (WOW_PROJECT_ID == 18) and (not known or not find("TestFar")), "place of another zone")
+                    assert(known == (WOW_PROJECT_ID ~= 1 and WOW_PROJECT_ID ~= 19) and (not known or not find("TestFar")), "place of another zone")
                     for i = 1, 40 do Yatlas_WorldMapTerrainRefresh(); Yatlas_WorldMapTownsRescale() end
                     assert(find().Label._fontsize == 12, "label size changed: "..tostring(find().Label._fontsize))
                     -- a town at the same spot goes first

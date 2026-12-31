@@ -2,16 +2,17 @@
 
 ### v3.1.0 (unreleased)
 
-**Towns (Retail and WoW Forever)**
+**Towns**
 
 - Retail: towns are now also shown on the newer continents, from Pandaria and Draenor to Khaz Algar and Midnight's Quel'Thalas, together with their capitals. Missing towns on the older continents were added too
 - WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added
-- The other clients keep their current towns for now
-- Retail: removed old towns that no longer exist since the Cataclysm (Kolkar Village, The Talondeep Path, Mirage Raceway, Ironstone Camp, The Weathered Nook, Roguefeather Den, and Dalaran, which is now Dalaran Crater)
-- Retail: Magram Territory (Desolace), Valormok (Azshara) and Rut'theran Village (Teldrassil) are shown where they are now
-- Retail and WoW Forever: corrected the positions of Jaedenar (Felwood) and Grimtotem Compound (Feralas)
+- Mists of Pandaria Classic: the towns of Pandaria were added, with the Shrine of Seven Stars and the Shrine of Two Moons as capitals, together with missing towns on the older continents
+- Classic Era and Burning Crusade Classic (Anniversary): missing settlements were added
+- Retail and Mists of Pandaria Classic: removed old towns that no longer exist since the Cataclysm (Kolkar Village, The Talondeep Path, Mirage Raceway, Ironstone Camp, The Weathered Nook, Roguefeather Den, and Dalaran, which is now Dalaran Crater)
+- Retail and Mists of Pandaria Classic: Magram Territory (Desolace), Valormok (Azshara) and Rut'theran Village (Teldrassil) are shown where they are now
+- Every client: corrected the positions of Jaedenar (Felwood) and Grimtotem Compound (Feralas)
 
-**Place names (Retail and WoW Forever)**
+**Place names (every client)**
 
 - New: other named areas such as lakes, peaks, valleys, ruins and farms can be shown with a signpost icon. They are off by default
 - Yatlas map: switch on "Place names" in the landmarks submenu. The names of places, towns and capitals are then written under their icons, where there is room. They are hidden when you zoom far out

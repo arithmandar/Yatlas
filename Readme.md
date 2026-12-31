@@ -58,8 +58,8 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 ### Points on the map
 
 - Towns and landmarks, read live from the game
-- Towns on every continent of Retail and in the new zones of WoW Forever (from v3.1.0)
-- Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, from v3.1.0). They are off by default. When they are on, the names of places, towns and capitals are written under their icons where there is room, and hidden when you zoom far out.
+- Towns on every continent, including Pandaria and later ones and the new zones of WoW Forever (from v3.1.0)
+- Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (from v3.1.0). They are off by default. When they are on, the names of places, towns and capitals are written under their icons where there is room, and hidden when you zoom far out.
 - Dungeon and raid entrances, using the game's own icons
 - Smaller settlements, with localized names. From v3.0.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi), and Bronzebeard Encampment in Silithus only appears in the past.
 - Flight paths for your faction. Undiscovered ones are dimmed.
@@ -67,7 +67,7 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 - Skyriding race start points (Retail).
 - Party and raid members
 
-You can turn each type of point on or off from the options menu. Landmarks have a submenu with separate switches for instances, capitals, towns, place names (Retail and WoW Forever), travel (boats, zeppelins and portals, Retail) and other landmarks.
+You can turn each type of point on or off from the options menu. Landmarks have a submenu with separate switches for instances, capitals, towns, place names, travel (boats, zeppelins and portals, Retail) and other landmarks.
 
 ### Minimap terrain on the world map
 
@@ -78,12 +78,12 @@ From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on t
 - The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
 - **Timelines** (Retail, from v3.0.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
 - **Towns** (from v2.1.0): the towns and capitals of the Yatlas map are shown on top of the terrain, as house icons with the name in a tooltip (default), as names with a black outline, or not at all.
-- **Place names** (Retail and WoW Forever, from v3.1.0): lakes, peaks, ruins and other named areas of the zone can be added in the same style. Off by default. Names do not overlap: larger areas go first, and smaller ones appear as you zoom in.
+- **Place names** (from v3.1.0): lakes, peaks, ruins and other named areas of the zone can be added in the same style. Off by default. Names do not overlap: larger areas go first, and smaller ones appear as you zoom in.
 - **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. The void around Outland is filled with black (from v3.0.0). Argus, the Khaz Algar underground and the Burning Crusade zones around Azuremyst Isle and Quel'Thalas keep the original art there.
 - The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
 - If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, the place names switch, and a link to the Yatlas options.
 
-The options dialog has three settings for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map** (both on by default), and **Towns on the world map** (Icons, Names or Off; Icons by default). On Retail and WoW Forever there is a fourth one, **Also show other place names on the world map** (off by default).
+The options dialog has four settings for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map** (both on by default), **Towns on the world map** (Icons, Names or Off; Icons by default), and **Also show other place names on the world map** (off by default).
 
 ### Known limitations
 

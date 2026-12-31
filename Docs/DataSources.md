@@ -1,6 +1,6 @@
 # Yatlas 資料來源與 API 檢視
 
-更新日期：2026-12-31（v3.0.0）
+更新日期：2026-12-31（v3.1.0）
 
 ## 零、多用戶端架構（v1.0.0 起）
 
@@ -11,8 +11,8 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 | `isClassicEra` | Classic Era | [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313) | 11509 | `Data/ClassicEra/` | 2 | 34 | 67 |
 | `isTBC` | Anniversary（燃燒的遠征） | [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321) | 20506 | `Data/TBC/` | 3 | 59 | 142 |
 | `isMists` | Mists of Pandaria Classic | [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317) | 50504 | `Data/Mists/` | 9 | 111 | 337 |
-| `isForever` | World of Warcraft: Forever | [1.60.1.71427](https://wago.tools/db2?build=1.60.1.71427) | 16001 | `Data/Forever/` | 3 | 38 | 71 |
-| `isRetail` | 正式版（Midnight） | [12.1.7.71423](https://wago.tools/db2?build=12.1.7.71423) | 120107 | `Data/Mainline/` | 28 | 188 | 749 |
+| `isForever` | World of Warcraft: Forever | [1.60.1.71619](https://wago.tools/db2?build=1.60.1.71619) | 16001 | `Data/Forever/` | 3 | 38 | 71 |
+| `isRetail` | 正式版（Midnight） | [12.1.7.71586](https://wago.tools/db2?build=12.1.7.71586) | 120107 | `Data/Mainline/` | 28 | 188 | 749 |
 
 ### 載入流程
 
@@ -41,7 +41,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 用戶端：mainline 引擎加上 Camelot 覆寫（`WOW_PROJECT_ID` = 18），所以介面相關的判斷用 `YATLAS_CLIENT.isMainlineUI`（mainline 或 Forever），例如小地圖按鈕的外觀。
 - 地圖：東部王國（uiMap 1415）、卡林多（1414）、Zephras Isle（Map 2991，uiMap 2665 是大陸層，2521 是區域層）。Mount Hyjal、Riverglades、Shen'dralas 這些新區域在原本的大陸上，會出現在區域清單裡。
 - 副本入口：與 Classic Era 相同（用戶端 `AreaTrigger` ＋ AzerothCore 對照表），缺漏的用 Forever 自己的 `Map.Corpse_*` 補上；納克薩瑪斯用同一個 AreaTrigger 4055 修正。排除 13、29、44、169、598。
-- 新副本（v1.3.0 起）：1.60.1.71427 的 `Map.db2` 已有九個新地城（Hall of Thanes 3065、Ruins of Lordaeron 2999、Excavation Site: Wetlands 2998、City of Dalaran 2959、The Drowned City 2970、Krol'dok Stronghold 3039、Alcaz Prison 2994、Blackmaw Hold 2974、The Shaper's Terrace 3001）與兩個新團隊副本（Hyjal Summit 2981、The Barrow Deeps 3052）的資料列，但用戶端仍沒有入口座標：沒有 `JournalInstance`／`JournalInstanceEntrance`，`Corpse_0/1` 為 0，AzerothCore 對照表也沒有這些地圖，新增的 `AreaTrigger` 只有副本內的一筆。因此改用攻略網站公布的區域地圖座標（`/way`），寫在 `tools/flavors.py` 的 `zone_entrances`，產生器再以該區域 `UiMapAssignment` 換算成世界座標，資料檔每一列的註解會標出區域、座標與來源網站。座標來源：[warcraftmaps.com](https://warcraftmaps.com/guides/new-dungeons)、[AlmostGaming](https://www.almostgaming.com/forever/dungeon-entrance-locations/)（Hall of Thanes、City of Dalaran）、[Wowhead](https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview)（Hyjal Summit）、[Icy Veins](https://www.icy-veins.com/wow-forever/barrow-deeps-overview)（Barrow Deeps 的 Winterspring 與 Mount Hyjal 入口；Blackmaw Hold 內的入口與地城入口相同，不另列）。以舊副本驗證，這個換算與 `Corpse` 座標相差約 80～640 碼（`Corpse` 多半是洞內的傳送點）；Shaper's Terrace 副本地圖上的 `AreaTrigger` 10556 沿用卡林多座標，與換算結果相差約 320 碼。日後用戶端提供入口資料時應改用用戶端資料。
+- 新副本（v1.3.0 起）：1.60.1.71619 的 `Map.db2` 已有九個新地城（Hall of Thanes 3065、Ruins of Lordaeron 2999、Excavation Site: Wetlands 2998、City of Dalaran 2959、The Drowned City 2970、Krol'dok Stronghold 3039、Alcaz Prison 2994、Blackmaw Hold 2974、The Shaper's Terrace 3001）與兩個新團隊副本（Hyjal Summit 2981、The Barrow Deeps 3052）的資料列，但用戶端仍沒有入口座標：沒有 `JournalInstance`／`JournalInstanceEntrance`，`Corpse_0/1` 為 0，AzerothCore 對照表也沒有這些地圖，新增的 `AreaTrigger` 只有副本內的一筆。因此改用攻略網站公布的區域地圖座標（`/way`），寫在 `tools/flavors.py` 的 `zone_entrances`，產生器再以該區域 `UiMapAssignment` 換算成世界座標，資料檔每一列的註解會標出區域、座標與來源網站。座標來源：[warcraftmaps.com](https://warcraftmaps.com/guides/new-dungeons)、[AlmostGaming](https://www.almostgaming.com/forever/dungeon-entrance-locations/)（Hall of Thanes、City of Dalaran）、[Wowhead](https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview)（Hyjal Summit）、[Icy Veins](https://www.icy-veins.com/wow-forever/barrow-deeps-overview)（Barrow Deeps 的 Winterspring 與 Mount Hyjal 入口；Blackmaw Hold 內的入口與地城入口相同，不另列）。以舊副本驗證，這個換算與 `Corpse` 座標相差約 80～640 碼（`Corpse` 多半是洞內的傳送點）；Shaper's Terrace 副本地圖上的 `AreaTrigger` 10556 沿用卡林多座標，與換算結果相差約 320 碼。日後用戶端提供入口資料時應改用用戶端資料。
 - 飛行點：`TaxiNodes` 中名稱以 `zzOLD` 開頭的三個舊 Riverglades 節點（3206～3208）是廢棄資料，產生器會略過。
 - 城鎮與主城：`AreaPOI` 沒有 atlas，與 Classic Era 一樣用 Icon 分類。
 
@@ -76,12 +76,29 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 - 海色：`tools/worldmap_sea_colors.py` 依各版本的 build 下載圖塊量測。卡林多與東部王國在 Forever 是 (5, 6, 6)，其他版本都是 (0, 29, 40)；wago.tools 的下載網址不加 `version` 會取得最新的 build，不一定是要量的版本。
 - 只存在於過去的城鎮：`tools/flavors.py` 的 `past_towns` 會在 `Yatlas_towns2` 項目加上第 5～8 欄（第 8 欄是 1），例如銅鬚營地（Bronzebeard Encampment）。玩家不在過去的時間時，`Yatlas_TownName` 傳回 nil，Yatlas 地圖和世界地圖都不顯示。
 
-| 用戶端 | 城鎮 | 主城 |
-|---|---|---|
-| Classic Era | 33 | 6 |
-| Anniversary | 60 | 9 |
-| MoP Classic | 115 | 10 |
-| 正式版 | 62 | 6 |
+| 用戶端 | 城鎮 | 主城 | 其他地名 |
+|---|---|---|---|
+| Classic Era | 33 | 6 | 無 |
+| Anniversary | 60 | 9 | 無 |
+| MoP Classic | 115 | 10 | 無 |
+| Forever | 45 | 6 | 612 |
+| 正式版 | 437 | 17 | 3965 |
+
+#### 新大陸的城鎮（v3.1.0 起，正式版與 Forever）
+
+較新的大陸在 `AreaPOI` 沒有城鎮資料，所以 `tools/flavors.py` 的 `area_towns` 所列地圖會改用 `AreaTable.db2` 補上：
+
+- 候選：`Flags_0` 含 0x200000（城鎮）的區域。Forever 沒有這個旗標，所以由 `area_extra` 逐一列出。
+- 位置：地形檔（root ADT）的 `MCNK` 記錄每個 33 碼方格的區域 ID，取該區域所有方格的中央。WDT 與 ADT 先由 `tools/casc.py` 讀取本機安裝的遊戲（組建必須與 `flavors.py` 相同，資料夾可用環境變數 `YATLAS_WOW` 指定），沒有的才從 wago.tools 下載。
+- 人工判斷：`area_skip` 排除有旗標但不是城鎮的區域（城區、地景、已不存在的地方），`area_extra` 補上沒有旗標的據點，`area_capitals` 是主城，`area_pos` 指定區域遠大於城鎮時的位置。
+- 這些資料列的 AreaPOI ID 是 0，`Localize.lua` 不會把 0 放進 `Yatlas_CityPOIs`。
+
+#### 其他地名（`Yatlas_places`，v3.1.0 起，正式版與 Forever）
+
+同一批地形檔裡，城鎮以外有名稱的區域（湖泊、山峰、谷地、遺跡、農場等）寫成 `Yatlas_places`，格式是 `{名稱, worldY, worldX, AreaTable ID}`，名稱在遊戲中以 `C_Map.GetAreaInfo` 在地化。用戶端沒有區分地形種類，所以都用 Yatlas 自己的路標圖示（`Images/Icons/Icon-Place.tga`）。
+
+- 排除：整個地區（zone）、小於 4 個方格的區域、主城的城區、測試與停用的名稱、外海，以及 `place_skip` 所列區域和其中的所有區域。
+- 顯示：預設關閉。Yatlas 地圖在每張圖塊 100 像素以上（`PLACE_ZOOM`）才顯示；世界地圖依城鎮的設定以圖示或名稱顯示。
 
 其他仍由 API 回傳、沒有 atlas 的 POI，改用遊戲世界地圖相同的 `Interface\Minimap\POIIcons` 與 `C_Minimap.GetPOITextureCoords(textureIndex)` 繪製，不再套用舊的圓圈和星星。
 

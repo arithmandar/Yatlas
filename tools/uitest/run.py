@@ -9,7 +9,7 @@ MOCK = os.path.join(HERE, 'mock.lua')
 # globals that may be nil: optional third-party addons, Blizzard strings the mock does not define,
 # tile textures created on demand and the probes of the point framework
 IGNORE = re.compile(r'^(GatherMate|Gatherer_\w+|Magellan_\w+|MapNotes_\w+|myAddOns\w*|MYADDONS_\w+|SetupFullscreenScale|'
-                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|WorldMapTrackingOptionsButtonMixin|YATLAS_NO_DATA|YA_PD_ResetList|'
+                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|WorldMapTrackingOptionsButtonMixin|YATLAS_NO_DATA|Yatlas_places|YA_PD_ResetList|'
                     r'Yatlas_MapList|LibStub|GetMinimapShape|AddonCompartmentFrame|nil|\w+MapTexture\d+|\w+Point\d+|BigYatlasFrameLockButton) @')
 FLAVORS = [  # (label, WOW_PROJECT_ID, build, toc, extra project constants)
     ('ClassicEra', 2, '1.15.9', 11509),
@@ -189,7 +189,7 @@ def run(label, pid, build, toc, actions=True):
                     n = n + 1
                     assert(p.controls[k] and p.controls[k] ~= control and p.controls[k].host == p, "control missing: "..k)
                 end
-                assert(n == 10, "controls: "..n)
+                assert(n == (next(Yatlas_places) and 11 or 10), "controls: "..n)
                 local P, W, o = p.controls, w.controls, YatlasOptions
                 local function click(c, on) c:SetChecked(on); c:_run("OnClick") end
                 w:Hide()
@@ -340,6 +340,65 @@ def run(label, pid, build, toc, actions=True):
                                 'YatlasOptionsFrame:Show(); assert(YatlasOptionsWorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_ICON, "drop-down text"); YatlasOptionsFrame:Hide(); '
                                 'table.remove(Yatlas_towns2[dir]); WorldMapFrame:Hide() '
                                 'else assert(YatlasWorldMapTowns == nil and YatlasOptionsWorldMapTowns == nil, "world map towns outside Forever") end'),
+            # other place names (Retail and Forever): off by default, on the Yatlas map only when zoomed in
+            ('place names', '''
+                local has = next(Yatlas_places) ~= nil
+                assert(has == (WOW_PROJECT_ID == 1 or WOW_PROJECT_ID == 18), "place name data")
+                assert((YatlasOptionsWorldMapPlaces ~= nil) == has, "place names check box")
+                local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
+                local opt, entry = YatlasOptions.Frames.YatlasFrame
+                local function shown()
+                    YAPoints_Update(f)
+                    local n = 0
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.dat and p.dat.setsubname == "landmarks_places" then
+                            n = n + 1
+                            assert(p.Icon._texture == YATLAS_ICON_PATH.."Icon-Place.tga", "place icon")
+                        end
+                    end
+                    return n
+                end
+                local function menu()
+                    entry = nil; shown()
+                    local add = UIDropDownMenu_AddButton
+                    UIDropDownMenu_AddButton = function(info) if info.value == "landmarks_places" then entry = info end end
+                    UIDROPDOWNMENU_MENU_LEVEL, UIDROPDOWNMENU_MENU_VALUE = 2, "landmarks"
+                    YFOODropDown_Initialize()
+                    UIDROPDOWNMENU_MENU_LEVEL, UIDROPDOWNMENU_MENU_VALUE = 1, nil
+                    UIDropDownMenu_AddButton = add
+                    return entry
+                end
+                assert(shown() == 0, "places on by default")
+                assert((menu() ~= nil) == has, "menu entry")
+                if has then
+                    assert(not entry.checked, "checked by default")
+                    entry.func({value = entry.value}, nil, nil, true)
+                    assert(menu().checked and shown() > 0, "places not shown")
+                    local zoom = opt.Zoom; opt.Zoom = 64; assert(shown() == 0, "places when zoomed out"); opt.Zoom = zoom
+                    opt.PointCfg.landmarks = true; assert(shown() == 0, "places without landmarks"); opt.PointCfg.landmarks = nil
+                    entry.func({value = entry.value}, nil, nil, false)
+                    assert(not menu().checked and shown() == 0, "places not hidden")
+                    -- world map
+                    local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY()
+                    local list = Yatlas_places[Yatlas_MapIDToDirectory(0)]
+                    table.insert(list, {"TestPlace", wy, wx, 0})
+                    WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429)
+                    local function find()
+                        for _, c in ipairs(YatlasWorldMapTowns._children) do if c._shown and c.name == "TestPlace" then return c end end
+                    end
+                    assert(not find(), "places on the world map by default")
+                    local box = YatlasOptionsWorldMapPlaces
+                    box:SetChecked(true); box:_run("OnClick")
+                    assert(YatlasOptions.WorldMapPlaces == true and find() and find().Icon._shown
+                        and find().Icon._texture == YATLAS_ICON_PATH.."Icon-Place.tga", "no place icon on the world map")
+                    Yatlas_SetWorldMapTownsMode("label"); assert(find().Label._text == "TestPlace" and not find().Icon._shown, "no place label")
+                    Yatlas_SetWorldMapTownsMode("none"); assert(not YatlasWorldMapTowns:IsShown(), "places without towns")
+                    Yatlas_SetWorldMapTownsMode(nil)
+                    box:SetChecked(false); box:_run("OnClick"); assert(not find(), "places not hidden on the world map")
+                    table.remove(list); WorldMapFrame:Hide()
+                end
+                f:Hide()
+            '''),
             # Retail: the present Tirisfal Glades (uiMapID 2070) is map 2532, with the coordinates of map 0
             ('phase map', '''
                 if next(Yatlas_PhaseMaps) then

@@ -143,6 +143,9 @@ function YatlasOptionsHandlers.OnShow(host)
     if(YATLAS_WORLDMAP_TOWNS and Yatlas_WorldMapTownsMode) then
         YatlasOptionsHandlers.WorldMapTownsSync(c.WorldMapTowns)
     end
+    if(c.WorldMapPlaces) then
+        YatlasOptionsHandlers.WorldMapPlacesOnEvent(c.WorldMapPlaces)
+    end
     YatlasOptionsFrame_Update(host)
     syncing = old
 end
@@ -257,6 +260,18 @@ function YatlasOptionsHandlers.WorldMapTownsOnEvent(self, event)
         UIDropDownMenu_SetWidth(self, 120)
         YatlasOptionsHandlers.WorldMapTownsSync(self)
     end
+end
+
+-- place names on the world map (Yatlas_places), off by default; drawn like the towns
+function YatlasOptionsHandlers.WorldMapPlacesOnEvent(self)
+    self:SetChecked(YatlasOptions.WorldMapPlaces == true)
+end
+
+function YatlasOptionsHandlers.WorldMapPlacesOnClick(self)
+    if(Yatlas_SetWorldMapPlacesEnabled) then
+        Yatlas_SetWorldMapPlacesEnabled(self:GetChecked())
+    end
+    syncothers(self.host)
 end
 
 function YatlasOptionsHandlers.FrameSelectOnEvent(self, event)

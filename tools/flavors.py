@@ -23,6 +23,12 @@ phase_maps: {MapID with the present terrain of a zone: (MapID of the shown map, 
 continent_skip: {uiMapID of a continent: MapIDs of UiMapAssignment.db2 not to draw on it}
 continent_crop: {uiMapID of a continent: {MapID: (first column, first row, last column, last row)}} the tiles of
                 a second tile map to draw on it (tile coordinates), when the rest would cover the continent
+area_towns: MapIDs whose towns are taken from AreaTable.db2 (Flags_0 0x200000) and placed in the middle of
+            their ground in the terrain files; area_skip / area_extra / area_capitals: AreaTable IDs to leave
+            out, to add without the flag and to draw as capitals; area_pos: {AreaTable ID: (zone uiMapID, x, y,
+            source)} another position for areas much larger than the town. Every other named area of these maps
+            becomes a place name (Yatlas_places), also those in area_skip, except the districts of capitals and
+            the areas in place_skip (with everything inside them)
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -85,7 +91,7 @@ FLAVORS = {
     ),
     'Forever': dict(
         # World of Warcraft: Forever (WOW_PROJECT_CAMELOT = 18): the 1-60 world on the mainline engine
-        build='1.60.1.71427', check='isForever', label='World of Warcraft: Forever',
+        build='1.60.1.71619', product='wowf', check='isForever', label='World of Warcraft: Forever',
         world=[
             (0, 1415, 'Eastern Kingdoms'),
             (1, 1414, 'Kalimdor'),
@@ -115,9 +121,30 @@ FLAVORS = {
             (3052, 1452, 49.79, 47.16, 'icy-veins.com'),                 # Barrow Deeps raid (Winterspring door)
             (3052, 2482, 68.87, 62.47, 'icy-veins.com'),                 # Barrow Deeps raid (Mount Hyjal door)
         ],
+        # the new zones; this client has no town flag, so the towns are listed here. Shen'dralas has an inn,
+        # but no area of its own for it
+        area_towns=(0, 1, 2991),
+        # settlements (inn or vendors)
+        area_extra={
+            16724,  # Farholde Keep
+            16727,  # Powderfuse Port
+            16743,  # Rog'mar
+            16726,  # Bolder'ok
+            16744,  # Southern Watch
+            16848,  # Elderwild
+            16849,  # Summit of Eternity
+            16624,  # Shen'dar Village
+            16635,  # Thendal Village
+            16636,  # Falaath Village
+            16638,  # Valanaar
+        },
+        # its area is the whole summit; the inn is at (zone uiMapID, x, y, source)
+        area_pos={16849: (2482, 69.2, 49.1, 'classicwowforever.com')},
+        # Gilneas City and New Avalon are not part of the playable world
+        place_skip={16757, 16335},
     ),
     'Mainline': dict(
-        build='12.1.7.71423', check='isRetail', label='Retail (Midnight)',
+        build='12.1.7.71586', product='wow', check='isRetail', label='Retail (Midnight)',
         world=[
             (0, 13, 'Eastern Kingdoms'),
             (1, 12, 'Kalimdor'),
@@ -149,6 +176,308 @@ FLAVORS = {
             (974, 407, 'Darkmoon Island'),
         ],
         journal=True, corpse='self',
+        area_towns=(0, 1, 530, 571, 646, 732, 870, 1064, 1116, 1220, 1669, 1642, 1643, 1718, 2222, 2374, 2444, 2570,
+                    2454, 2548, 2552, 2601, 2706, 2127, 2738, 2694, 2771),
+        # flagged as a town, but a city district, a starting area, a landscape or gone in the present
+        area_skip={
+            6555,  # Northern Elwynn Mountains
+            9,  # Northshire Valley
+            5398,  # Stormwind City Outskirts
+            924,  # Valley of Kings
+            5390,  # The Canals
+            271,  # Ruins of Southshore
+            146,  # Stonewrought Dam
+            16084,  # The Royal Exchange
+            16083,  # Walk of Elders
+            16085,  # Court of Blood
+            8411,  # Lion's Rest
+            340,  # Ruins of Kargath
+            809,  # Gates of Ironforge
+            16086,  # Court of the Sun
+            5154,  # Mage Quarter
+            7486,  # Stormwind Gate
+            5150,  # Dwarven District
+            5314,  # Stormwind Lake
+            5316,  # Olivia's Pond
+            9171,  # Stormwind Embassy
+            5151,  # Cathedral Square
+            5148,  # Trade District
+            5346,  # Stormwind City Cemetery
+            5397,  # The Wollerton Stead
+            5149,  # Old Town
+            5030,  # Shallow's End
+            5428,  # The Eastern Earthshrine
+            6292,  # Stormwind Keep
+            16202,  # Witherbark Bluffs
+            220,  # Red Cloud Mesa
+            188,  # Shadowglen
+            363,  # Valley of Trials
+            1657,  # Darnassus
+            2300,  # Caverns of Time
+            5168,  # Valley of Honor
+            5170,  # Valley of Strength
+            6747,  # Razor Hill Outskirts
+            5169,  # Valley of Spirits
+            6748,  # Sen'jin Village Outskirts
+            5171,  # Valley of Wisdom
+            5167,  # The Drag
+            5687,  # The Howling Oak
+            5332,  # Orgrimmar Embassy
+            5781,  # Nordune Ridge
+            5429,  # The Western Earthshrine
+            6750,  # Razor Hill Watchtower
+            3526,  # Ammen Vale
+            3431,  # Sunstrider Isle
+            3487,  # Silvermoon City (Burning Crusade)
+            3896,  # Aldor Rise
+            3898,  # Scryer's Tier
+            3469,  # Thuron's Livery
+            5853,  # Garrosh'ar Point
+            7269,  # Spire of Light
+            9604,  # Tusk Isle
+            9603,  # Isle of Fangs
+            8965,  # Xibala
+            8729,  # The Sliver
+            8962,  # Terrace of the Devoted
+            8727,  # Garden of the Loa
+            9345,  # The Golden Road
+            8732,  # Temple of the Prophet
+            9543,  # The Mugambala
+            9361,  # Terrace of the Speakers
+            8666,  # Grand Bazaar
+            9173,  # The Zocalo
+            9172,  # Terrace of the Chosen
+            9364,  # Conqueror's Path
+            9768,  # Vulture's Nest
+            9624,  # Verdant Hollow
+            9974,  # Mistvine Ledge
+            10015,  # Tol Dagor
+            9338,  # Waning Glacier
+            8717,  # Boralus Harbor
+            8716,  # Proudmoore Keep
+            8718,  # Tradewinds Market
+            9767,  # Shrine of the Storm
+            9829,  # Windfall Cavern
+            11400,  # The Maw
+            11002,  # Old Gate
+            12909,  # Cliffs of Respite
+            14511,  # Wingrest Bay
+            13722,  # Wild Coast
+            13921,  # Ancient Bough
+            14516,  # Lost Canal
+            13754,  # The Carving Winds
+            13728,  # Ruby Life Pools
+            15132,  # Terrace of the Moon
+            14860,  # Amirdrassil
+            15017,  # Rootwoven Strand
+            14944,  # The Undersea
+            15106,  # Bleak Sand
+            15025,  # The Faded Shore
+            15326,  # Growling Hollow
+            15024,  # Torchlight Mine
+            14852,  # Stillstone Pond
+            14850,  # The Whirring Field
+            14851,  # Fungal Fields
+            15537,  # Stormtide Dregs
+            15538,  # Deadfin Mire
+            15539,  # Ghoststone Diggings
+            15536,  # Jetsam Drift
+            15535,  # Flotsam Shoal
+            15944,  # Tempest's Crest
+            12245,  # Glitterfall Basin
+            9824,  # Mudfisher Cove
+            8711,  # Gloom Hollow
+            9833,  # Diretusk Hollow
+            8866,  # Deadwood Cove
+            8919,  # Whistlebloom Oasis
+            9961,  # Veiled Grotto
+            9623,  # Tidebreak Summit
+            8689,  # Zul'jan Ruins
+            8913,  # Zo'bal Ruins
+            14848,  # The Aegis Wall
+            9170,  # Timbered Strand
+            9367,  # Brennadam Square (Brennadam is a town of its own)
+        },
+        # settlements without the flag
+        area_extra={
+            16203,  # Camp Stonewash
+            16586,  # Torntusk Overlook
+            16183,  # Amani'Zar Village
+            16418,  # Shadebasin Watch
+            15995,  # Fairbreeze Village
+            16001,  # Tranquillien
+            16774,  # Tokka's Landing
+            16426,  # Silverglade Refuge
+            5950,  # Grookin Hill
+            5931,  # The Arboretum
+            6077,  # Sri-La Village
+            5855,  # Tian Monastery
+            5935,  # Pearlfin Village
+            5936,  # Pang's Stead
+            6000,  # Zhu's Watch
+            6007,  # Thunder Cleft
+            5968,  # Stoneplow
+            6013,  # Dawnchaser Retreat
+            6016,  # Sentinel Basecamp
+            6146,  # Marista
+            6059,  # Binan Village
+            6094,  # Eastwind Rest
+            6095,  # Westwind Rest
+            6128,  # Shado-Pan Fallback
+            6383,  # Winter's Blossom
+            6166,  # Longying Outpost
+            6193,  # Rensai's Watchpost
+            6197,  # Shado-Pan Garrison
+            6315,  # Klaxxi'vess
+            6368,  # Soggy's Gamble
+            6334,  # The Sunset Brewgarden
+            6080,  # Serpent's Overlook
+            6516,  # Paw'don Village
+            6923,  # Embaari Village
+            6957,  # Exile's Rise
+            6869,  # Wor'gol
+            6864,  # Bladespire Citadel
+            6777,  # Stonefang Outpost
+            7033,  # Darkspear's Edge
+            7115,  # Zangarra
+            7112,  # Frostwolf Overlook
+            7098,  # Vol'jin's Pride
+            7133,  # Durotan's Grasp
+            7132,  # Redemption Rise
+            6925,  # Anchorite's Sojourn
+            6933,  # Terokkar Refuge
+            7197,  # Axefall
+            7198,  # Southport
+            7059,  # Wor'var
+            7063,  # Riverside Post
+            7081,  # Telaari Station
+            7061,  # Yrel's Watch
+            7162,  # Pinchwhistle Gearworks
+            6876,  # Bastion Rise
+            7111,  # Crow's Crook
+            6914,  # Deeproot
+            7183,  # Breaker's Crown
+            7075,  # Wolf's Stand
+            7522,  # Lion's Watch
+            7523,  # Vol'mar
+            7536,  # Aktar's Post
+            7750,  # Sha'naari Refuge
+            7116,  # Elodor
+            7097,  # Fort Wrynn
+            7332,  # Stormshield
+            7004,  # Frostwall
+            7078,  # Lunarfall
+            7180,  # Talon Watch
+            7036,  # Veil Terokk
+            7481,  # Akeeta's Hovel
+            7199,  # Apexis Excavation
+            7340,  # Azurewing Repose
+            7535,  # Challiane's Terrace
+            7599,  # Shackle's Den
+            7642,  # Bradensbrook
+            7564,  # Forsaken Foothold
+            7803,  # Valdisdall
+            7699,  # Greywatch
+            7850,  # Lorna's Watch
+            7726,  # Skyhorn
+            7815,  # Obsidian Overlook
+            7662,  # Ironhorn Enclave
+            8029,  # Starsong Refuge
+            7733,  # Nesingwary's Retreat
+            7949,  # Stonehoof Watch
+            8371,  # Wardens' Redoubt
+            8560,  # Vengeance Point
+            8554,  # Deliverance Point
+            8230,  # Irongrove Retreat
+            7840,  # Meredil
+            8148,  # Suramar City
+            8350,  # Illidari Perch
+            8370,  # Watchers' Aerie
+            9140,  # Hope's Landing
+            9139,  # Light's Purchase
+            9138,  # The Veiled Den
+            9045,  # Atal'Gral
+            9381,  # Southwind Station
+            8903,  # Eastpoint Station
+            9124,  # Anglepoint Wharf
+            10550,  # Utama's Stand
+            11394,  # Ekka's Hideaway
+            10979,  # Darkhaven
+            10982,  # Pridefall Hamlet
+            11515,  # Tirna Vaal
+            11531,  # Hibernal Hollow
+            12858,  # Heart of the Forest
+            13231,  # Root-Home
+            13161,  # Claw's Edge
+            13333,  # Spider's Watch
+            12248,  # Keres' Rest
+            13305,  # Plague Watch
+            11467,  # The Spearhead
+            13399,  # Xandria's Vigil
+            13437,  # Ve'nari's Refuge
+            13632,  # Haven
+            13690,  # Faith's Repose
+            13658,  # Pilgrim's Grace
+            13764,  # Maruukai
+            13834,  # Camp Antonidas
+            13859,  # Camp Nowhere
+            13888,  # Three-Falls Lookout
+            13743,  # Timberstep Outpost
+            13780,  # Teerakai
+            13772,  # Broadhoof Outpost
+            14010,  # Shady Sanctuary
+            14147,  # Pinewood Post
+            14524,  # Uktulut Outpost
+            13736,  # Apex Observatory
+            13732,  # Dragonscale Basecamp
+            13864,  # Gelikyr Post
+            13820,  # Eon's Fringe
+            13942,  # Rubyscale Outpost
+            13934,  # Rhonin's Shield
+            14346,  # Uktulut Pier
+            14656,  # Morqut Village
+            15115,  # Bel'ameth
+            13825,  # Azure Archives
+            13818,  # Temporal Conflux
+            14520,  # Loamm
+            14655,  # Obsidian Rest
+            14659,  # Dragonscale Camp
+            14858,  # Verdant Landing
+            14912,  # Wellspring Overlook
+            14772,  # Freywold Village
+            14837,  # Durgaz Cabin
+            14784,  # Rambleshire
+            14767,  # Mmarl
+            15034,  # Lightspark
+            14928,  # Light's Redoubt
+            14812,  # Opportunity Point
+            15107,  # Lorel's Crossing
+            14820,  # Shadowvein Point
+            14958,  # Wildcamp Or'lay
+            15528,  # Gutterville
+            15797,  # Eco-Dome: Rhovan
+            15802,  # Shan'dorah
+            15807,  # Overlook Zo'Shuul
+            15928,  # Har'mara
+            15950,  # Locus Point
+            15958,  # Masters' Perch
+        },
+        # cities, drawn as capitals (most of them have no flag either)
+        area_capitals={
+            15969,  # Silvermoon City
+            6142,  # Shrine of Seven Stars
+            6554,  # Shrine of Two Moons
+            7502,  # Dalaran
+            8670,  # Dazar'alor
+            8568,  # Boralus
+            10565,  # Oribos
+            13862,  # Valdrakken
+            14771,  # Dornogal
+            14753,  # City of Threads
+            15347,  # Undermine
+        },
+        # Darnassus, the old Silvermoon City, Stormwind City Outskirts, Brennadam Square (in the town of Brennadam)
+        place_skip={1657, 3487, 5398, 9367},
         # Okril'lon Hold; map art of the Blasted Lands (UiMapXMapArt.db2): 18 = past, 628 = present
         renamed_towns={'Dreadmaul Hold': (7026, 17, 18)},
         # Tirisfal Glades after the Battle for Lordaeron (uiMapID 2070); past = Tirisfal Glades 18, Undercity 90

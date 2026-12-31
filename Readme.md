@@ -58,6 +58,8 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 ### Points on the map
 
 - Towns and landmarks, read live from the game
+- Towns on every continent of Retail and in the new zones of WoW Forever (from v3.1.0)
+- Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, from v3.1.0). They are off by default and appear when you zoom in.
 - Dungeon and raid entrances, using the game's own icons
 - Smaller settlements, with localized names. From v3.0.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi), and Bronzebeard Encampment in Silithus only appears in the past.
 - Flight paths for your faction. Undiscovered ones are dimmed.
@@ -65,7 +67,7 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 - Skyriding race start points (Retail).
 - Party and raid members
 
-You can turn each type of point on or off from the options menu. Landmarks have a submenu with separate switches for instances, capitals, towns, travel (boats, zeppelins and portals, Retail) and other landmarks.
+You can turn each type of point on or off from the options menu. Landmarks have a submenu with separate switches for instances, capitals, towns, place names (Retail and WoW Forever), travel (boats, zeppelins and portals, Retail) and other landmarks.
 
 ### Minimap terrain on the world map
 
@@ -76,11 +78,12 @@ From v2.0.0, on every supported client, Yatlas can draw the minimap terrain on t
 - The world map itself, dungeons, multi-floor maps and Khaz Algar keep the original art.
 - **Timelines** (Retail, from v3.0.0): Tirisfal Glades, Arathi Highlands, the Blasted Lands, Silithus, Dustwallow Marsh (Theramore) and Darkshore show the terrain of the past or the present, depending on the version of the zone you are in (Zidormi).
 - **Towns** (from v2.1.0): the towns and capitals of the Yatlas map are shown on top of the terrain, as house icons with the name in a tooltip (default), as names with a black outline, or not at all.
+- **Place names** (Retail and WoW Forever, from v3.1.0): lakes, peaks, ruins and other named areas can be added in the same style. Off by default.
 - **Open sea** (from v2.1.0): the game has no minimap tiles there, so Yatlas fills the gaps with the sea colour of the surrounding tiles. The void around Outland is filled with black (from v3.0.0). Argus, the Khaz Algar underground and the Burning Crusade zones around Azuremyst Isle and Quel'Thalas keep the original art there.
 - The **Yatlas world map button** sits in the row of world map buttons (placed by Krowi_WorldMapButtons). Left-click it to turn the terrain on or off. Right-click it to open the Yatlas options. The icon is grey while the terrain is off and dimmed on maps that keep the original art.
-- If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, and a link to the Yatlas options.
+- If **World Map Tracking Enhanced** is installed, its world map menu gets a Yatlas entry with the same switch, the choice of how towns are shown, the place names switch, and a link to the Yatlas options.
 
-The options dialog has three settings for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map** (both on by default), and **Towns on the world map** (Icons, Names or Off; Icons by default).
+The options dialog has three settings for this: **Show minimap terrain on the world map** and **Show the Yatlas button on the world map** (both on by default), and **Towns on the world map** (Icons, Names or Off; Icons by default). On Retail and WoW Forever there is a fourth one, **Also show other place names on the world map** (off by default).
 
 ### Known limitations
 
@@ -106,13 +109,13 @@ The options dialog has three settings for this: **Show minimap terrain on the wo
 | `Modules/` | Point sets loaded by `Modules/index.xml` (landmarks, flight paths, delves, races, players, ...) and `worldmap.lua` (minimap terrain, towns and sea fill on the world map, the world map button and the World Map Tracking Enhanced entry) |
 | `Data/` | `Data.xml` loads `Common.lua` (shared data), one generated `mapdb.lua` + `mapdb2.lua` per client in `ClassicEra/`, `Forever/`, `TBC/`, `Mists/`, `Mainline/` (minimap tiles, map areas, instances, towns, flight paths; each file returns at once on other clients) and `Localize.lua` |
 | `Locale/` | UI strings: enUS (default), deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW |
-| `Images/` | Addon textures and icons (BLP) |
+| `Images/` | Addon textures and icons (BLP, TGA) |
 | `tools/` | Python scripts that regenerate the map data, and the load test in `tools/uitest/` (not included in releases) |
 | `Docs/` | Changelog, data sources and the CurseForge description |
 
 ## Map data
 
-The map data is generated from the client DB2 tables and WDT files of each supported build, which can be browsed on wago.tools: [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313), [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321), [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317), [1.60.1.71427](https://wago.tools/db2?build=1.60.1.71427) and [12.1.7.71423](https://wago.tools/db2?build=12.1.7.71423). [`Docs/DataSources.md`](Docs/DataSources.md) describes where each table comes from and the API changes. [`tools/README.md`](tools/README.md) explains how to regenerate the files in `Data/`.
+The map data is generated from the client DB2 tables and map files (WDT and ADT) of each supported build, which can be browsed on wago.tools: [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313), [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321), [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317), [1.60.1.71619](https://wago.tools/db2?build=1.60.1.71619) and [12.1.7.71586](https://wago.tools/db2?build=12.1.7.71586). [`Docs/DataSources.md`](Docs/DataSources.md) describes where each table comes from and the API changes. [`tools/README.md`](tools/README.md) explains how to regenerate the files in `Data/`.
 
 ## License
 

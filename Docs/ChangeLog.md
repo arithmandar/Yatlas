@@ -1,5 +1,23 @@
 # Yatlas ChangeLog
 
+### v3.1.0 (unreleased)
+
+**Towns (Retail and WoW Forever)**
+
+- Retail: towns are now also shown on the newer continents, from Pandaria and Draenor to Khaz Algar and Midnight's Quel'Thalas, together with their capitals. Missing towns on the older continents were added too
+- WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added
+- The other clients keep their current towns for now
+
+**Place names (Retail and WoW Forever)**
+
+- New: other named areas such as lakes, peaks, valleys, ruins and farms can be shown with a signpost icon. They are off by default
+- Yatlas map: switch on "Place names" in the landmarks submenu. They appear when you zoom in
+- World map: switch on "Also show other place names on the world map" in the options or in the World Map Tracking Enhanced menu. They follow the towns setting (icons, names or off)
+
+**Data tools**
+
+- Data generator: finds the middle of each area in the terrain files, read from the installed game when it has the same build, and downloaded otherwise
+
 ### v3.0.0 (Dec. 31, 2026)
 
 **World map: continents**

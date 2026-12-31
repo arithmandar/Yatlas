@@ -1,5 +1,33 @@
 # Yatlas ChangeLog
 
+### v3.1.0 (Jan. 01, 2027)
+
+**Towns**
+
+- Retail: towns are now also shown on the newer continents, from Pandaria and Draenor to Khaz Algar and Midnight's Quel'Thalas, together with their capitals. Missing towns on the older continents were added too
+- WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added, together with missing settlements of the old world
+- Mists of Pandaria Classic: the towns of Pandaria were added, with the Shrine of Seven Stars and the Shrine of Two Moons as capitals, together with missing towns on the older continents
+- Classic Era and Burning Crusade Classic (Anniversary): missing settlements were added
+- Retail and Mists of Pandaria Classic: removed old towns that no longer exist since the Cataclysm (Kolkar Village, The Talondeep Path, Mirage Raceway, Ironstone Camp, The Weathered Nook, Roguefeather Den, and Dalaran, which is now Dalaran Crater)
+- Retail and Mists of Pandaria Classic: Magram Territory (Desolace), Valormok (Azshara) and Rut'theran Village (Teldrassil) are shown where they are now
+- Every client: corrected the positions of Jaedenar (Felwood) and Grimtotem Compound (Feralas)
+
+**Place names (every client)**
+
+- New: other named areas such as lakes, peaks, valleys, ruins and farms can be shown with a signpost icon. They are off by default
+- Yatlas map: switch on "Place names" in the landmarks submenu. The names of places, towns and capitals are then written under their icons, where there is room. They are hidden when you zoom far out
+- World map: switch on "Also show other place names on the world map" in the options or in the World Map Tracking Enhanced menu. They follow the towns setting (icons, names or off)
+- To keep the world map readable, only the names of the shown zone are used and names never overlap: towns and larger areas go first, and smaller ones appear as you zoom in
+- Town names on the world map are at least 12 points high
+
+**Fixes**
+
+- Yatlas map: the check marks in the "Show points" menu no longer disappear while the menu is open, and its entries are drawn as check boxes
+
+**Data tools**
+
+- Data generator: finds the middle of each area in the terrain files, read from the installed game when it has the same build, and downloaded otherwise
+
 ### v3.0.0 (Dec. 31, 2026)
 
 **World map: continents**

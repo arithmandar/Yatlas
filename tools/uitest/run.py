@@ -9,7 +9,7 @@ MOCK = os.path.join(HERE, 'mock.lua')
 # globals that may be nil: optional third-party addons, Blizzard strings the mock does not define,
 # tile textures created on demand and the probes of the point framework
 IGNORE = re.compile(r'^(GatherMate|Gatherer_\w+|Magellan_\w+|MapNotes_\w+|myAddOns\w*|MYADDONS_\w+|SetupFullscreenScale|'
-                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|WorldMapTrackingOptionsButtonMixin|YATLAS_NO_DATA|YA_PD_ResetList|'
+                    r'DELVES_LABEL|DRAGONRIDING_RACES_MAP_TOGGLE|WOW_PROJECT_CAMELOT|WorldMapTrackingPinButtonMixin|WorldMapTrackingOptionsButtonMixin|YATLAS_NO_DATA|Yatlas_places|YA_PD_ResetList|'
                     r'Yatlas_MapList|LibStub|GetMinimapShape|AddonCompartmentFrame|nil|\w+MapTexture\d+|\w+Point\d+|BigYatlasFrameLockButton) @')
 FLAVORS = [  # (label, WOW_PROJECT_ID, build, toc, extra project constants)
     ('ClassicEra', 2, '1.15.9', 11509),
@@ -189,7 +189,7 @@ def run(label, pid, build, toc, actions=True):
                     n = n + 1
                     assert(p.controls[k] and p.controls[k] ~= control and p.controls[k].host == p, "control missing: "..k)
                 end
-                assert(n == 10, "controls: "..n)
+                assert(n == (next(Yatlas_places) and 11 or 10), "controls: "..n)
                 local P, W, o = p.controls, w.controls, YatlasOptions
                 local function click(c, on) c:SetChecked(on); c:_run("OnClick") end
                 w:Hide()
@@ -340,6 +340,112 @@ def run(label, pid, build, toc, actions=True):
                                 'YatlasOptionsFrame:Show(); assert(YatlasOptionsWorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_ICON, "drop-down text"); YatlasOptionsFrame:Hide(); '
                                 'table.remove(Yatlas_towns2[dir]); WorldMapFrame:Hide() '
                                 'else assert(YatlasWorldMapTowns == nil and YatlasOptionsWorldMapTowns == nil, "world map towns outside Forever") end'),
+            # other place names: off by default, on the Yatlas map only when zoomed in
+            ('place names', '''
+                local has = next(Yatlas_places) ~= nil
+                assert(has, "place name data")
+                assert((YatlasOptionsWorldMapPlaces ~= nil) == has, "place names check box")
+                local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
+                local opt, entry = YatlasOptions.Frames.YatlasFrame
+                local function shown()
+                    YAPoints_Update(f)
+                    local n = 0
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.dat and p.dat.setsubname == "landmarks_places" then
+                            n = n + 1
+                            assert(p.Icon._texture == YATLAS_ICON_PATH.."Icon-Place.tga", "place icon")
+                        end
+                    end
+                    return n
+                end
+                local function menu()
+                    entry = nil; shown()
+                    local add = UIDropDownMenu_AddButton
+                    UIDropDownMenu_AddButton = function(info) if info.value == "landmarks_places" then entry = info end end
+                    UIDROPDOWNMENU_MENU_LEVEL, UIDROPDOWNMENU_MENU_VALUE = 2, "landmarks"
+                    YFOODropDown_Initialize()
+                    UIDROPDOWNMENU_MENU_LEVEL, UIDROPDOWNMENU_MENU_VALUE = 1, nil
+                    UIDropDownMenu_AddButton = add
+                    return entry
+                end
+                local function checked() menu(); return entry.checked(entry) end
+                -- names under the icons
+                local function labels()
+                    shown()
+                    local n = 0
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.Label and p.Label._shown then
+                            n = n + 1
+                            assert(p.Label._text == p.dat.name and p.Label._fontsize >= 12, "label text")
+                        end
+                    end
+                    return n
+                end
+                assert(shown() == 0, "places on by default")
+                assert(labels() == 0, "names by default")
+                local before = MOCK.refreshed; f:AdjustLocation(0, 0, true)
+                assert(MOCK.refreshed == before, "moving the map redraws the open menu")
+                assert((menu() ~= nil) == has, "menu entry")
+                if has then
+                    assert(not checked(), "checked by default")
+                    entry.func({value = entry.value}, nil, nil, true)
+                    assert(checked() and shown() > 0, "places not shown")
+                    assert(labels() > 0, "no names on the Yatlas map")
+                    -- a smaller area at the same spot gets an icon, but no name
+                    local first, dup
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.Label and p.Label._shown and p.dat.rank then first = p.dat end
+                    end
+                    assert(first, "no place with a name")
+                    local all = Yatlas_places[opt.Map]
+                    local row = all[first.rank]
+                    table.insert(all, {"TestDup", row[2], row[3], 0, 0}); YAPoints_ForceUpdate(f); shown()
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.dat and p.dat.name == "TestDup" then dup = p end
+                    end
+                    assert(dup and not (dup.Label and dup.Label._shown), "names overlap")
+                    table.remove(all); YAPoints_ForceUpdate(f)
+                    local zoom = opt.Zoom; opt.Zoom = 64; assert(shown() == 0 and labels() == 0, "places when zoomed out"); opt.Zoom = zoom
+                    opt.PointCfg.landmarks = true; assert(shown() == 0, "places without landmarks"); opt.PointCfg.landmarks = nil
+                    entry.func({value = entry.value}, nil, nil, false)
+                    assert(not checked() and shown() == 0 and labels() == 0, "places not hidden")
+                    -- world map
+                    local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY()
+                    local list = Yatlas_places[Yatlas_MapIDToDirectory(0)]
+                    local cities, towns = Yatlas_cities, Yatlas_towns2
+                    Yatlas_cities, Yatlas_towns2 = {}, {}
+                    -- a place, a smaller one at the same spot and one of another zone (Westfall)
+                    table.insert(list, 1, {"TestPlace", wy, wx, 0, 0})
+                    table.insert(list, 2, {"TestSmall", wy, wx, 0, 0})
+                    table.insert(list, 3, {"TestFar", wy + 600, wx, 0, 40})
+                    WorldMapFrame:Show(); WorldMapFrame:SetMapID(1429)
+                    local function find(name)
+                        for _, c in ipairs(YatlasWorldMapTowns._children) do if c._shown and c.name == (name or "TestPlace") then return c end end
+                    end
+                    assert(not find(), "places on the world map by default")
+                    local box = YatlasOptionsWorldMapPlaces
+                    box:SetChecked(true); box:_run("OnClick")
+                    assert(YatlasOptions.WorldMapPlaces == true and find() and find().Icon._shown
+                        and find().Icon._texture == YATLAS_ICON_PATH.."Icon-Place.tga", "no place icon on the world map")
+                    Yatlas_SetWorldMapTownsMode("label"); assert(find().Label._text == "TestPlace" and not find().Icon._shown, "no place label")
+                    assert(not find("TestSmall"), "place names overlap")
+                    local known = false
+                    for _, id in pairs(Yatlas_UiMapIds[Yatlas_MapIDToDirectory(0)]) do known = known or id == 1429 end
+                    assert(known == (WOW_PROJECT_ID ~= 1 and WOW_PROJECT_ID ~= 19) and (not known or not find("TestFar")), "place of another zone")
+                    for i = 1, 40 do Yatlas_WorldMapTerrainRefresh(); Yatlas_WorldMapTownsRescale() end
+                    assert(find().Label._fontsize == 12, "label size changed: "..tostring(find().Label._fontsize))
+                    -- a town at the same spot goes first
+                    Yatlas_towns2 = {[Yatlas_MapIDToDirectory(0)] = {{"TestTown", wy, wx, 0}}}
+                    Yatlas_WorldMapTerrainRefresh(); assert(find("TestTown") and not find(), "place over a town")
+                    Yatlas_towns2 = {}; Yatlas_WorldMapTerrainRefresh(); assert(find(), "place not back")
+                    Yatlas_SetWorldMapTownsMode("none"); assert(not YatlasWorldMapTowns:IsShown(), "places without towns")
+                    Yatlas_SetWorldMapTownsMode(nil)
+                    box:SetChecked(false); box:_run("OnClick"); assert(not find(), "places not hidden on the world map")
+                    for i = 1, 3 do table.remove(list, 1) end
+                    Yatlas_cities, Yatlas_towns2 = cities, towns; WorldMapFrame:Hide()
+                end
+                f:Hide()
+            '''),
             # Retail: the present Tirisfal Glades (uiMapID 2070) is map 2532, with the coordinates of map 0
             ('phase map', '''
                 if next(Yatlas_PhaseMaps) then

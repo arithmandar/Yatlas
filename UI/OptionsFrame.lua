@@ -8,6 +8,10 @@ local function extraheight()
     -- and the world map towns drop-down
     if(YATLAS_WORLDMAP_TOWNS) then
         extra = extra + 34
+        -- and the place names check box
+        if(next(Yatlas_places) ~= nil) then
+            extra = extra + 28
+        end
     end
     return extra
 end
@@ -74,6 +78,14 @@ local function createControls(f, prefix, dx, dy)
                 OnEvent = YatlasOptionsHandlers.WorldMapTownsOnEvent,
             },
         }
+        if(next(Yatlas_places) ~= nil) then
+            c.WorldMapPlaces = Yatlas_CreateCheckBox{
+                name = prefix.."WorldMapPlaces", parent = f, anchor = {"TOPLEFT", nil, nil, 24 + dx, -228 + dy},
+                label = "YATLAS_OPTIONS_WORLDMAPPLACES",
+                onEvent = YatlasOptionsHandlers.WorldMapPlacesOnEvent,
+                onClick = YatlasOptionsHandlers.WorldMapPlacesOnClick,
+            }
+        end
     end
 
     local box = Yatlas_CreateOptionBox(prefix.."FrameFrame", f, {"TOPLEFT", nil, nil, 24 + dx, -166 - extra + dy}, 226)

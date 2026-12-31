@@ -6,6 +6,7 @@ local landmarkaltdungeon = {nil,nil,nil,nil,-1,"Dungeon"}     -- blue circle
 local landmarkaltraid = {nil,nil,nil,nil,-1,"Raid"}           -- green circle
 local landmarkalttown = {nil,nil,nil,nil,-4,"poi-town"}
 local landmarkaltcity = {nil,nil,nil,nil,5,"poi-majorcity"}
+local landmarkaltplace = {nil,nil,nil,nil,-5}                 -- signpost, Images\Icons\Icon-Place.tga
 -- capitals with a faction icon of Interface\Minimap\POIIcons (Retail: 46 - 49), drawn like the world map
 local landmarkaltpoi = {}
 local function cityalt(v)
@@ -30,10 +31,16 @@ local KINDS = {
     {key = "instances", label = function() return YATLAS_POINTS_LM_INSTANCES end},
     {key = "capitals",  label = function() return YATLAS_POINTS_LM_CAPITALS end},
     {key = "towns",     label = function() return YATLAS_POINTS_LM_TOWNS end},
+    -- lakes, peaks, ruins, farms ... : off until switched on (PointCfg false = shown), and only drawn
+    -- from PLACE_ZOOM on, there are thousands of them
+    {key = "places",    label = function() return YATLAS_POINTS_LM_PLACES end,
+                        off = true, available = function() return next(Yatlas_places) ~= nil end},
     {key = "travel",    label = function() return YATLAS_POINTS_LM_TRAVEL end,
                         mainline = true},   -- only the mainline map API has these POIs
     {key = "other",     label = function() return YATLAS_POINTS_LM_OTHER end},
 }
+local PLACE_ZOOM = 100      -- screen pixels per map tile (533 yards)
+local PLACES = "landmarks_places"
 local kindopt = {}
 for _, k in ipairs(KINDS) do
     kindopt[k.key] = {setsubname = "landmarks_"..k.key}
@@ -85,6 +92,14 @@ function set.getpoints(name, map)
             YAPoints_AddPoint(nil, "landmarks", v[1], x, y,
                               (v[5] == 2) and kindopt.capitals or kindopt.towns, cityalt(v))
         end
+    end
+
+    -- other named areas (AreaTable.db2 + terrain files): {name, worldY, worldX, AreaTableID}
+    for h,v in ipairs(Yatlas_places[map] or {}) do
+        local x,y = Yatlas_Big2Mini_Coord(v[2],v[3])
+
+        -- rank: the list has the biggest area first (see set.layout)
+        YAPoints_AddPoint(nil, "landmarks", v[1], x, y, kindopt.places, landmarkaltplace).rank = h
     end
 
      -- 'other towns' ...we got these...from OURSELVES!
@@ -182,6 +197,9 @@ function set.setuppoint(point, env, dat)
             g = 0.8
             b = 1
             bgtextname = YATLAS_ICON_PATH.."Icon-Exclaim"
+        elseif(tindex == -5) then
+            r,g,b = 1,1,1
+            bgtextname = YATLAS_ICON_PATH.."Icon-Place.tga"
         end
     else
        x1, x2, y1, y2 = Yatlas_GetPOITextureCoords(tindex)
@@ -208,6 +226,93 @@ function set.setuppoint(point, env, dat)
     bg:SetVertexColor(r, g, b, 1)
 end
 
+-- Place names switched on: write the names of capitals, towns and places under their icons. A name
+-- is only written where it has room: capitals and towns go first, then the biggest areas.
+local MIN_FONT = 12         -- smaller text is hard to read
+local GAP = 4               -- free pixels beside a name
+local ROW = 32              -- boxes are looked up in rows of this height
+local LABELS = {
+    landmarks_capitals = {-1, 1, 0.82, 0},      -- rank, colour (like the world map)
+    landmarks_towns    = {0, 1, 1, 1},
+    landmarks_places   = {nil, 0.75, 0.85, 0.75},
+}
+
+local function pointlabel(point)
+    local label = point.Label
+    if(label == nil) then
+        label = point:CreateFontString(nil, "OVERLAY")
+        label:SetFontObject(GameFontHighlightSmall)
+        local file, size = GameFontHighlightSmall:GetFont()
+        if(file and size) then
+            label:SetFont(file, math.max(size, MIN_FONT), "OUTLINE")
+        end
+        label:SetPoint("TOP", point.Icon, "BOTTOM", 0, -1)
+        point.Label = label
+    end
+    return label
+end
+
+function set.layout(points, env)
+    local frame, z = env.current_frame, env.zoom
+    if(z < PLACE_ZOOM or not next(Yatlas_places) or
+            YatlasOptions.Frames[env.current_lm].PointCfg[PLACES] ~= false) then
+        return
+    end
+
+    -- boxes that are taken {left, top, right, bottom}, in canvas pixels: icons, then names
+    local rows = {}
+    local function take(l, t, r, b)
+        local box = {l, t, r, b}
+        for i = math.floor(t/ROW), math.floor(b/ROW) do
+            rows[i] = rows[i] or {}
+            table.insert(rows[i], box)
+        end
+    end
+    local function isfree(l, t, r, b)
+        for i = math.floor(t/ROW), math.floor(b/ROW) do
+            for _, o in ipairs(rows[i] or {}) do
+                if(l < o[3] and r > o[1] and t < o[4] and b > o[2]) then
+                    return false
+                end
+            end
+        end
+        return true
+    end
+
+    local half = frame.opt.IconSize/2
+    local named = {}
+    for _, point in ipairs(points) do
+        local dat = point.dat
+        local x, y = (dat.x - frame.tilex)*z - half, (dat.y - frame.tiley)*z - half
+        local w, h = point.Icon:GetWidth(), point.Icon:GetHeight()
+        take(x, y, x + w, y + h)
+
+        local style = LABELS[dat.setsubname]
+        if(style) then
+            named[#named + 1] = {point, style[1] or dat.rank, x + w/2, y + h + 1, style, #named}
+        end
+    end
+    table.sort(named, function(a, b)
+        if(a[2] ~= b[2]) then
+            return a[2] < b[2]
+        end
+        return a[6] < b[6]
+    end)
+
+    for _, n in ipairs(named) do
+        local point, x, y, style = n[1], n[3], n[4], n[5]
+        local label = pointlabel(point)
+        label:SetText(point.dat.name)
+        label:SetTextColor(style[2], style[3], style[4])
+        local w, h = label:GetStringWidth(), label:GetStringHeight()
+        local free = isfree(x - w/2 - GAP, y, x + w/2 + GAP, y + h)
+        if(free) then
+            take(x - w/2, y, x + w/2, y + h)
+        end
+        label:SetShown(free)
+    end
+end
+
 function set.setuplegend(point, env, dat)
     env.iconsize = 16
     set.setuppoint(point, env, dat)
@@ -217,13 +322,12 @@ function set.setuplegend(point, env, dat)
 end
 
 function set.configmenu(name, lm)
-    local cfg = YatlasOptions.Frames[lm].PointCfg
-
     if(UIDROPDOWNMENU_MENU_LEVEL == 1) then
         local info = {}
         info.text = YATLAS_POINTS_LANDMARKS
         info.func = YFOODropDown_do_toggle_normal
-        info.checked = cfg and not cfg[name]
+        info.checked = YFOODropDown_ischecked
+        info.isNotRadio = true
         info.value = name
         info.keepShownOnClick = 1
         info.hasArrow = 1
@@ -231,12 +335,14 @@ function set.configmenu(name, lm)
     elseif(UIDROPDOWNMENU_MENU_LEVEL == 2 and UIDROPDOWNMENU_MENU_VALUE == name) then
         for _, k in ipairs(KINDS) do
             -- Forever runs the mainline UI and map API as well
-            if(not k.mainline or (YATLAS_CLIENT and YATLAS_CLIENT.isMainlineUI)) then
+            if((not k.mainline or (YATLAS_CLIENT and YATLAS_CLIENT.isMainlineUI)) and
+                    (not k.available or k.available())) then
                 local info = {}
                 info.text = k.label()
                 info.func = YFOODropDown_do_toggle_normal
                 info.value = name.."_"..k.key
-                info.checked = cfg and not cfg[info.value]
+                info.checked = k.off and YFOODropDown_ischecked_off or YFOODropDown_ischecked
+                info.isNotRadio = true
                 info.keepShownOnClick = 1
                 UIDropDownMenu_AddButton(info, 2)
             end
@@ -246,8 +352,12 @@ end
 
 -- hidden when the whole set or the point's category is switched off
 function set.showme(v, lm)
-    local cfg = YatlasOptions.Frames[lm].PointCfg
+    local opt = YatlasOptions.Frames[lm]
+    local cfg = opt.PointCfg
 
+    if(v.setsubname == PLACES) then
+        return not cfg[v.setname] and cfg[PLACES] == false and (opt.Zoom or 256) >= PLACE_ZOOM
+    end
     return not (cfg[v.setname] or cfg[v.setsubname])
 end
 

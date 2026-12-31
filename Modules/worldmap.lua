@@ -350,13 +350,22 @@ end)
 -- the canvas, above the terrain and the map highlight, below the dungeon entrances, flight
 -- paths and every other pin. They do not take mouse clicks, so the map can still be dragged.
 -- Option: YatlasOptions.WorldMapTowns (nil = "icon").
+--
+-- The other place names (Yatlas_places: lakes, peaks, ruins ...) can be added in the same style with
+-- YatlasOptions.WorldMapPlaces (nil = off), on the clients that have them. Only the names of the shown
+-- zone are used, and a name that would touch a town or a bigger area is left out until the map is
+-- zoomed in far enough (layouttowns).
 -- ---------------------------------------------------------------------------
 
 local TOWN_LEVEL = "PIN_FRAME_LEVEL_DIG_SITE"
 local townframe
 local townpins = {}
 local TOWN_ATLAS, CITY_ATLAS = "poi-town", "poi-majorcity"
-local TOWN_ICON, CITY_ICON = 14, 18
+local TOWN_ICON, CITY_ICON, PLACE_ICON = 14, 18, 13
+local MIN_FONT = 12                    -- smaller text is hard to read
+local GAP_LABEL_X, GAP_LABEL_Y = 16, 8 -- free space around a place name / icon
+local GAP_ICON = 12
+local towncount = 0                    -- pins in use, in order of priority
 
 function Yatlas_WorldMapTownsMode()
     if(not YATLAS_WORLDMAP_TOWNS) then
@@ -371,6 +380,16 @@ end
 
 function Yatlas_SetWorldMapTownsMode(mode)
     YatlasOptions.WorldMapTowns = mode
+    Yatlas_WorldMapTerrainRefresh()
+end
+
+function Yatlas_WorldMapPlacesEnabled()
+    return YATLAS_WORLDMAP_TOWNS and next(Yatlas_places) ~= nil
+        and YatlasOptions ~= nil and YatlasOptions.WorldMapPlaces == true
+end
+
+function Yatlas_SetWorldMapPlacesEnabled(on)
+    YatlasOptions.WorldMapPlaces = on and true or false
     Yatlas_WorldMapTerrainRefresh()
 end
 
@@ -419,15 +438,77 @@ local function placetown(pin, scale)
     pin:SetPoint("CENTER", townframe, "TOPLEFT", width * pin.nx / scale, -height * pin.ny / scale)
 end
 
+-- Place all pins. The towns are always shown, a place name only where it has room.
+local function layouttowns()
+    local scale = townscale()
+    local width, height = townframe:GetWidth() / scale, townframe:GetHeight() / scale
+    local gapx, gapy = GAP_LABEL_X, GAP_LABEL_Y
+    if(Yatlas_WorldMapTownsMode() == "icon") then
+        gapx, gapy = GAP_ICON, GAP_ICON
+    end
+
+    local shown = {}
+    for i = 1, towncount do
+        local pin = townpins[i]
+        local x, y = width * pin.nx, height * pin.ny
+        local free = true
+        if(pin.place) then
+            for _, other in ipairs(shown) do
+                if(math.abs(x - other.x) < (pin.w + other.w) / 2 + gapx and
+                        math.abs(y - other.y) < (pin.h + other.h) / 2 + gapy) then
+                    free = false
+                    break
+                end
+            end
+        end
+        if(free) then
+            shown[#shown + 1] = pin
+            pin.x, pin.y = x, y
+            placetown(pin, scale)
+        end
+        pin:SetShown(free)
+    end
+end
+
 function Yatlas_WorldMapTownsRescale()
     if(townframe == nil or not townframe:IsShown()) then
         return
     end
-    local scale = townscale()
-    for _, pin in ipairs(townpins) do
-        if(pin:IsShown()) then
-            placetown(pin, scale)
+    layouttowns()
+end
+
+local function isinside(uimap, parent)
+    for _ = 1, 10 do
+        if(uimap == parent) then
+            return true
         end
+        local info = uimap and uimap > 0 and C_Map.GetMapInfo(uimap)
+        if(not info) then
+            return false
+        end
+        uimap = info.parentMapID
+    end
+    return false
+end
+
+-- function(AreaTable ID of a zone): is it (part of) the shown map? Maps that are not in the data
+-- (the other version of a zone, for example) accept every zone.
+local function zonefilter(uimap, dir)
+    local uimaps = Yatlas_UiMapIds[dir] or {}
+    local known = false
+    for _, id in pairs(uimaps) do
+        known = known or id == uimap
+    end
+    local cache = {}
+    return function(zone)
+        local id = zone and uimaps[zone]
+        if(not known or not id or zone == 0) then
+            return true
+        end
+        if(cache[id] == nil) then
+            cache[id] = isinside(id, uimap) or isinside(uimap, id)
+        end
+        return cache[id]
     end
 end
 
@@ -464,11 +545,10 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
         townframe:SetFrameLevel(overlay:GetFrameLevel() + 1)
     end
 
-    local scale = townscale()
     local skip = shownpois(uimap)
     local i = 1
 
-    local function add(name, worldy, worldx, capital)
+    local function add(name, worldy, worldx, capital, place)
         local col, row = Yatlas_Big2Mini_Coord(worldy, worldx)
         local nx, ny = (col - col0) / (col1 - col0), (row - row0) / (row1 - row0)
         if(name == nil or nx < 0 or nx > 1 or ny < 0 or ny > 1) then
@@ -477,14 +557,19 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
 
         local pin = gettownpin(i)
         i = i + 1
-        pin.name, pin.nx, pin.ny = name, nx, ny
+        pin.name, pin.nx, pin.ny, pin.place = name, nx, ny, place
 
         if(mode == "icon") then
             local atlas = capital and CITY_ATLAS or TOWN_ATLAS
             local size = capital and CITY_ICON or TOWN_ICON
             pin.Label:Hide()
             pin.Icon:Show()
-            if(Yatlas_AtlasExists(atlas)) then
+            if(place) then
+                size = PLACE_ICON
+                pin.Icon:SetTexture(YATLAS_ICON_PATH.."Icon-Place.tga")
+                pin.Icon:SetTexCoord(0, 1, 0, 1)
+                pin.Icon:SetVertexColor(1, 1, 1, 1)
+            elseif(Yatlas_AtlasExists(atlas)) then
                 Yatlas_SetAtlas(pin.Icon, atlas)
                 size = size * Yatlas_AtlasScale(atlas)
                 pin.Icon:SetVertexColor(1, 1, 1, 1)
@@ -493,7 +578,7 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
                 pin.Icon:SetTexCoord(0, 1, 0, 1)
                 pin.Icon:SetVertexColor(0.3, 0.8, 1, 1)
             end
-            pin:SetSize(size, size)
+            pin.w, pin.h = size, size
             -- tooltip on hover, clicks go through to the map
             pin:EnableMouse(true)
             if(pin.SetMouseClickEnabled) then
@@ -501,24 +586,31 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
             end
         else
             pin.Icon:Hide()
-            pin.Label:SetFontObject(capital and fontobject("GameFontNormalOutline", "GameFontNormal")
-                                    or fontobject("GameFontHighlightSmallOutline", "GameFontHighlightSmall"))
+            local font = capital and fontobject("GameFontNormalOutline", "GameFontNormal")
+                         or fontobject("GameFontHighlightSmallOutline", "GameFontHighlightSmall")
+            pin.Label:SetFontObject(font)
             -- black outline and shadow on every label: the *Outline font objects are missing on
-            -- some clients (GameFontHighlightSmallOutline on Forever), the plain ones have none
-            local file, size = pin.Label:GetFont()
+            -- some clients (GameFontHighlightSmallOutline on Forever), the plain ones have none.
+            -- The size comes from the font object: the label keeps the size of an earlier SetFont
+            local file, size = font:GetFont()
             if(file and size) then
-                pin.Label:SetFont(file, size, "OUTLINE")
+                pin.Label:SetFont(file, math.max(size, MIN_FONT), "OUTLINE")
+            end
+            if(place) then
+                pin.Label:SetTextColor(0.75, 0.85, 0.75)
+            elseif(capital) then
+                pin.Label:SetTextColor(1, 0.82, 0)
+            else
+                pin.Label:SetTextColor(1, 1, 1)
             end
             pin.Label:SetShadowColor(0, 0, 0, 1)
             pin.Label:SetShadowOffset(1, -1)
             pin.Label:SetText(name)
             pin.Label:Show()
-            pin:SetSize(math.max(pin.Label:GetStringWidth(), 1), math.max(pin.Label:GetStringHeight(), 1))
+            pin.w, pin.h = math.max(pin.Label:GetStringWidth(), 1), math.max(pin.Label:GetStringHeight(), 1)
             pin:EnableMouse(false)
         end
-
-        placetown(pin, scale)
-        pin:Show()
+        pin:SetSize(pin.w, pin.h)
     end
 
     for _, v in ipairs(Yatlas_cities and Yatlas_cities[dir] or {}) do
@@ -531,11 +623,23 @@ function refreshtowns(uimap, dir, col0, row0, col1, row1, width, height)
         -- {name, worldY, worldX, AreaTableID, ...}
         add(Yatlas_TownName(v), v[2], v[3], false)
     end
+    -- place names last: they give way to the towns, and small areas to big ones
+    if(Yatlas_WorldMapPlacesEnabled()) then
+        local inzone = zonefilter(uimap, dir)
+        for _, v in ipairs(Yatlas_places[dir] or {}) do
+            -- {name, worldY, worldX, AreaTableID, AreaTableID of the zone}, biggest area first
+            if(inzone(v[5])) then
+                add(v[1], v[2], v[3], false, true)
+            end
+        end
+    end
+    towncount = i - 1
 
     while(townpins[i]) do
         townpins[i]:Hide()
         i = i + 1
     end
+    layouttowns()
     townframe:Show()
 end
 
@@ -725,6 +829,13 @@ local function registerwmte()
                         Yatlas_SetWorldMapTownsMode(mode)
                         return MenuResponse and MenuResponse.Refresh
                     end, v[1])
+            end
+            if(next(Yatlas_places) ~= nil) then
+                description:CreateCheckbox(YATLAS_OPTIONS_WORLDMAPPLACES, Yatlas_WorldMapPlacesEnabled,
+                    function()
+                        Yatlas_SetWorldMapPlacesEnabled(not Yatlas_WorldMapPlacesEnabled())
+                        return MenuResponse and MenuResponse.Refresh
+                    end)
             end
         end
     end

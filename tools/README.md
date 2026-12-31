@@ -11,7 +11,8 @@ python3 yatlas_data.py Mists Mainline  # only these
 | File | Purpose |
 |---|---|
 | `flavors.py` | One entry per client flavor: build, `YATLAS_CLIENT` check flag, shown maps (MapID, uiMapID, English name), instance entrance sources, retired instances and hand fixes |
-| `yatlas_data.py` | The generator. Downloads the DB2 CSV exports and WDT files of each build from [wago.tools](https://wago.tools) into `tools/.cache/<build>/` (git-ignored) and writes the Lua files |
+| `yatlas_data.py` | The generator. Downloads the DB2 CSV exports of each build from [wago.tools](https://wago.tools) into `tools/.cache/<build>/` (git-ignored) and writes the Lua files. Map files (WDT, ADT) are read from the installed game when it has the same build (folder in the environment variable `YATLAS_WOW`, default `C:\Games\World of Warcraft`), otherwise from wago.tools |
+| `casc.py` | Reads files of the installed game by FileDataID (read only, standard library only). Used by the generator |
 | `data/areatrigger_teleport_mists.csv` | AreaTrigger → instance map for MoP (MistCore 5.0.5 + SkyFire 5.4.8 server data) |
 | `data/areatrigger_teleport_azerothcore.csv` | AreaTrigger → instance map for Classic Era / TBC (AzerothCore `areatrigger_teleport`) |
 | `data/map_corpse_*.csv` | `Map.db2` Corpse_0/1 (instance entrance) of old clients (7.3.5.26972 and 1.13.0.28211); used where no AreaTrigger is known |

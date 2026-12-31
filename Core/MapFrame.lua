@@ -162,6 +162,14 @@ function YatlasFrameTemplate:UpdateLock()
     end
 end
 
+-- Select entry i of a drop-down. UIDropDownMenu_SetSelectedID also redraws the menu list that is
+-- open at the moment, whoever it belongs to: it cleared the check marks of the "Show points" menu.
+local function selectid(dropdown, i)
+    dropdown.selectedID = i
+    dropdown.selectedName = nil
+    dropdown.selectedValue = nil
+end
+
 function YatlasFrameTemplate:SetMap(mapname)
     local lm = self:GetName()
 
@@ -171,7 +179,7 @@ function YatlasFrameTemplate:SetMap(mapname)
     if(mapdropdown) then
         for i,v in ipairs(Yatlas_GetMapList()) do
             if(v[2] == mapname) then
-                UIDropDownMenu_SetSelectedID(mapdropdown, i)
+                selectid(mapdropdown, i)
                 UIDropDownMenu_SetText(mapdropdown, v[1])
             end
         end
@@ -268,7 +276,7 @@ function YatlasFrameTemplate:UpdateDropDown2()
         local zid = self:GetZoneIDs()
         for i,v in ipairs(self.zonepulldowns) do
             if(v == zid) then
-                UIDropDownMenu_SetSelectedID(dd2, i)
+                selectid(dd2, i)
                 UIDropDownMenu_SetText(dd2,Yatlas_areadb[zid])
                 break
             end

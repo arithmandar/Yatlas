@@ -8,18 +8,24 @@ Writes ../Data/<Flavour>/mapdb.lua and ../Data/<Flavour>/mapdb2.lua.
 
 Inputs
   * DB2 exports from wago.tools for the flavour's build (downloaded into tools/.cache/<build>/)
-  * WDT files of the shown maps (MAID chunk = minimap tile FileDataIDs), also from wago.tools
+  * WDT files of the shown maps (MAID chunk = minimap tile FileDataIDs)
+  * root ADT files (terrain) of the maps in `area_towns`: the AreaTable ID of every 33 yard square, for
+    the towns without AreaPOI (Yatlas_cities) and the other place names (Yatlas_places)
+    WDT and ADT files are read from the installed game (casc.py, folder in the environment variable
+    YATLAS_WOW) when it has the same build as flavors.py; missing ones come from wago.tools
   * the original Yatlas data (git show bf9badf:mapdb2.lua) for the hand picked town list
   * tools/data/areatrigger_teleport_*.csv  which AreaTrigger enters which instance (server data)
   * tools/data/map_corpse_*.csv            Map.db2 Corpse_0/1 (instance entrance) of old clients
 """
-import math, csv, json, os, re, struct, subprocess, sys
+import math, csv, hashlib, json, os, re, struct, subprocess, sys, time
+from casc import LocalClient
 from flavors import FLAVORS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(HERE, '.cache')
-DATE = 'Dec. 16, 2026'
+DATE = 'Dec. 31, 2026'
+GAME = os.environ.get('YATLAS_WOW', r'C:\Games\World of Warcraft')
 OLD_COMMIT = 'bf9badf'   # last commit with the original (pre-5.5.4) Yatlas data
 
 
@@ -58,8 +64,14 @@ def old_towns():
 
 
 class Build:
-    def __init__(self, build):
+    def __init__(self, build, product=None, log=sys.stdout):
         self.build = build
+        self.roots = {}              # [Directory] = {(column, row): FileDataID of the root ADT}, see wdt_tiles
+        self.read = [0, 0]           # files read from the installed game / downloaded
+        self.local = LocalClient(GAME, product) if product else None
+        if self.local and self.local.version != build:
+            print(f'  installed {product}: {self.local.version}, not {build}; files come from wago.tools', file=log)
+            self.local = None
         self.dir = os.path.join(CACHE, build)
         os.makedirs(os.path.join(self.dir, 'wdt'), exist_ok=True)
 
@@ -73,6 +85,78 @@ class Build:
             raise RuntimeError(f'{name} not available for {self.build}')
         return list(csv.DictReader(open(fn, encoding='utf-8')))
 
+    def file(self, fdid):
+        """A file of this build: from the installed game, else from wago.tools (one at a time, it limits the rate)."""
+        d = self.local.read(fdid) if self.local else None
+        if d is not None:
+            self.read[0] += 1
+            return d
+        for wait in (0.5, 5, 20):
+            try:
+                d = get(f'https://wago.tools/api/casc/{fdid}?version={self.build}&download')
+                time.sleep(0.5)
+                self.read[1] += 1
+                return d
+            except RuntimeError:
+                time.sleep(wait)
+        raise RuntimeError(f'file {fdid} not available for {self.build}')
+
+    def area_ids(self, fdid):
+        """The AreaTable IDs (256 uint32) of the MCNK chunks of a root ADT, 16 rows of 16.
+
+        Kept in .cache/adt by content key: clients share many files, and a stopped download can go on."""
+        ckey = self.local.files.get(fdid) if self.local else None
+        fn = os.path.join(CACHE, 'adt', ckey.hex() + '.bin') if ckey else None
+        if fn and os.path.exists(fn):
+            with open(fn, 'rb') as f: return f.read()
+        d = self.file(fdid); ids = [0] * 256; p = 0
+        if ckey and hashlib.md5(d).digest() != ckey:
+            raise RuntimeError(f'file {fdid}: not the version of {self.build}')
+        while p + 8 <= len(d):
+            size = struct.unpack_from('<I', d, p + 4)[0]
+            if d[p:p + 4] == b'KNCM':
+                ix, iy = struct.unpack_from('<II', d, p + 12)
+                ids[iy * 16 + ix] = struct.unpack_from('<I', d, p + 8 + 0x34)[0]
+            p += 8 + size
+        out = struct.pack('<256I', *ids)
+        if fn:
+            os.makedirs(os.path.dirname(fn), exist_ok=True)
+            with open(fn + '.tmp', 'wb') as f: f.write(out)
+            os.replace(fn + '.tmp', fn)
+        return out
+
+    def area_squares(self, directory):
+        """{AreaTable ID: [(worldY, worldX)]}: the squares (33 yards) of ground of every area of a map.
+
+        Every root ADT (533 yards) has 16 x 16 MCNK chunks with the AreaTable ID at 0x34 of the header.
+        Only those IDs are kept in the cache."""
+        fn = os.path.join(self.dir, 'areas', f'{directory}.bin')
+        if not os.path.exists(fn):
+            os.makedirs(os.path.dirname(fn), exist_ok=True)
+            out = []
+            for (col, row), fdid in sorted(self.roots[directory].items()):
+                out.append(struct.pack('<2H', col, row) + self.area_ids(fdid))
+            with open(fn + '.tmp', 'wb') as f: f.write(b''.join(out))
+            os.replace(fn + '.tmp', fn)
+        with open(fn, 'rb') as f: d = f.read()
+        squares = {}
+        for p in range(0, len(d), 1028):
+            col, row, *ids = struct.unpack_from('<2H256I', d, p)
+            for i, a in enumerate(ids):
+                if a: squares.setdefault(a, []).append(((32 - col - (i % 16 + .5) / 16) * 1600 / 3,
+                                                        (32 - row - (i // 16 + .5) / 16) * 1600 / 3))
+        return squares
+
+    def area_centers(self, directory):
+        """{AreaTable ID: (worldY, worldX, squares)}: the middle of the ground of every area of a map."""
+        out = {}
+        for a, l in self.area_squares(directory).items():
+            y, x = (sum(q[i] for q in l) / len(l) for i in (0, 1))
+            if min(math.hypot(q[0] - y, q[1] - x) for q in l) > 1600 / 48:      # bent area: stay on its ground
+                y, x = min(l, key=lambda q: math.hypot(q[0] - y, q[1] - x))
+            out[a] = (y, x, len(l))
+        return out
+
     def wdt_tiles(self, mapid, directory, fdid=None):
         fn = os.path.join(self.dir, 'wdt', f'{directory}.wdt')
         if not os.path.exists(fn):
@@ -83,16 +167,19 @@ class Build:
                 if not fd:
                     raise RuntimeError(f'no WDT for {mapid} {directory}')
                 fdid = int(fd[0])
-            get(f'https://wago.tools/api/casc/{fdid}?version={self.build}&download', fn)
+            d = self.file(fdid)
+            with open(fn, 'wb') as f: f.write(d)
             open(fn + '.fdid', 'w').write(str(fdid))
         fdid = int(open(fn + '.fdid').read()) if os.path.exists(fn + '.fdid') else fdid
         b = open(fn, 'rb').read(); p = 0; tiles = {}
+        roots = self.roots[directory] = {}
         while p + 8 <= len(b):
             tag = b[p:p + 4][::-1].decode('latin1'); sz = struct.unpack('<I', b[p + 4:p + 8])[0]
             data = b[p + 8:p + 8 + sz]
             if tag == 'MAID':
                 for i in range(min(4096, sz // 32)):
                     e = struct.unpack('<8I', data[i * 32:i * 32 + 32])
+                    if e[0]: roots[(i % 64, i // 64)] = e[0]
                     if e[7]:
                         tiles[(i % 64, i // 64)] = e[7]   # minimap texture FileDataID
             p += 8 + sz
@@ -155,7 +242,11 @@ TOWN_MOVED = {
 }
 
 
-def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
+TOWN_OFF = 120              # yards; a town further than this from its own ground is moved there
+
+def towns_block(Area, mapids, log, cities=(), renamed={}, past={}, gone=(), ground={}):
+    """(Lua code, {AreaTable IDs in it}); cities = [(MapID, worldY, worldX, AreaTable ID)] already in Yatlas_cities;
+    gone = names that no longer exist in this client; ground = {MapID: (Build.area_squares, Build.area_centers)}"""
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     idx = {}
     for r in Area.values():
@@ -167,7 +258,8 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
             out.add(norm(r['AreaName_lang'])); r = Area.get(int(r['ParentAreaID']))
         return out
 
-    out, cur, zone, missing, keep, dup = [], None, None, [], True, []
+    out, cur, zone, missing, keep, dup, used = [], None, None, [], True, [], set()
+    away, noground = [], []
     for line in old_towns().split('\n'):
         m = re.match(r'\t\["(\w+)"\] = \{', line)
         if m:
@@ -180,6 +272,7 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
         m = re.match(r'(\s*)\{"([^"]+)",(\s*-?[\d.]+),(\s*-?[\d.]+)\}(.*)$', line)
         if m and cur in TOWN_CONTINENT:
             ind, name, y, x, tail = m.groups()
+            if name in gone: continue
             if name in TOWN_MOVED:              # keep the column spacing, replace the numbers
                 y, x = (re.sub(r'-?[\d.]+$', str(v), s) for s, v in zip((y, x), TOWN_MOVED[name]))
             cands = idx.get((TOWN_CONTINENT[cur], norm(name)), [])
@@ -188,6 +281,14 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
             aid = int(cands[0]['ID']) if cands else None
             if aid is None and name in TOWN_RENAMED and TOWN_RENAMED[name] in Area:
                 aid = TOWN_RENAMED[name]
+                name = Area[aid]['AreaName_lang']
+            squares, centers = ground.get(TOWN_CONTINENT[cur], ({}, {}))
+            if aid in squares:                  # the place moved, or the old position is not exact
+                if min(math.hypot(q[0] - float(y), q[1] - float(x)) for q in squares[aid]) > TOWN_OFF:
+                    y, x = (re.sub(r'-?[\d.]+$', str(round(v)), s) for s, v in zip((y, x), centers[aid]))
+                    away.append(name)
+            elif aid and squares:
+                noground.append(name)
             if name in renamed:                 # the place has a new name in this client (flavors.py)
                 new, uimap, art = renamed[name]
                 name = Area[new]['AreaName_lang']
@@ -197,31 +298,39 @@ def towns_block(Area, mapids, log, cities=(), renamed={}, past={}):
                 missing.append(name); continue       # no longer in this client
             if name in past:                    # only exists in the past (flavors.py); 8th field = 1
                 aid = '{0}, {0}, {1}, {2}, 1'.format(aid, *past[name])
-            if any(c == TOWN_CONTINENT[cur] and math.hypot(cy - float(y), cx - float(x)) < 80
-                   for c, cy, cx in cities):
+            if any(c == TOWN_CONTINENT[cur] and (ca == aid or math.hypot(cy - float(y), cx - float(x)) < 80)
+                   for c, cy, cx, ca in cities):
                 dup.append(name); continue           # also a world map town (Yatlas_cities)
+            used.update(int(v) for v in str(aid).split(', ')[:2])
             line = f'{ind}{{"{name}",{y},{x}, {aid}}}{tail}'
         out.append(line)
     if missing:
         print('  towns without AreaTable match (dropped):', missing, file=log)
+    if away: print('  towns moved to their own ground:', away, file=log)
+    if noground: print('  old towns without ground (indoors, or gone: gone_towns):', noground, file=log)
     if dup:
         print('  towns also in Yatlas_cities (dropped):', dup, file=log)
-    return '\n'.join(out).rstrip() + '\n'
+    return '\n'.join(out).rstrip() + '\n', used
 
 
 # ---------------------------------------------------------------- towns and capitals (AreaPOI.db2)
 # The world map town / capital markers of the old continents. Classic Era and Anniversary still
 # return them from C_AreaPoiInfo; MoP Classic and Retail keep the rows but flag them hidden (512),
 # so they are written to the data for every client and drawn with the game's town / city atlas.
-#   Flags without 512 (hidden) and 128:  13 = town, 29 = capital
+#   Flags without 512 (hidden) and 128:  13 = town, 29 = capital; Forever and Retail lost the 8 on most
+#   towns (5), there the icon tells them from the small places (icon 6 / 7): POI_FLAG5_ICONS
 #   Icon (Interface\Minimap\POIIcons index): town 4 (Era/TBC) or 5 (MoP/Retail); capital 5 (Era/TBC),
 #   6, or the faction capital icons 46-49 (Retail). Other icons with these flags are events
 #   (e.g. the Darkmoon Faire, icon 181) and are skipped.
 POI_TOWN_ICON = {'1': 4, '2': 4}            # by major build version; default 5
 
-def cities_block(POI, Area, Dir, mapids, build, log):
+POI_FLAG5_ICONS = {'1.60': (4,), '12.1': (0, 5)}
+
+def city_rows(POI, Area, mapids, build, log):
+    """{MapID: [(name, worldY, worldX, AreaPOI ID, kind, AreaTable ID, icon)]}"""
     def norm(x): return re.sub(r'[^a-z0-9]', '', x.lower())
     town_icon = POI_TOWN_ICON.get(build.split('.')[0], 5)
+    flag5 = POI_FLAG5_ICONS.get('.'.join(build.split('.')[:2]), ())
     idx = {}
     for r in Area.values():
         idx.setdefault((int(r['ContinentID']), norm(r['AreaName_lang'])), []).append(int(r['ID']))
@@ -231,8 +340,9 @@ def cities_block(POI, Area, Dir, mapids, build, log):
         if cont not in mapids or r['UiTextureAtlasMemberID'] != '0' or r['PlayerConditionID'] != '0':
             continue
         base = flags & ~(512 | 128)
-        if base == 13 or (base == 29 and icon == town_icon):
+        if base == 13 or (base == 5 and icon in flag5) or (base == 29 and icon == town_icon):
             kind = 1
+            icon = icon or town_icon
         elif base == 29 and icon in (5, 6, 46, 47, 48, 49):
             kind = 2
         else:
@@ -255,8 +365,107 @@ def cities_block(POI, Area, Dir, mapids, build, log):
         aid = c[0] if c else 0
         lists.setdefault(cont, []).append((name, float(r['Pos_1']), float(r['Pos_0']), int(r['ID']), kind, aid, icon))
         n[kind - 1] += 1
+    print(f'  towns {n[0]}, capitals {n[1]} (AreaPOI)', file=log)
+    return lists
+
+
+# ---------------------------------------------------------------- towns of the newer continents (AreaTable + terrain)
+# The world map has no town markers after Northrend. AreaTable.db2 marks the towns with Flags_0 0x200000
+# (MoP Classic and Retail); where they are comes from the area IDs in the terrain (Build.area_centers).
+AREA_TOWN = 0x200000
+
+def area_towns(B, Area, Dir, mapids, cfg, known, moved, log):
+    """[(MapID, row like city_rows)]; known = [(MapID, worldY, worldX, AreaTable ID)] of the towns we already have;
+    moved = {AreaTable ID: (worldY, worldX)} instead of the middle of the ground"""
+    skip, extra, capitals = (set(cfg.get(k, ())) for k in ('area_skip', 'area_extra', 'area_capitals'))
+    out, noground = [], []
+    for mid in cfg.get('area_towns', ()):
+        if mid not in mapids: continue
+        centers = B.area_centers(Dir[mid])
+        ids = [a for a, r in Area.items() if int(r['ContinentID']) == mid and a not in skip
+               and (int(r['Flags_0']) & AREA_TOWN or a in extra or a in capitals)
+               and not is_retired_name(r['AreaName_lang'])]
+        for a in sorted(ids, key=lambda a: (-centers.get(a, (0, 0, 0))[2], a)):     # biggest first
+            name = Area[a]['AreaName_lang']
+            if a not in centers:
+                noground.append(f'{name} ({a})'); continue       # indoors, only the building has the area ID
+            y, x, n = centers[a]
+            y, x = moved.get(a, (y, x))
+            if any(c == mid and (ka == a or math.hypot(ky - y, kx - x) < 80 or
+                                 (ka in Area and Area[ka]['AreaName_lang'] == name and math.hypot(ky - y, kx - x) < 1000))
+                   for c, ky, kx, ka in known): continue
+            known.append((mid, y, x, a))
+            out.append((mid, (name, round(y, 1), round(x, 1), 0, 2 if a in capitals else 1, a, 6 if a in capitals else 5), n))
+    if noground: print('  towns without ground of their own (skipped):', noground, file=log)
+    print(f'  towns {len(out)} (AreaTable + terrain)', file=log)
+    if os.environ.get('YATLAS_LIST'):
+        for mid, r, n in out:
+            print('   ', Dir[mid], r[0], r[5], Area.get(int(Area[r[5]]['ParentAreaID']), {}).get('AreaName_lang'), n, file=log)
+    return [o[:2] for o in out]
+
+
+# ---------------------------------------------------------------- place names (AreaTable + terrain)
+# Every other named area with ground of its own: lakes, peaks, valleys, ruins, farms, crossroads ... The client
+# has no type for them, so they share one icon.
+PLACE_MIN = 4               # squares of 33 yards; smaller areas are mostly a single building
+PLACE_BAD = re.compile(r'unused|\btest\b|\bdnt\b|\[ph\]|\bph\b|do not|don.t use|deprecated|hackathon|interactive|programmer'
+                       r'|designer|\bgm\b|generic|placeholder|scenario|phase|\bsubzone\b|\(cin\)|[_<>\[]|\d'
+                       r'|^the (great|veiled|forbidding) sea$|^south seas$', re.I)        # open sea
+
+def area_places(B, Area, Dir, mapids, cfg, known, capitals, zones, log):
+    """{MapID: [(name, worldY, worldX, AreaTable ID, AreaTable ID of its zone or 0)]}, biggest area first; known =
+    towns and capitals; capitals, zones = AreaTable IDs of the capitals (their districts are left out) and of the zones"""
+    norm = lambda n: re.sub(r'^the ', '', n.lower())
+    skip = set(cfg.get('place_skip', ()))
+    towns = {k[3] for k in known}
+    lists, total = {}, 0
+    for mid in cfg.get('area_towns', ()):
+        if mid not in mapids: continue
+        centers = B.area_centers(Dir[mid])
+        here = [(k[1], k[2], norm(Area[k[3]]['AreaName_lang']) if k[3] in Area else '') for k in known if k[0] == mid]
+        rows = []
+        for a, (y, x, n) in sorted(centers.items(), key=lambda c: (-c[1][2], c[0])):        # biggest first
+            r = Area.get(a)
+            if r is None or n < PLACE_MIN or a in towns or a in zones or int(r['ContinentID']) != mid: continue
+            name, up, chain = r['AreaName_lang'], int(r['ParentAreaID']), {a}
+            if not name or not up or is_retired_name(name) or PLACE_BAD.search(name): continue
+            zone = 0
+            while up and up not in chain:
+                if not zone and up in zones: zone = up
+                chain.add(up); up = int(Area[up]['ParentAreaID']) if up in Area else 0
+            if chain & skip or chain & capitals: continue
+            if any(c != a and c in Area and Area[c]['AreaName_lang'] == name for c in chain): continue
+            if any(math.hypot(ky - y, kx - x) < 80 or (kn == norm(name) and math.hypot(ky - y, kx - x) < 1000)
+                   for ky, kx, kn in here): continue
+            here.append((y, x, norm(name)))
+            rows.append((name, round(y), round(x), a, zone))
+        if rows: lists[mid] = rows
+        total += len(rows)
+    print(f'  place names {total} (AreaTable + terrain)', file=log)
+    if os.environ.get('YATLAS_LIST'):
+        zone = lambda a: Area.get(int(Area[a]['ParentAreaID']), {}).get('AreaName_lang')
+        for mid, l in lists.items():
+            for z in sorted({zone(r[3]) for r in l}):
+                print(f'    {Dir[mid]} / {z}:', ', '.join(f'{r[0]} {r[3]}' for r in l if zone(r[3]) == z), file=log)
+    return lists
+
+
+def places_block(lists, Dir):
+    out = ['-- Other named areas (lakes, peaks, ruins, farms ...) of AreaTable.db2, in the middle of their ground\n',
+           '-- (terrain files), biggest first: {name, worldY, worldX, AreaTableID, AreaTableID of the zone (0 = none)}\n',
+           'Yatlas_places = {\n']
+    for cont in sorted(lists):
+        out.append(f'\t[{luastr(Dir[cont])}] = {{\n')
+        out += [f'\t\t{{{luastr(n)}, {y}, {x}, {a}, {z}}},\n' for n, y, x, a, z in lists[cont]]
+        out.append('\t},\n')
+    out.append('};\n\n')
+    return ''.join(out)
+
+
+def cities_block(lists, Dir):
     out = ['-- Towns (kind 1) and capitals (kind 2) of the world map, from AreaPOI.db2\n',
            '-- {name, worldY, worldX, AreaPOI ID, kind, AreaTableID (0 = keep the name), POIIcons index}\n',
+           '-- AreaPOI ID 0: a town of AreaTable.db2, in the middle of its ground (terrain files)\n',
            'Yatlas_cities = {\n']
     for cont in sorted(lists):
         out.append(f'\t[{luastr(Dir[cont])}] = {{\n')
@@ -264,16 +473,14 @@ def cities_block(POI, Area, Dir, mapids, build, log):
             out.append(f'\t\t{{{luastr(name)}, {num(y)}, {num(x)}, {pid}, {kind}, {aid}, {icon}}},\n')
         out.append('\t},\n')
     out.append('};\n\n')
-    print(f'  towns {n[0]}, capitals {n[1]} (AreaPOI)', file=log)
-    pos = [(c, v[1], v[2]) for c, l in lists.items() for v in l]
-    return ''.join(out), pos
+    return ''.join(out)
 
 
 # ---------------------------------------------------------------- one flavour
 def generate(name, cfg, log=sys.stdout):
-    B = Build(cfg['build'])
     BUILD = cfg['build']
     print(f'== {name} ({BUILD})', file=log)
+    B = Build(BUILD, cfg.get('product'), log)
     Map = {int(r['ID']): r for r in B.table('Map')}
     Dir = {k: v['Directory'] for k, v in Map.items()}
     Area = {int(r['ID']): r for r in B.table('AreaTable')}
@@ -563,16 +770,33 @@ def generate(name, cfg, log=sys.stdout):
     # ------------------------------------------------ towns
     w2('-- Towns: the hand picked list of the original Yatlas, matched to AreaTable IDs of this client\n')
     w2('-- {name, worldY, worldX, AreaTableID}; name is localized at load time via C_Map.GetAreaInfo\n')
-    cities_lua, cities_pos = cities_block(B.table('AreaPOI'), Area, Dir, set(WORLD_IDS), BUILD, log)
-    w2(towns_block(Area, set(WORLD_IDS), log, cities_pos, cfg.get('renamed_towns', {}),
-                    cfg.get('past_towns', {})))
+    lists = city_rows(B.table('AreaPOI'), Area, set(WORLD_IDS), BUILD, log)
+    known = [(c, r[1], r[2], r[5]) for c, l in lists.items() for r in l]
+    ground = {mid: (B.area_squares(Dir[mid]), B.area_centers(Dir[mid]))
+              for mid in cfg.get('area_towns', ()) if mid in TOWN_CONTINENT.values() and mid in WORLD_IDS}
+    towns_lua, used = towns_block(Area, set(WORLD_IDS), log, known, cfg.get('renamed_towns', {}), cfg.get('past_towns', {}),
+                                  cfg.get('gone_towns', ()), ground)
+    w2(towns_lua)
 
     # ------------------------------------------------ towns and capitals
-    w2(cities_lua)
+    known += [(int(Area[a]['ContinentID']), 1e9, 1e9, a) for a in used if a in Area]
+    moved = {}
+    for aid, (uid, zx, zy, _) in cfg.get('area_pos', {}).items():
+        l, r, t, b = bounds(next(a for a in by_ui[uid] if int(a['MapID']) == int(Area[aid]['ContinentID'])
+                                 and not int(a['WMOGroupID'])))
+        moved[aid] = (l + zx / 100 * (r - l), t + zy / 100 * (b - t))
+    for mid, row in area_towns(B, Area, Dir, set(WORLD_IDS), cfg, known, moved, log):
+        lists.setdefault(mid, []).append(row)
+    w2(cities_block(lists, Dir))
+    if cfg.get('area_towns'):
+        zones = {aid for d in mapareas.values() for aid in d}
+        capitals = {r[5] for l in lists.values() for r in l if r[4] == 2} - {0}
+        w2(places_block(area_places(B, Area, Dir, set(WORLD_IDS), cfg, known, capitals, zones, log), Dir))
+    print(f'  files: {B.read[0]} from the installed game, {B.read[1]} downloaded', file=log)
 
     # ------------------------------------------------ write
     head = (f'-- Yatlas map database for {cfg["label"]} ({BUILD})\n'
-            f'-- {DATE}: generated by tools/yatlas_data.py from wago.tools DB2 exports and WDT files.\n'
+            f'-- {DATE}: generated by tools/yatlas_data.py from wago.tools DB2 exports and the map files of the client.\n'
             f'-- See Docs/DataSources.md for the source of every table.\n'
             f'if not (YATLAS_CLIENT and YATLAS_CLIENT.{cfg["check"]}) then return end\n\n')
     od = os.path.join(ROOT, 'Data', name); os.makedirs(od, exist_ok=True)

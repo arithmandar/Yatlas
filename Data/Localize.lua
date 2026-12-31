@@ -7,9 +7,13 @@ if not Yatlas_mapdb1 then
 	Yatlas_mapdb1, Yatlas_areadb, Yatlas_mapareas = {}, {}, {};
 	Yatlas_UiMapIds, Yatlas_WorldMapIds, Yatlas_WorldMapIds2, Yatlas_ZoneIds = {}, {}, {}, {};
 	Yatlas_instances, Yatlas_taxinodes, Yatlas_towns2, Yatlas_cities = {}, {}, {}, {};
+	Yatlas_places = {};
 	YA_MAPS, YA_MAPS_ORDER = {}, {};
 	return;
 end
+
+-- place names (lakes, peaks, ruins ...), only generated for some clients
+Yatlas_places = Yatlas_places or {};
 
 if C_Map and C_Map.GetAreaInfo then
 	-- area names (AreaTable)
@@ -31,6 +35,13 @@ if C_Map and C_Map.GetAreaInfo then
 			if name and name ~= "" then v[1] = name; end
 		end
 	end
+	-- place names (4th field = AreaTable ID)
+	for _, places in pairs(Yatlas_places) do
+		for _, v in ipairs(places) do
+			local name = C_Map.GetAreaInfo(v[4]);
+			if name and name ~= "" then v[1] = name; end
+		end
+	end
 end
 
 -- instance names (Map table)
@@ -44,9 +55,10 @@ if GetRealZoneText then
 end
 
 -- AreaPOI IDs of Yatlas_cities: the same markers returned by C_AreaPoiInfo are skipped
+-- (0 = a town of AreaTable, it has no AreaPOI)
 Yatlas_CityPOIs = {};
 for _, towns in pairs(Yatlas_cities or {}) do
 	for _, v in ipairs(towns) do
-		Yatlas_CityPOIs[v[4]] = true;
+		if v[4] ~= 0 then Yatlas_CityPOIs[v[4]] = true; end
 	end
 end

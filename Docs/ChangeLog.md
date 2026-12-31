@@ -14,10 +14,14 @@
 **Place names (Retail and WoW Forever)**
 
 - New: other named areas such as lakes, peaks, valleys, ruins and farms can be shown with a signpost icon. They are off by default
-- Yatlas map: switch on "Place names" in the landmarks submenu. They appear when you zoom in
+- Yatlas map: switch on "Place names" in the landmarks submenu. The names of places, towns and capitals are then written under their icons, where there is room. They are hidden when you zoom far out
 - World map: switch on "Also show other place names on the world map" in the options or in the World Map Tracking Enhanced menu. They follow the towns setting (icons, names or off)
 - To keep the world map readable, only the names of the shown zone are used and names never overlap: towns and larger areas go first, and smaller ones appear as you zoom in
 - Town names on the world map are at least 12 points high
+
+**Fixes**
+
+- Yatlas map: the check marks in the "Show points" menu no longer disappear while the menu is open, and its entries are drawn as check boxes
 
 **Data tools**
 

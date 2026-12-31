@@ -281,7 +281,8 @@ end
 function UIDropDownMenu_AddButton(info, level) MOCK.ddButtons = MOCK.ddButtons + 1; MOCK.lastdd = info; end
 function UIDropDownMenu_CreateInfo() return {}; end
 function UIDropDownMenu_SetWidth() end
-function UIDropDownMenu_SetSelectedID(f, id) f._selid = id; end
+-- like the game: redraws the menu that is open, whichever it is
+function UIDropDownMenu_SetSelectedID(f, id) f._selid = id; MOCK.refreshed = (MOCK.refreshed or 0) + 1; end
 function UIDropDownMenu_SetSelectedValue(f, v) f._selval = v; end
 function UIDropDownMenu_SetSelectedName(f, v) f._selname = v; end
 function UIDropDownMenu_GetSelectedID(f) return f._selid; end

@@ -90,8 +90,8 @@ function set.configmenu(name, lm)
         local info = {}
         info.text = YATLAS_POINTS_MAPNOTES
         info.func = YFOODropDown_do_toggle_normal
-        info.checked = YatlasOptions.Frames[lm].PointCfg 
-                and not YatlasOptions.Frames[lm].PointCfg[name]
+        info.checked = YFOODropDown_ischecked
+        info.isNotRadio = true
         info.value = name
         info.keepShownOnClick = 1
         UIDropDownMenu_AddButton(info)

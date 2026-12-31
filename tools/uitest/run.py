@@ -368,16 +368,47 @@ def run(label, pid, build, toc, actions=True):
                     UIDropDownMenu_AddButton = add
                     return entry
                 end
+                local function checked() menu(); return entry.checked(entry) end
+                -- names under the icons
+                local function labels()
+                    shown()
+                    local n = 0
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.Label and p.Label._shown then
+                            n = n + 1
+                            assert(p.Label._text == p.dat.name and p.Label._fontsize >= 12, "label text")
+                        end
+                    end
+                    return n
+                end
                 assert(shown() == 0, "places on by default")
+                assert(labels() == 0, "names by default")
+                local before = MOCK.refreshed; f:AdjustLocation(0, 0, true)
+                assert(MOCK.refreshed == before, "moving the map redraws the open menu")
                 assert((menu() ~= nil) == has, "menu entry")
                 if has then
-                    assert(not entry.checked, "checked by default")
+                    assert(not checked(), "checked by default")
                     entry.func({value = entry.value}, nil, nil, true)
-                    assert(menu().checked and shown() > 0, "places not shown")
-                    local zoom = opt.Zoom; opt.Zoom = 64; assert(shown() == 0, "places when zoomed out"); opt.Zoom = zoom
+                    assert(checked() and shown() > 0, "places not shown")
+                    assert(labels() > 0, "no names on the Yatlas map")
+                    -- a smaller area at the same spot gets an icon, but no name
+                    local first, dup
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.Label and p.Label._shown and p.dat.rank then first = p.dat end
+                    end
+                    assert(first, "no place with a name")
+                    local all = Yatlas_places[opt.Map]
+                    local row = all[first.rank]
+                    table.insert(all, {"TestDup", row[2], row[3], 0, 0}); YAPoints_ForceUpdate(f); shown()
+                    for _, p in ipairs(f.pointframes) do
+                        if p:IsShown() and p.dat and p.dat.name == "TestDup" then dup = p end
+                    end
+                    assert(dup and not (dup.Label and dup.Label._shown), "names overlap")
+                    table.remove(all); YAPoints_ForceUpdate(f)
+                    local zoom = opt.Zoom; opt.Zoom = 64; assert(shown() == 0 and labels() == 0, "places when zoomed out"); opt.Zoom = zoom
                     opt.PointCfg.landmarks = true; assert(shown() == 0, "places without landmarks"); opt.PointCfg.landmarks = nil
                     entry.func({value = entry.value}, nil, nil, false)
-                    assert(not menu().checked and shown() == 0, "places not hidden")
+                    assert(not checked() and shown() == 0 and labels() == 0, "places not hidden")
                     -- world map
                     local _, wp = C_Map.GetWorldPosFromMapPos(1429, CreateVector2D(0.5, 0.5)); local wx, wy = wp:GetXY()
                     local list = Yatlas_places[Yatlas_MapIDToDirectory(0)]

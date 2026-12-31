@@ -52,7 +52,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Points of interest:**
   - Towns and landmarks, read live from the game
   - Towns on every continent of Retail and in the new zones of WoW Forever (new in v3.1.0)
-  - Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, new in v3.1.0). They are off by default and appear when you zoom in
+  - Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, new in v3.1.0). They are off by default. When they are on, the names of places, towns and capitals are written under their icons where there is room, and hidden when you zoom far out
   - Dungeon and raid entrances for every supported client
   - Smaller settlements and flight-path towns. In the Blasted Lands (Retail), Okril'lon Hold is shown as Dreadmaul Hold while you are in the past version of the zone, and Bronzebeard Encampment in Silithus only appears in the past (new in v3.0.0)
   - Flight paths for your faction, with undiscovered ones dimmed

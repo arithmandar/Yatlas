@@ -59,7 +59,7 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 
 - Towns and landmarks, read live from the game
 - Towns on every continent of Retail and in the new zones of WoW Forever (from v3.1.0)
-- Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, from v3.1.0). They are off by default and appear when you zoom in.
+- Other place names, such as lakes, peaks, valleys and ruins, with a signpost icon (Retail and WoW Forever, from v3.1.0). They are off by default. When they are on, the names of places, towns and capitals are written under their icons where there is room, and hidden when you zoom far out.
 - Dungeon and raid entrances, using the game's own icons
 - Smaller settlements, with localized names. From v3.0.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi), and Bronzebeard Encampment in Silithus only appears in the past.
 - Flight paths for your faction. Undiscovered ones are dimmed.

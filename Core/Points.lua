@@ -235,6 +235,8 @@ function YAPoints_Update(frame, x, y)
     for hset,set in pairs(frame.vispoints) do
         local showornotfunc = sets[hset].showme
         local pointfunc = sets[hset].setuppoint
+        local layoutfunc = sets[hset].layout
+        local drawn = layoutfunc and {}
 
         for hval,val in pairs(set) do
             local point = YAPoints_GetPoint(frame, hpoint)
@@ -261,11 +263,19 @@ function YAPoints_Update(frame, x, y)
                 if(pointfunc) then
                     pointfunc(point, env, val)
                 end
+                if(drawn) then
+                    drawn[#drawn + 1] = point
+                end
             elseif(point) then
                 hpoint = hpoint-1
             end
 
             hpoint = hpoint + 1
+        end
+
+        -- all points of the set are in place
+        if(layoutfunc) then
+            layoutfunc(drawn, env)
         end
     end
 end
@@ -396,6 +406,9 @@ function YP_Clear(point)
     point.Icon:SetTexture(nil)
     point.Icon:SetTexCoord(0, 1, 0, 1)
     point.Foreground:SetText("")
+    if(point.Label) then
+        point.Label:Hide()
+    end
 end
 
 -- Place a static point at map position x, y on the Canvas of the frame that owns it, relative to
@@ -504,6 +517,7 @@ function YAPoints_AddPoint(frame, setname, name, x, y, options, userdat)
     if(frame.points[fx][fy] == nil) then frame.points[fx][fy] = {} end
 
     tinsert(frame.points[fx][fy], tab)
+    return tab
 end
 
 function YAPoints_AddMobilePoint(frame, setname, name, opt, userdat) 
@@ -684,6 +698,19 @@ function YFOODropDown_do_toggle_normal(self, arg1, arg2, checked)
     end
     YatlasOptions.Frames[current_frame:GetName()].PointCfg[self.value] = not checked
     YAPoints_ForceUpdate(current_frame)
+end
+
+-- Check mark of an entry (info.checked). A function, so that it stays right when the game redraws
+-- the open menu (UIDropDownMenu_Refresh clears every mark that is a plain value).
+function YFOODropDown_ischecked(self)
+    local opt = current_frame and YatlasOptions.Frames[current_frame:GetName()]
+    return (opt and opt.PointCfg and not opt.PointCfg[self.value]) or false
+end
+
+-- the same for an entry that is off until it is switched on: false = shown
+function YFOODropDown_ischecked_off(self)
+    local opt = current_frame and YatlasOptions.Frames[current_frame:GetName()]
+    return (opt and opt.PointCfg and opt.PointCfg[self.value] == false) or false
 end
 
 ---

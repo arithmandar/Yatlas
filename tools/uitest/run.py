@@ -300,6 +300,43 @@ def run(label, pid, build, toc, actions=True):
                                 'YatlasOptionsFrame:Show(); assert(YatlasOptionsWorldMapTowns._ddtext == YATLAS_OPTIONS_WORLDMAPTOWNS_ICON, "drop-down text"); YatlasOptionsFrame:Hide(); '
                                 'table.remove(Yatlas_towns2[dir]); WorldMapFrame:Hide() '
                                 'else assert(YatlasWorldMapTowns == nil and YatlasOptionsWorldMapTowns == nil, "world map towns outside Forever") end'),
+            # Retail: the present Tirisfal Glades (uiMapID 2070) is map 2532, with the coordinates of map 0
+            ('phase map', '''
+                if next(Yatlas_PhaseMaps) then
+                    local present, past = Yatlas_PhaseMaps[2532].tiles, Yatlas_mapdb1.Azeroth
+                    local oldpos, oldmap, oldworld = UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos
+                    local mapid, uimap = 2532, 2070
+                    UnitPosition = function() return 1600, 250, 0, mapid end
+                    C_Map.GetBestMapForUnit = function() return uimap end
+                    C_Map.GetWorldPosFromMapPos = function(m, p)
+                        local x, y = p:GetXY()
+                        return m == 2070 and 2532 or 0, CreateVector2D(3837.5 - y * 3012.5, 3033.33 - x * 4518.75)
+                    end
+                    assert(Yatlas_GetUnitLocation("player") == "Azeroth", "player not found in the present")
+                    local f = YatlasFrame; f:Show(); YatlasFramePlayerJumpButton_Seek(f, "player")
+                    local col, row = Yatlas_Big2Mini_Coord(250, 1600)
+                    local key = format("%.2dx%.2d", math.floor(col), math.floor(row))
+                    assert(present[key] and past[key] and present[key] ~= past[key], "no tiles at "..key)
+                    local function shows(id)
+                        for _, c in ipairs(f.texturelayout) do for _, t in ipairs(c) do
+                            if t:IsShown() and t._texture == id then return true end end end
+                    end
+                    assert(shows(present[key]) and not shows(past[key]), "present terrain not drawn")
+                    mapid, uimap = 0, 18; MOCK.tick(10)
+                    assert(shows(past[key]) and not shows(present[key]), "past terrain not drawn")
+                    mapid, uimap = 0, 1429; MOCK.tick(10)
+                    assert(shows(present[key]), "present is not the default outside the zone")
+                    f:Hide()
+                    local function onmap(id)
+                        for _, r in ipairs(YatlasWorldMapTerrain._children) do if r._shown and r._texture == id then return true end end
+                    end
+                    WorldMapFrame:Show(); WorldMapFrame:SetMapID(2070)
+                    assert(YatlasWorldMapTerrain:IsShown() and onmap(present[key]) and not onmap(past[key]), "world map: present")
+                    WorldMapFrame:SetMapID(18); assert(onmap(past[key]) and not onmap(present[key]), "world map: past")
+                    UnitPosition, C_Map.GetBestMapForUnit, C_Map.GetWorldPosFromMapPos = oldpos, oldmap, oldworld
+                    WorldMapFrame:SetMapID(1429); WorldMapFrame:Hide()
+                end
+            '''),
             # event driven point rebuilds are coalesced into one timer, hidden frames only get marked
             ('timers flushed', 'local t = MOCK.timers or {}; MOCK.timers = {}; for _,fn in ipairs(t) do fn() end'),
             ('coalesce', 'YatlasFrame:Show(); MOCK.fire("AREA_POIS_UPDATED"); MOCK.fire("AREA_POIS_UPDATED"); '

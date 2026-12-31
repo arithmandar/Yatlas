@@ -121,7 +121,9 @@ local function maprect(uimap)
         return nil
     end
 
-    return dir, col0, row0, col1, row1
+    -- the present version of a zone with two timelines has tiles of its own
+    local phase = Yatlas_PhaseMaps[inst0]
+    return dir, col0, row0, col1, row1, phase and phase.tiles
 end
 
 local function gettexture(i)
@@ -152,9 +154,9 @@ local function refresh()
 
     local map = WorldMapFrame
     local canvas = map:GetCanvas()
-    local dir, col0, row0, col1, row1
+    local dir, col0, row0, col1, row1, phasetiles
     if(Yatlas_WorldMapTerrainEnabled()) then
-        dir, col0, row0, col1, row1 = maprect(map:GetMapID())
+        dir, col0, row0, col1, row1, phasetiles = maprect(map:GetMapID())
     end
     local width, height = canvas:GetWidth(), canvas:GetHeight()
 
@@ -182,7 +184,8 @@ local function refresh()
         local x0, x1 = math.max(col, col0), math.min(col + 1, col1)
         for row = math.floor(row0), math.ceil(row1) - 1 do
             local y0, y1 = math.max(row, row0), math.min(row + 1, row1)
-            local tile = tiles[format("%.2dx%.2d", col, row)]
+            local key = format("%.2dx%.2d", col, row)
+            local tile = phasetiles and phasetiles[key] or tiles[key]
             if(x1 > x0 and y1 > y0 and (tile or seaR)) then
                 local tex = gettexture(i)
                 if(tile == nil) then

@@ -16175,6 +16175,41 @@ Yatlas_mapdb1 = {
 	},
 };
 
+-- [MapID] = zones whose present version is a map of its own (Zidormi), same coordinates as `map`:
+-- map = Directory it belongs to, past = uiMapIDs of the past version, tiles = drawn over those of `map`
+Yatlas_PhaseMaps = {
+	[2532] = { -- Ruins of Lordaeron, WDT FileDataID 4395716
+		map = "Azeroth", past = {18, 90},
+		tiles = {
+			["29x25"] = 4395775,
+			["29x26"] = 4395779,
+			["29x27"] = 4395783,
+			["29x28"] = 4395863,
+			["29x29"] = 4395869,
+			["30x25"] = 4395771,
+			["30x26"] = 4395781,
+			["30x27"] = 4395787,
+			["30x28"] = 4395861,
+			["30x29"] = 4395867,
+			["31x25"] = 4395773,
+			["31x26"] = 4395777,
+			["31x27"] = 4395785,
+			["31x28"] = 4395865,
+			["31x29"] = 4395877,
+			["32x25"] = 4395821,
+			["32x26"] = 4395829,
+			["32x27"] = 4395831,
+			["32x28"] = 4395897,
+			["32x29"] = 4395901,
+			["33x25"] = 4395827,
+			["33x26"] = 4395833,
+			["33x27"] = 4395843,
+			["33x28"] = 4395899,
+			["33x29"] = 4395909,
+		},
+	},
+};
+
 -- Data from AreaTable.db2 (areas of the maps above)
 -- enUS names; localized at load time through C_Map.GetAreaInfo() (see Data/Localize.lua)
 Yatlas_areadb = 

@@ -281,6 +281,21 @@ def generate(name, cfg, log=sys.stdout):
     w1('};\n\n')
     print('  tiles', stats, file=log)
 
+    # ------------------------------------------------ present version of zones with two timelines
+    if cfg.get('phase_maps'):
+        w1('-- [MapID] = zones whose present version is a map of its own (Zidormi), same coordinates as `map`:\n')
+        w1('-- map = Directory it belongs to, past = uiMapIDs of the past version, tiles = drawn over those of `map`\n')
+        w1('Yatlas_PhaseMaps = {\n')
+        for mid, (base, past) in cfg['phase_maps'].items():
+            fdid, real = B.wdt_tiles(mid, Dir[mid], int(Map[mid].get('WdtFileDataID') or 0) or None)
+            w1(f'\t[{mid}] = {{ -- {Map[mid]["MapName_lang"]}, WDT FileDataID {fdid}\n')
+            w1(f'\t\tmap = {luastr(Dir[base])}, past = {{{", ".join(map(str, past))}}},\n\t\ttiles = {{\n')
+            for k in sorted(real):
+                w1(f'\t\t\t["{k[0]:02d}x{k[1]:02d}"] = {real[k]},\n')
+            w1('\t\t},\n\t},\n')
+            print('  phase map', mid, len(real), 'tiles', file=log)
+        w1('};\n\n')
+
     # ------------------------------------------------ AreaTable.db2 (only areas of the shown maps)
     w1('-- Data from AreaTable.db2 (areas of the maps above)\n')
     w1('-- enUS names; localized at load time through C_Map.GetAreaInfo() (see Data/Localize.lua)\n')

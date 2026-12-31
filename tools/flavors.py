@@ -13,6 +13,9 @@ journal: use JournalInstanceEntrance.db2 (mainline) as the primary instance sour
 renamed_towns: {name in the hand picked town list: (AreaTable ID of its new name in this client,
                 uiMapID of its zone, C_Map.GetMapArtID of that zone in the past)}
                 the zone has two timelines (Zidormi); Yatlas_TownName picks the name in game
+phase_maps: {MapID of the present version of a zone: (MapID of the shown map, uiMapIDs of the past version)}
+            zones whose timelines are separate maps with the same coordinates; the tiles of the present
+            map are written to Yatlas_PhaseMaps and drawn over those of the shown map
 zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known only as zone map
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
@@ -136,5 +139,7 @@ FLAVORS = {
         journal=True, corpse='self',
         # Okril'lon Hold; map art of the Blasted Lands (UiMapXMapArt.db2): 18 = past, 628 = present
         renamed_towns={'Dreadmaul Hold': (7026, 17, 18)},
+        # Tirisfal Glades after the Battle for Lordaeron (uiMapID 2070); past = Tirisfal Glades 18, Undercity 90
+        phase_maps={2532: (0, (18, 90))},
     ),
 }

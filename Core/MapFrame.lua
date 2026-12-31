@@ -441,11 +441,14 @@ function YatlasFrameTemplate:SetLocation(x,y,forceupdate)
     if(forceupdate or zx ~= self.tilex or zy ~= self.tiley or mymap ~= self.lastmap) then
         local tiles = Yatlas_mapdb1[mymap] or {}
         local texturelayout = self.texturelayout
+        local phasetiles = Yatlas_GetPhaseTiles(mymap)
+        self.phasetiles = phasetiles
 
         for hx = 1,self.tilecols do
             for hy = 1,self.tilerows do
                 local tex = texturelayout[hx][hy]
-                local tile = tiles[format("%.2dx%.2d",zx+hx-1,zy+hy-1)]
+                local key = format("%.2dx%.2d",zx+hx-1,zy+hy-1)
+                local tile = phasetiles and phasetiles[key] or tiles[key]
 
                 if(type(tile) == "number") then
                     -- 5.5.4+: Yatlas_mapdb1 stores minimap tile FileDataIDs
@@ -621,6 +624,10 @@ function YatlasFrameTemplate:OnUpdate(elapsed)
 
         if(self.opt) then
             self:OnWorldMapUpdate()
+            -- the player changed the timeline of a zone (Zidormi): draw its other terrain
+            if(Yatlas_GetPhaseTiles(self.opt.Map) ~= self.phasetiles) then
+                self:AdjustLocation(0, 0, true)
+            end
         end
         self.update_time = 0
    end

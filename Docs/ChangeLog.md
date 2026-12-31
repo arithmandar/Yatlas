@@ -7,7 +7,8 @@
 - Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west
 - Dreadmaul Hold (Blasted Lands) is now shown on Classic Era, Burning Crusade Classic (Anniversary) and WoW Forever; a typo had placed it far outside the map. Mists of Pandaria Classic already showed it
 - Retail: the same town is now shown as Okril'lon Hold, its present name, on the Yatlas map and the world map. While you are in the past version of the Blasted Lands (Zidormi) it is shown as Dreadmaul Hold, and the name follows when you switch
-- Data generator: retired `zzOLD` areas are skipped automatically, and the new `renamed_towns` option handles towns with another name in the past
+- Retail: Tirisfal Glades now works in the present as well as in the past (Zidormi). Your position is shown again on the Yatlas map, the minimap terrain can be shown on the world map, and both draw the terrain around the Undercity for the timeline you are in
+- Data generator: retired `zzOLD` areas are skipped automatically, and the new `renamed_towns` option handles towns with another name in the past; `phase_maps` adds the terrain of zones whose present version is a separate map
 
 ### v2.1.0 (Dec. 17, 2026)
 

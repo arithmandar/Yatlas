@@ -96,6 +96,10 @@ function Yatlas_MapIDToDirectory(mapid)
                 ya_dir_by_mapid[id] = dir
             end
         end
+        -- the present version of a zone has a MapID of its own, with the coordinates of the old map
+        for id, phase in pairs(Yatlas_PhaseMaps) do
+            ya_dir_by_mapid[id] = phase.map
+        end
     end
 
     return ya_dir_by_mapid[mapid]
@@ -136,6 +140,24 @@ function Yatlas_TownName(v)
         end
     end
     return v[1]
+end
+
+-- The tiles of the present to draw over those of map (Directory), nil while the player is in the
+-- past version of the zone (or when the map has none). Outside the zone the present is shown.
+function Yatlas_GetPhaseTiles(map)
+    for id, phase in pairs(Yatlas_PhaseMaps) do
+        if(phase.map == map) then
+            local mapid = UnitPosition and select(4, UnitPosition("player"))
+            if(mapid ~= id and C_Map and C_Map.GetBestMapForUnit) then
+                for _, uimap in ipairs(phase.past) do
+                    if(playerinzone(uimap)) then
+                        return nil
+                    end
+                end
+            end
+            return phase.tiles
+        end
+    end
 end
 
 -- ---------------------------------------------------------------------------

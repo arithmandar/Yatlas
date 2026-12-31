@@ -71,3 +71,6 @@ function Yatlas_GetMapList()
 	Yatlas_MapList = list;
 	return list;
 end
+
+-- zones with a separate map for the present (Zidormi), filled by the client data that has them
+Yatlas_PhaseMaps = {};

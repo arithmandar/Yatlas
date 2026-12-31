@@ -19,7 +19,7 @@ The same terrain can also replace the illustrated art of the game's own world ma
 
 | Client | Status |
 |---|---|
-| **Retail (Midnight, 12.1.5)** | Supported from v1.0.0 |
+| **Retail (Midnight, 12.1.7)** | Supported from v1.0.0 |
 | **Mists of Pandaria Classic (5.5.4)** | Supported from v0.9.4 |
 | **Anniversary / Burning Crusade (2.5.6)** | Supported from v1.0.0 |
 | **Classic Era (1.15.9)** | Supported from v1.0.0 (Season of Discovery maps are not included) |
@@ -51,7 +51,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Points of interest:**
   - Towns and landmarks, read live from the game
   - Dungeon and raid entrances for every supported client
-  - Smaller settlements and flight-path towns
+  - Smaller settlements and flight-path towns. In the Blasted Lands (Retail), Okril'lon Hold is shown as Dreadmaul Hold while you are in the past version of the zone (new in v2.2.0)
   - Flight paths for your faction, with undiscovered ones dimmed
   - Delve entrances (Retail), including today's bountiful delves
   - Skyriding race start points (Retail)

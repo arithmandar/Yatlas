@@ -1,6 +1,6 @@
 # Yatlas 資料來源與 API 檢視
 
-更新日期：2026-10-27（v1.1.0 開發中）
+更新日期：2026-12-31（v2.2.0 開發中）
 
 ## 零、多用戶端架構（v1.0.0 起）
 
@@ -8,11 +8,11 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 
 | 版本旗標 (`YATLAS_CLIENT`) | 用戶端 | 組建 | TOC Interface | 資料目錄 | 地圖 | 副本入口 | 飛行點 |
 |---|---|---|---|---|---|---|---|
-| `isClassicEra` | Classic Era | [1.15.9.70003](https://wago.tools/db2?build=1.15.9.70003) | 11509 | `Data/ClassicEra/` | 2 | 34 | 67 |
-| `isTBC` | Anniversary（燃燒的遠征） | [2.5.6.70006](https://wago.tools/db2?build=2.5.6.70006) | 20506 | `Data/TBC/` | 3 | 59 | 142 |
-| `isMists` | Mists of Pandaria Classic | [5.5.4.70579](https://wago.tools/db2?build=5.5.4.70579) | 50504 | `Data/Mists/` | 9 | 111 | 337 |
+| `isClassicEra` | Classic Era | [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313) | 11509 | `Data/ClassicEra/` | 2 | 34 | 67 |
+| `isTBC` | Anniversary（燃燒的遠征） | [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321) | 20506 | `Data/TBC/` | 3 | 59 | 142 |
+| `isMists` | Mists of Pandaria Classic | [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317) | 50504 | `Data/Mists/` | 9 | 111 | 337 |
 | `isForever` | World of Warcraft: Forever | [1.60.1.71427](https://wago.tools/db2?build=1.60.1.71427) | 16001 | `Data/Forever/` | 3 | 38 | 71 |
-| `isRetail` | 正式版（Midnight） | [12.1.5.70575](https://wago.tools/db2?build=12.1.5.70575) | 120105 | `Data/Mainline/` | 28 | 188 | 749 |
+| `isRetail` | 正式版（Midnight） | [12.1.7.71423](https://wago.tools/db2?build=12.1.7.71423) | 120107 | `Data/Mainline/` | 28 | 188 | 749 |
 
 ### 載入流程
 
@@ -48,7 +48,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 **Mists of Pandaria Classic（5.5.4）**
 - 與 v0.9.6 的 `Data/mapdb.lua`、`Data/mapdb2.lua` 逐表比對完全相同，只是搬到 `Data/Mists/`。詳細說明見第一～四節。
 
-**正式版（12.1.5）**
+**正式版（12.1.7）**
 - 地圖（28 張，遊戲內會顯示在地化名稱）：Eastern Kingdoms、Kalimdor、Outland、Northrend、Deepholm、Tol Barad、Pandaria、Isle of Thunder、Draenor、Broken Isles、Argus、Zandalar、Kul Tiras、Nazjatar、The Shadowlands、Zereth Mortis、Dragon Isles、The Forbidden Reach、Zaralek Cavern、Emerald Dream、Khaz Algar (Surface)、Khaz Algar、Undermine、Siren Isle、K'aresh、Harandar、Voidstorm、Darkmoon Island。名單是依 `Map.db2` 有小地圖圖塊、且有對應大陸 UiMap 的地圖挑選的。
 - 東部王國的圖塊包含 Midnight 新增的奎爾薩拉斯（共 1176 張）。
 - 副本入口：主要用 `JournalInstanceEntrance` ＋ `JournalInstance`（只有正式版用戶端有這兩張表），再用正式版 `Map.db2` 本身的 `Corpse_0/Corpse_1` 補缺。

@@ -10,7 +10,7 @@ Yatlas can also draw that terrain on the game's own world map, over the illustra
 
 | Client | Status |
 |---|---|
-| **Retail (Midnight, 12.1.5)** | Supported from v1.0.0 |
+| **Retail (Midnight, 12.1.7)** | Supported from v1.0.0 |
 | **Mists of Pandaria Classic (5.5.4)** | Supported from v0.9.4 |
 | **Anniversary / Burning Crusade (2.5.6)** | Supported from v1.0.0 |
 | **Classic Era (1.15.9)** | Supported from v1.0.0 (Season of Discovery maps are not included) |
@@ -59,7 +59,7 @@ You can set the key bindings under **Key Bindings → AddOns → Yatlas** (Toggl
 
 - Towns and landmarks, read live from the game
 - Dungeon and raid entrances, using the game's own icons
-- Smaller settlements, with localized names
+- Smaller settlements, with localized names. From v2.2.0, Okril'lon Hold in the Blasted Lands (Retail) is shown as Dreadmaul Hold while you are in the past version of the zone (Zidormi).
 - Flight paths for your faction. Undiscovered ones are dimmed.
 - Delve entrances (Retail), including today's bountiful delves.
 - Skyriding race start points (Retail).
@@ -110,7 +110,7 @@ The options dialog has three settings for this: **Show minimap terrain on the wo
 
 ## Map data
 
-The map data is generated from the client DB2 tables and WDT files of each supported build, which can be browsed on wago.tools: [1.15.9.70003](https://wago.tools/db2?build=1.15.9.70003), [2.5.6.70006](https://wago.tools/db2?build=2.5.6.70006), [5.5.4.70579](https://wago.tools/db2?build=5.5.4.70579) and [12.1.5.70575](https://wago.tools/db2?build=12.1.5.70575). [`Docs/DataSources.md`](Docs/DataSources.md) describes where each table comes from and the API changes. [`tools/README.md`](tools/README.md) explains how to regenerate the files in `Data/`.
+The map data is generated from the client DB2 tables and WDT files of each supported build, which can be browsed on wago.tools: [1.15.9.71313](https://wago.tools/db2?build=1.15.9.71313), [2.5.6.71321](https://wago.tools/db2?build=2.5.6.71321), [5.5.4.71317](https://wago.tools/db2?build=5.5.4.71317), [1.60.1.71427](https://wago.tools/db2?build=1.60.1.71427) and [12.1.7.71423](https://wago.tools/db2?build=12.1.7.71423). [`Docs/DataSources.md`](Docs/DataSources.md) describes where each table comes from and the API changes. [`tools/README.md`](tools/README.md) explains how to regenerate the files in `Data/`.
 
 ## License
 

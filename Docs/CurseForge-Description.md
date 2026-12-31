@@ -45,6 +45,7 @@ Version 1.0.0 adds Retail, Anniversary and Classic Era. The map data of every cl
 - **Two views**
   - **Normal view:** a movable window, similar to Atlas. Open it with the minimap button, `/yatlas`, or a key binding.
   - **Large view:** a bigger map window, shown like the world map. Open it with `/bigyatlas` or a key binding. Press Esc or the binding again to close it.
+  - **Title bar buttons:** switch between the two views, lock the window in place, or close it. They now line up with the frame on Classic Era, Anniversary and Mists of Pandaria Classic too (fixed in v3.0.0).
 - **Navigation:** click and drag to pan, use the mouse wheel to zoom, and pick a map or jump to a zone from the drop-down menus.
 - **Goto Player:** click to centre the map on your character. Shift-click to keep following you as you move. The option "Zoom to Player on Show" centres on you every time the map opens.
 - **Party and raid members** are shown on the map in real time.

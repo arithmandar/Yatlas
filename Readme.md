@@ -47,7 +47,7 @@ Both views use the same controls:
 - Choose a map or jump to a zone from the drop-down menus at the top.
 - Hover over a point to see a tooltip.
 - **Goto Player** centres the map on your character. Shift-click it to keep following you as you move.
-- The button next to the close button switches between the normal and the large view, keeping the current map and position.
+- The title bar has three buttons: one switches between the normal and the large view, keeping the current map and position, one locks the window in place, and one closes it. From v3.0.0 they are lined up with the frame on Classic Era, Anniversary and Mists of Pandaria Classic too.
 
 In **Options**, you can choose whether the minimap button opens the normal or large view. Right-clicking the minimap button always opens the options.
 

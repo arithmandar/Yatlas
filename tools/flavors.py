@@ -35,7 +35,7 @@ zone_entrances: (instance MapID, zone uiMapID, x, y, source) entrances known onl
                 coordinates; converted to world coordinates with UiMapAssignment.db2
 """
 
-# settlements of the old world; the first clients have no town flag (they are towns in the later ones)
+# settlements of the old world; Classic Era, Anniversary and Forever have no town flag (they are towns in the later ones)
 OLD_WORLD_TOWNS = {
     808,  # North Gate Outpost
     806,  # South Gate Outpost
@@ -162,7 +162,7 @@ FLAVORS = {
         # but no area of its own for it
         area_towns=(0, 1, 2991),
         # settlements (inn or vendors)
-        area_extra={
+        area_extra=OLD_WORLD_TOWNS | {
             16724,  # Farholde Keep
             16727,  # Powderfuse Port
             16743,  # Rog'mar
@@ -177,8 +177,9 @@ FLAVORS = {
         },
         # its area is the whole summit; the inn is at (zone uiMapID, x, y, source)
         area_pos={16849: (2482, 69.2, 49.1, 'classicwowforever.com')},
-        # Gilneas City and New Avalon are not part of the playable world
-        place_skip={16757, 16335},
+        # Gilneas City and New Avalon are not part of the playable world; The Bulwark is already a town of the
+        # hand picked list
+        place_skip={16757, 16335, 152},
     ),
     'Mainline': dict(
         build='12.1.7.71586', product='wow', check='isRetail', label='Retail (Midnight)',

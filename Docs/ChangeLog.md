@@ -5,7 +5,7 @@
 **Towns**
 
 - Retail: towns are now also shown on the newer continents, from Pandaria and Draenor to Khaz Algar and Midnight's Quel'Thalas, together with their capitals. Missing towns on the older continents were added too
-- WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added
+- WoW Forever: the settlements of the new zones (Mount Hyjal, Riverglades, Shen'dralas and Zephras Isle) were added, together with missing settlements of the old world
 - Mists of Pandaria Classic: the towns of Pandaria were added, with the Shrine of Seven Stars and the Shrine of Two Moons as capitals, together with missing towns on the older continents
 - Classic Era and Burning Crusade Classic (Anniversary): missing settlements were added
 - Retail and Mists of Pandaria Classic: removed old towns that no longer exist since the Cataclysm (Kolkar Village, The Talondeep Path, Mirage Raceway, Ironstone Camp, The Weathered Nook, Roguefeather Den, and Dalaran, which is now Dalaran Crater)

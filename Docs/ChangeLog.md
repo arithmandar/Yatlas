@@ -4,6 +4,7 @@
 
 - World map: the minimap terrain can now also be shown on continent maps (Kalimdor, Eastern Kingdoms, Outland, Northrend and so on), on every client, with the same option and world map button as the zone maps. A continent has hundreds of map tiles, so it can take a moment to appear. Towns are only shown on zone maps, and Khaz Algar keeps the Blizzard art because its map shows two levels side by side
 - World map: the colour of open sea now matches the map tiles around it in Kalimdor and the Eastern Kingdoms (every client except WoW Forever, where it already did) and on Deepholm and Darkmoon Island in Mists of Pandaria Classic. It was too dark. Retail's Eastern Kingdoms now have the sea fill as well
+- World map: the void around Outland is filled with black on the continent and zone maps, instead of showing the parchment of the Blizzard map
 - Options: the Yatlas options are now also in the game's own options panel (Options → AddOns → Yatlas), on every client. The separate options window stays and opens as before; both show the same settings and stay in sync
 - Options window: "Zoom to Player on Show", transparency and icon size are refreshed every time the window opens
 - Hearthglen (Western Plaguelands) is now shown at its correct position on every client; it was drawn too far west

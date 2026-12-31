@@ -80,7 +80,7 @@ Under **Key Bindings → AddOns → Yatlas**:
 
 - **Graveyards are not shown.** Graveyard locations are no longer in the client data, so this feature is turned off until a reliable source is found.
 - **No support for Gatherer, MapNotes or CT_MapMod.** Those integrations were written for addons that are no longer maintained, and they are not loaded.
-- The world map terrain covers zone and continent maps, except Khaz Algar. Towns are shown on zone maps only. In Outland, Argus and the Khaz Algar underground, open sea still shows the illustrated map, because their tiles do not share one sea colour.
+- The world map terrain covers zone and continent maps, except Khaz Algar. Towns are shown on zone maps only. On Argus, in the Khaz Algar underground and around Azuremyst Isle and Quel'Thalas (Burning Crusade zones), areas without map tiles still show the illustrated map.
 - Inside dungeons and raids, positions are not available, so the map does not track you there.
 
 ## Feedback and source

@@ -293,7 +293,8 @@ def run(label, pid, build, toc, actions=True):
                     WorldMapFrame:SetMapID(uimap); b:Refresh()
                     assert(o:IsShown() and b.Icon._alpha == 1, "continent not covered "..uimap)
                     assert(not (YatlasWorldMapTowns and YatlasWorldMapTowns:IsShown()), "towns on continent "..uimap)
-                    assert(o.sea:IsShown() == (Yatlas_WorldMapSeaColor(layers[1][1]) ~= nil), "sea "..uimap)
+                    assert(o.sea:IsShown() == (Yatlas_WorldMapSeaColor(layers[1][1], layers[1][2], layers[1][4]) ~= nil), "sea "..uimap)
+                    if layers[1][1] == "Expansion01" then assert(o.sea:IsShown(), "no void around Outland") end
                     local n = 0
                     for _, r in ipairs(o._children) do
                         if r ~= o.sea and r._shown then
@@ -306,6 +307,7 @@ def run(label, pid, build, toc, actions=True):
                     assert(n >= 300, "tiles "..uimap.." "..n)
                 end
                 assert(count >= 2, "no continents")
+                assert(Yatlas_WorldMapSeaColor("Expansion01", 41, 50) == nil, "void around Quel'Thalas")
                 WorldMapFrame:Hide(); o:_run("OnHide")   -- the mock does not hide children
                 for _, r in ipairs(o._children) do assert(r == o.sea or r._texture == nil, "texture kept") end
                 WorldMapFrame:SetMapID(1414)

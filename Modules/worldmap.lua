@@ -33,11 +33,13 @@ local TILE = YATLAS_MINI2BIG_X
 -- The colours (RGB 0-255) are the median of the 4 pixel strips facing the holes, measured on up
 -- to 8 tiles per continent of each client (30 for Azeroth and Kalimdor; wago.tools, Dec. 2026,
 -- tools/worldmap_sea_colors.py). Continents without one flat colour (80% of the strips within 6
--- steps of the median) are left out and keep the Blizzard art: Outland (half void, half sea),
--- Argus and 2601 (Khaz Algar underground).
+-- steps of the median) are left out and keep the Blizzard art: Argus and 2601 (Khaz Algar
+-- underground). The tile map of Outland (Expansion01) also has Azuremyst Isle and Quel'Thalas, east
+-- of the empty tile column 39: the void around Outland is black, those two keep the Blizzard art.
 local SEA_COLORS = {
     ["Azeroth"]             = {0, 29, 40},
     ["Kalimdor"]            = {0, 29, 40},
+    ["Expansion01"]         = {0, 0, 0},        -- Outland only, see OUTLAND_END
     ["Northrend"]           = {29, 58, 90},
     ["Deephome"]            = {109, 112, 109},  -- Deepholm: the rock around the map
     ["TolBarad"]            = {0, 0, 13},
@@ -72,8 +74,15 @@ elseif(YATLAS_CLIENT.isMists) then
     SEA_COLORS["DarkmoonFaire"] = {53, 74, 64}
 end
 
--- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill
-function Yatlas_WorldMapSeaColor(dir)
+-- tile columns of Expansion01 west of this one are Outland
+local OUTLAND_END = 40
+
+-- the sea colour (r, g, b 0-1) of a Yatlas map directory, nil = no fill; col0, col1 = the tile
+-- columns shown
+function Yatlas_WorldMapSeaColor(dir, col0, col1)
+    if(dir == "Expansion01" and not (col0 and (col0 + col1) / 2 < OUTLAND_END)) then
+        return nil
+    end
     local c = YATLAS_WORLDMAP_SEAFILL and SEA_COLORS[dir]
     if(c) then
         return c[1] / 255, c[2] / 255, c[3] / 255
@@ -252,7 +261,7 @@ local function refresh()
     releasefrom(i)
 
     -- one colour behind all the tiles
-    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(layers[1][1])
+    local seaR, seaG, seaB = Yatlas_WorldMapSeaColor(layers[1][1], layers[1][2], layers[1][4])
     if(seaR) then
         overlay.sea:SetColorTexture(seaR, seaG, seaB, 1)
     end

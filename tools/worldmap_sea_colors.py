@@ -36,7 +36,11 @@ def read_maps(flavour):
     for m in re.finditer(r'\n\t\["([^"]+)"\] = \{ -- MapID[^\n]*\n(.*?)\n\t\},', text, re.S):
         tiles = {tuple(map(int, k.split("x"))): int(v)
                  for k, v in re.findall(r'\["(\d+x\d+)"\] = (\d+)', m.group(2))}
-        if tiles:
+        if tiles and m.group(1) == "Expansion01":
+            # Outland and, east of the empty column 39, Azuremyst Isle and Quel'Thalas
+            maps["Expansion01 Outland"] = {k: v for k, v in tiles.items() if k[0] < 40}
+            maps["Expansion01 east"] = {k: v for k, v in tiles.items() if k[0] >= 40}
+        elif tiles:
             maps[m.group(1)] = tiles
     return maps
 

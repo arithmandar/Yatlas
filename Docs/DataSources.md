@@ -48,7 +48,7 @@ Yatlas 從 v1.0.0 起用**單一 TOC** 支援多種用戶端（v1.1.0 起加入 
 **Mists of Pandaria Classic（5.5.4）**
 - 與 v0.9.6 的 `Data/mapdb.lua`、`Data/mapdb2.lua` 逐表比對完全相同，只是搬到 `Data/Mists/`。詳細說明見第一～四節。
 
-**正式版（12.1.5）**
+**正式版（12.1.7）**
 - 地圖（28 張，遊戲內會顯示在地化名稱）：Eastern Kingdoms、Kalimdor、Outland、Northrend、Deepholm、Tol Barad、Pandaria、Isle of Thunder、Draenor、Broken Isles、Argus、Zandalar、Kul Tiras、Nazjatar、The Shadowlands、Zereth Mortis、Dragon Isles、The Forbidden Reach、Zaralek Cavern、Emerald Dream、Khaz Algar (Surface)、Khaz Algar、Undermine、Siren Isle、K'aresh、Harandar、Voidstorm、Darkmoon Island。名單是依 `Map.db2` 有小地圖圖塊、且有對應大陸 UiMap 的地圖挑選的。
 - 東部王國的圖塊包含 Midnight 新增的奎爾薩拉斯（共 1176 張）。
 - 副本入口：主要用 `JournalInstanceEntrance` ＋ `JournalInstance`（只有正式版用戶端有這兩張表），再用正式版 `Map.db2` 本身的 `Corpse_0/Corpse_1` 補缺。
